@@ -31,6 +31,9 @@ export default function Home() {
     return () => clearInterval(timer);
   }, []);
 
+  const prevSlide = () => setSlide((s) => (s - 1 + FEATURES.length) % FEATURES.length);
+  const nextSlide = () => setSlide((s) => (s + 1) % FEATURES.length);
+
   return (
     <div>
       <Header active="home" />
@@ -51,6 +54,8 @@ export default function Home() {
 
       <div className="feature-grid">
         <div className="card feature-card">
+          <button className="feature-arrow feature-arrow-left" aria-label="Anterior" onClick={prevSlide}>‹</button>
+          <button className="feature-arrow feature-arrow-right" aria-label="Próximo" onClick={nextSlide}>›</button>
           <div className="feature-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
             {FEATURES.map((f) => (
               <div className="feature-item" key={f.title}>
