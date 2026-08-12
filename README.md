@@ -1,10 +1,6 @@
 # Solidare
 
-Plataforma que conecta doadores a ONGs verificadas — doações via Pix, prestação de contas e voluntariado.
-Este projeto foi estruturado a partir do protótipo estático `prototipo-telas-solidare-apreco.html`, dividido em:
-
-- **frontend/** — aplicação React (Vite) com as 6 telas do protótipo, agora navegáveis via rotas e consumindo a API real.
-- **backend/** — API REST em Spring Boot (Java), organizada no padrão **MVC** (Model / Controller / camada de serviço fazendo o papel de "View" ao gerar as respostas JSON consumidas pelo React).
+Plataforma que conecta doadores a ONGs verificadas.
 
 ## Arquitetura do backend (MVC)
 
@@ -72,15 +68,6 @@ npm run dev
 ```
 Abre em `http://localhost:5173`. As chamadas para `/api/*` são redirecionadas (proxy do Vite) para o backend em `http://localhost:8080`.
 
-### Telas (equivalentes ao protótipo)
-| Tela do protótipo | Rota React |
-|---|---|
-| Início | `/` |
-| Entrar / Cadastro | `/entrar` |
-| Painel da ONG | `/painel` (requer login como ONG) |
-| Campanhas (nova) / Página da campanha | `/campanhas` e `/campanhas/:id` |
-| Voluntariado | `/voluntariado` |
-| Perfil do doador | `/perfil` (requer login como Doador) |
 
 ## Rodando tudo junto
 1. Suba o backend (`mvn spring-boot:run`, porta 8080).
