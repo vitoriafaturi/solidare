@@ -5,15 +5,30 @@ import Footer from '../components/Footer';
 import CampaignCard from '../components/CampaignCard';
 import { listarDestaques } from '../api/campanhaApi';
 
+const FEATURES = [
+  { bg: 'var(--gold-light)', title: 'Sobre a Plataforma', text: ' Em desenvolvimento' },
+  { bg: 'var(--tea-light)', title: 'Doe', text: 'Em desenvolvimento' },
+  { bg: 'var(--gold-light)', title: 'Participe', text: 'Em desenvolvimento' },
+  { bg: '#EFE7DC', title: 'Transforme', text: 'Em desenvolvimento' },
+];
+
 export default function Home() {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     listarDestaques()
       .then(setCampanhas)
       .catch(() => setCampanhas([]))
       .finally(() => setCarregando(false));
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlide((s) => (s + 1) % FEATURES.length);
+    }, 4000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
@@ -25,7 +40,7 @@ export default function Home() {
           <div className="eyebrow">Confiança · Tranparência · Soliedariedade</div>
           <h1>Pequenas ações movem <span>grandes transformações</span></h1>
           <p className="lead">
-            Conectamos doadores a ONGs verificadas. Acompanhe o impacto e faça parte de causas reais.
+            Projeto que conecta doadores e voluntários a ONGs. Acompanhe o impacto e faça parte de causas reais.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-fill" to="/campanhas">Fazer uma doação</Link>
@@ -35,21 +50,36 @@ export default function Home() {
       </div>
 
       <div className="feature-grid">
-        <div className="card">
-          <div className="icon-circle" style={{ background: 'var(--tea-light)' }}>❤️</div>
-          <h3>Doe</h3><p>Sua doação ajuda ONGs a continuarem seu trabalho incrível.</p>
-        </div>
-        <div className="card">
-          <div className="icon-circle" style={{ background: 'var(--gold-light)' }}>🤝</div>
-          <h3>Participe</h3><p>Seja voluntário e doe seu tempo para quem mais precisa.</p>
-        </div>
-        <div className="card">
-          <div className="icon-circle" style={{ background: '#EFE7DC' }}>🌱</div>
-          <h3>Transforme</h3><p>Juntos, geramos impacto positivo e construímos um mundo melhor.</p>
+        <div className="card feature-card">
+          <div className="feature-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
+            {FEATURES.map((f) => (
+              <div className="feature-item" key={f.title}>
+                <div className="icon-circle" style={{ background: f.bg }}></div>
+                <h3>{f.title}</h3><p>{f.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="feature-dots">
+            {FEATURES.map((f, i) => (
+              <button
+                key={f.title}
+                className={`feature-dot${i === slide ? ' active' : ''}`}
+                aria-label={`Ver ${f.title}`}
+                onClick={() => setSlide(i)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="section">
+      <div className="section" style={{ paddingBottom: 40 }}>
+        <h2>Dados da plataforma</h2>
+        <div className="stats-row">
+          <div className="stat-card card"><div className="num">128</div><div className="lbl">Campanhas ativas</div></div>
+          <div className="stat-card card"><div className="num">R$ 386 mil</div><div className="lbl">Quantidade captada</div></div>
+          <div className="stat-card card"><div className="num">41</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
+        </div>
+
         <div className="section-head">
           <h2>Campanhas em destaque</h2>
           <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/campanhas">Ver todas →</Link>
@@ -57,16 +87,10 @@ export default function Home() {
         {carregando && <div className="page-loading">Carregando campanhas...</div>}
         {!carregando && campanhas.length === 0 && <div className="page-empty">Nenhuma campanha disponível no momento.</div>}
         {!carregando && campanhas.length > 0 && (
-          <div className="campaign-grid">
+          <div className="campaign-grid campaign-row">
             {campanhas.map((c) => <CampaignCard key={c.id} campanha={c} />)}
           </div>
         )}
-      </div>
-
-      <div className="stats-row" style={{ marginLeft: 40, marginRight: 40 }}>
-        <div className="stat-card card"><div className="num">128</div><div className="lbl">Campanhas ativas</div></div>
-        <div className="stat-card card"><div className="num">R$ 386 mil</div><div className="lbl">Quantidade captada</div></div>
-        <div className="stat-card card"><div className="num">41</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
       </div>
 
       <Footer />

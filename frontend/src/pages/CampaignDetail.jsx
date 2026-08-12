@@ -69,7 +69,6 @@ export default function CampaignDetail() {
           <h1>{campanha.titulo}</h1>
           <div className="org-line">
             por <b>{campanha.ongNome}</b> · {campanha.ongCidade}
-            {campanha.ongVerificada && <span className="badge badge-fern">✓ verificado</span>}
           </div>
           <p>{campanha.descricao}</p>
 
