@@ -1,0 +1,37 @@
+import { Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import Auth from './pages/Auth';
+import Dashboard from './pages/Dashboard';
+import Campaigns from './pages/Campaigns';
+import CampaignDetail from './pages/CampaignDetail';
+import Volunteer from './pages/Volunteer';
+import Profile from './pages/Profile';
+import ProtectedRoute from './components/ProtectedRoute';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/entrar" element={<Auth />} />
+      <Route path="/campanhas" element={<Campaigns />} />
+      <Route path="/campanhas/:id" element={<CampaignDetail />} />
+      <Route path="/voluntariado" element={<Volunteer />} />
+      <Route
+        path="/painel"
+        element={
+          <ProtectedRoute tipo="ONG">
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/perfil"
+        element={
+          <ProtectedRoute tipo="DOADOR">
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
+  );
+}

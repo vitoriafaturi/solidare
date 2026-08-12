@@ -1,0 +1,66 @@
+package com.solidare.backend.controller;
+
+import com.solidare.backend.dto.*;
+import com.solidare.backend.security.UsuarioPrincipal;
+import com.solidare.backend.service.VoluntariadoService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+public class VoluntariadoController {
+
+    private final VoluntariadoService voluntariadoService;
+
+    public VoluntariadoController(VoluntariadoService voluntariadoService) {
+        this.voluntariadoService = voluntariadoService;
+    }
+
+    @GetMapping("/vagas")
+    public List<VagaResponse> listarVagas(@RequestParam(required = false) String categoria) {
+        return voluntariadoService.listarVagas(categoria);
+    }
+
+    @PostMapping("/vagas")
+    public ResponseEntity<VagaResponse> criarVaga(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                    @Valid @RequestBody VagaCreateRequest request) {
+        VagaResponse response = voluntariadoService.criarVaga(principal.getUsuario(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/vagas/{vagaId}/inscricoes")
+    public ResponseEntity<InscricaoResponse> inscrever(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                          @PathVariable Long vagaId) {
+        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/inscricoes/minhas")
+    public List<InscricaoResponse> minhasInscricoes(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return voluntariadoService.minhasInscricoes(principal.getUsuario().getId());
+    }
+
+    @GetMapping("/inscricoes/ong")
+    public List<InscricaoResponse> inscricoesDaOng(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return voluntariadoService.inscricoesPorOng(principal.getUsuario().getId());
+    }
+
+    @PatchMapping("/inscricoes/{id}/status")
+    public InscricaoResponse atualizarStatus(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                              @PathVariable Long id,
+                                              @Valid @RequestBody InscricaoStatusRequest request) {
+        return voluntariadoService.atualizarStatus(principal.getUsuario(), id, request.status());
+    }
+
+    @PatchMapping("/inscricoes/{id}/avaliacao")
+    public InscricaoResponse avaliar(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                      @PathVariable Long id,
+                                      @Valid @RequestBody AvaliacaoRequest request) {
+        return voluntariadoService.avaliar(principal.getUsuario(), id, request.avaliacao());
+    }
+}

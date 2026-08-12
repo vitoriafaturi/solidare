@@ -1,0 +1,15 @@
+package com.solidare.backend.dto;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.math.BigDecimal;
+
+public record CampanhaCreateRequest(
+        @NotBlank String titulo,
+        @NotBlank String descricao,
+        @NotBlank String categoria,
+        @NotNull @DecimalMin(value = "1.0", message = "A meta deve ser maior que zero") BigDecimal metaValor,
+        String imagemUrl
+) {}

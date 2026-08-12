@@ -1,0 +1,17 @@
+import apiClient from './client';
+
+export function doar(payload) {
+  return apiClient.post('/doacoes', payload).then((res) => res.data);
+}
+
+export function minhasDoacoes() {
+  return apiClient.get('/doacoes/minhas').then((res) => res.data);
+}
+
+export function meuImpacto() {
+  return apiClient.get('/doacoes/meu-impacto').then((res) => res.data);
+}
+
+export function doacoesPorCampanha(campanhaId) {
+  return apiClient.get(`/doacoes/campanha/${campanhaId}`).then((res) => res.data);
+}

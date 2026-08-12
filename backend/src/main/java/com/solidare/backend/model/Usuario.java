@@ -1,0 +1,54 @@
+package com.solidare.backend.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "usuarios")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Usuario {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String nome;
+
+    @Column(nullable = false, unique = true, length = 180)
+    private String email;
+
+    @Column(nullable = false)
+    private String senhaHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TipoUsuario tipo;
+
+    private String cidade;
+
+    private String estado;
+
+    /** Somente relevante para usuarios do tipo ONG. */
+    private String cnpj;
+
+    @Column(length = 2000)
+    private String descricao;
+
+    @Builder.Default
+    private boolean verificado = false;
+
+    @Builder.Default
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime criadoEm = LocalDateTime.now();
+}
