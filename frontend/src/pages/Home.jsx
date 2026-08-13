@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import CampaignCard from '../components/CampaignCard';
+import LogoMark from '../components/Logo';
+import { DonationIcon, ParticipateIcon, TransformIcon } from '../components/FeatureIcons';
 import { listarDestaques } from '../api/campanhaApi';
 
 const FEATURES = [
-  { bg: 'var(--gold-light)', title: 'Sobre a Plataforma', text: ' Em desenvolvimento' },
-  { bg: 'var(--tea-light)', title: 'Doe', text: 'Em desenvolvimento' },
-  { bg: 'var(--gold-light)', title: 'Participe', text: 'Em desenvolvimento' },
-  { bg: '#EFE7DC', title: 'Transforme', text: 'Em desenvolvimento' },
+  { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
+  { title: 'Doe', text: 'Em desenvolvimento', Icon: DonationIcon },
+  { title: 'Participe', text: 'Em desenvolvimento', Icon: ParticipateIcon },
+  { title: 'Transforme', text: 'Em desenvolvimento', Icon: TransformIcon },
 ];
 
 export default function Home() {
@@ -27,7 +29,7 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(() => {
       setSlide((s) => (s + 1) % FEATURES.length);
-    }, 4000);
+    }, 7000);
     return () => clearInterval(timer);
   }, []);
 
@@ -59,7 +61,7 @@ export default function Home() {
           <div className="feature-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
             {FEATURES.map((f) => (
               <div className="feature-item" key={f.title}>
-                <div className="icon-circle" style={{ background: f.bg }}></div>
+                <div className="feature-logo"><f.Icon /></div>
                 <h3>{f.title}</h3><p>{f.text}</p>
               </div>
             ))}
