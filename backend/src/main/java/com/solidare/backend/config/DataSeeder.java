@@ -3,6 +3,7 @@ package com.solidare.backend.config;
 import com.solidare.backend.model.*;
 import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
+import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.repository.VagaVoluntariadoRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -22,15 +23,17 @@ public class DataSeeder implements CommandLineRunner {
     private final CampanhaRepository campanhaRepository;
     private final VagaVoluntariadoRepository vagaRepository;
     private final DoacaoRepository doacaoRepository;
+    private final InscricaoRepository inscricaoRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(UsuarioRepository usuarioRepository, CampanhaRepository campanhaRepository,
                        VagaVoluntariadoRepository vagaRepository, DoacaoRepository doacaoRepository,
-                       PasswordEncoder passwordEncoder) {
+                       InscricaoRepository inscricaoRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.campanhaRepository = campanhaRepository;
         this.vagaRepository = vagaRepository;
         this.doacaoRepository = doacaoRepository;
+        this.inscricaoRepository = inscricaoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -125,33 +128,76 @@ public class DataSeeder implements CommandLineRunner {
                 .valor(new BigDecimal("30.00")).frequencia(FrequenciaDoacao.UNICA)
                 .status(StatusDoacao.CONFIRMADA).build());
 
-        vagaRepository.save(VagaVoluntariado.builder()
+        VagaVoluntariado reforcoEscolar = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Reforço escolar aos sábados")
                 .categoria("Educação").modalidade(ModalidadeVaga.PRESENCIAL)
                 .horario("Sábados, 09h–12h").local("Campinas, SP")
                 .descricao("Apoio pedagógico para crianças do ensino fundamental.")
+                .totalVagas(10)
                 .ong(institutoMaos).build());
 
-        vagaRepository.save(VagaVoluntariado.builder()
+        VagaVoluntariado triagemVeterinaria = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Triagem em mutirão veterinário")
                 .categoria("Saúde").modalidade(ModalidadeVaga.PRESENCIAL)
                 .horario("14h–18h").local("São Paulo, SP")
                 .descricao("Apoio na triagem e acolhimento de tutores durante o mutirão.")
+                .totalVagas(8)
                 .ong(abrigoNovoAmanhecer).build());
 
-        vagaRepository.save(VagaVoluntariado.builder()
+        VagaVoluntariado plantioArvores = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Mutirão de plantio de árvores")
                 .categoria("Meio ambiente").modalidade(ModalidadeVaga.PRESENCIAL)
                 .horario("Domingo, 07h").local("Belo Horizonte, MG")
                 .descricao("Reflorestamento de área urbana degradada.")
+                .totalVagas(15)
                 .ong(redeSemear).build());
 
-        vagaRepository.save(VagaVoluntariado.builder()
+        VagaVoluntariado oficinaInformatica = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Oficina de informática básica")
                 .categoria("Educação").modalidade(ModalidadeVaga.REMOTO)
                 .horario("Terças, 19h").local("Online")
                 .descricao("Aulas remotas de informática básica para iniciantes.")
+                .totalVagas(12)
                 .ong(redeSemear).build());
+
+        Usuario ana = salvarVoluntario("Ana Costa", "ana@email.com", "Campinas", "SP");
+        Usuario marcos = salvarVoluntario("Marcos Lima", "marcos@email.com", "Campinas", "SP");
+        Usuario laura = salvarVoluntario("Laura Nunes", "laura@email.com", "São Paulo", "SP");
+        Usuario pedro = salvarVoluntario("Pedro Alves", "pedro@email.com", "Belo Horizonte", "MG");
+
+        salvarInscricao(ana, reforcoEscolar, StatusInscricao.CONFIRMADA);
+        salvarInscricao(marcos, reforcoEscolar, StatusInscricao.CONFIRMADA);
+        salvarInscricao(laura, reforcoEscolar, StatusInscricao.CONFIRMADA);
+        salvarInscricao(pedro, reforcoEscolar, StatusInscricao.PENDENTE);
+
+        salvarInscricao(ana, triagemVeterinaria, StatusInscricao.CONFIRMADA);
+        salvarInscricao(pedro, triagemVeterinaria, StatusInscricao.PENDENTE);
+
+        salvarInscricao(marcos, plantioArvores, StatusInscricao.CONFIRMADA);
+
+        salvarInscricao(laura, oficinaInformatica, StatusInscricao.CONFIRMADA);
+        salvarInscricao(pedro, oficinaInformatica, StatusInscricao.CONFIRMADA);
+        salvarInscricao(ana, oficinaInformatica, StatusInscricao.PENDENTE);
+    }
+
+    private Usuario salvarVoluntario(String nome, String email, String cidade, String estado) {
+        return usuarioRepository.save(Usuario.builder()
+                .nome(nome)
+                .email(email)
+                .senhaHash(passwordEncoder.encode("senha1234"))
+                .tipo(TipoUsuario.DOADOR)
+                .cidade(cidade)
+                .estado(estado)
+                .verificado(true)
+                .build());
+    }
+
+    private void salvarInscricao(Usuario voluntario, VagaVoluntariado vaga, StatusInscricao status) {
+        inscricaoRepository.save(Inscricao.builder()
+                .voluntario(voluntario)
+                .vaga(vaga)
+                .status(status)
+                .build());
     }
 
     private Usuario salvarOng(String nome, String email, String cidade, String estado, String cnpj, String descricao) {

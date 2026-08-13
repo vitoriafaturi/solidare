@@ -27,7 +27,25 @@ public class VoluntariadoService {
         List<VagaVoluntariado> vagas = (categoria == null || categoria.isBlank() || "todas".equalsIgnoreCase(categoria))
                 ? vagaRepository.findAll()
                 : vagaRepository.findByCategoriaIgnoreCase(categoria);
-        return vagas.stream().map(VagaResponse::from).collect(Collectors.toList());
+        return vagas.stream().map(this::montarResposta).collect(Collectors.toList());
+    }
+
+    private VagaResponse montarResposta(VagaVoluntariado vaga) {
+        List<Inscricao> inscricoes = inscricaoRepository.findByVagaId(vaga.getId()).stream()
+                .filter(i -> i.getStatus() != StatusInscricao.CANCELADA)
+                .collect(Collectors.toList());
+        List<String> avataresIniciais = inscricoes.stream()
+                .map(i -> iniciais(i.getVoluntario().getNome()))
+                .limit(3)
+                .collect(Collectors.toList());
+        return VagaResponse.from(vaga, inscricoes.size(), avataresIniciais);
+    }
+
+    private String iniciais(String nome) {
+        if (nome == null || nome.isBlank()) {
+            return "?";
+        }
+        return nome.trim().substring(0, 1).toUpperCase();
     }
 
     @Transactional
@@ -44,7 +62,7 @@ public class VoluntariadoService {
                 .descricao(request.descricao())
                 .ong(ong)
                 .build();
-        return VagaResponse.from(vagaRepository.save(vaga));
+        return montarResposta(vagaRepository.save(vaga));
     }
 
     @Transactional
