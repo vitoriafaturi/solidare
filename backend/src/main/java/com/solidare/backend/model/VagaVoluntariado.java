@@ -38,6 +38,10 @@ public class VagaVoluntariado {
     @Column(length = 2000)
     private String descricao;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer totalVagas = 10;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
     private Usuario ong;

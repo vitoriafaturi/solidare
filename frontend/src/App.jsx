@@ -6,6 +6,8 @@ import Campaigns from './pages/Campaigns';
 import CampaignDetail from './pages/CampaignDetail';
 import Volunteer from './pages/Volunteer';
 import Profile from './pages/Profile';
+import About from './pages/About';
+import Contact from './pages/Contact';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -16,6 +18,8 @@ export default function App() {
       <Route path="/campanhas" element={<Campaigns />} />
       <Route path="/campanhas/:id" element={<CampaignDetail />} />
       <Route path="/voluntariado" element={<Volunteer />} />
+      <Route path="/sobre" element={<About />} />
+      <Route path="/contato" element={<Contact />} />
       <Route
         path="/painel"
         element={
