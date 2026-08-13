@@ -4,7 +4,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function AgentIcon() {
   return (
-    <svg viewBox="0 0 512 512" width="26" height="26" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 512 512" width="21" height="21" fill="currentColor" aria-hidden="true">
       <path d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0
         S512 114.6 512 256v144.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48
         s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 39.9-17.9 39.9-40V256c0-114.9-93.1-208-208-208z
