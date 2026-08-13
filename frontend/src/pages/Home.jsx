@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import CampaignCard from '../components/CampaignCard';
+import VolunteerCard from '../components/VolunteerCard';
 import LogoMark from '../components/Logo';
 import { DonationIcon, ParticipateIcon, TransformIcon } from '../components/FeatureIcons';
 import { listarDestaques } from '../api/campanhaApi';
+import { listarVagas } from '../api/voluntariadoApi';
 
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
@@ -17,6 +19,8 @@ const FEATURES = [
 export default function Home() {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [vagas, setVagas] = useState([]);
+  const [carregandoVagas, setCarregandoVagas] = useState(true);
   const [slide, setSlide] = useState(0);
 
   useEffect(() => {
@@ -24,6 +28,13 @@ export default function Home() {
       .then(setCampanhas)
       .catch(() => setCampanhas([]))
       .finally(() => setCarregando(false));
+  }, []);
+
+  useEffect(() => {
+    listarVagas()
+      .then((v) => setVagas(v.slice(0, 6)))
+      .catch(() => setVagas([]))
+      .finally(() => setCarregandoVagas(false));
   }, []);
 
   useEffect(() => {
@@ -88,7 +99,7 @@ export default function Home() {
         </div>
 
         <div className="section-head">
-          <h2>Campanhas em destaque</h2>
+          <h2>Campanhas de Doação em Destaque</h2>
           <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/campanhas">Ver todas →</Link>
         </div>
         {carregando && <div className="page-loading">Carregando campanhas...</div>}
@@ -96,6 +107,18 @@ export default function Home() {
         {!carregando && campanhas.length > 0 && (
           <div className="campaign-grid campaign-row">
             {campanhas.map((c) => <CampaignCard key={c.id} campanha={c} />)}
+          </div>
+        )}
+
+        <div className="section-head" style={{ marginTop: 24 }}>
+          <h2>Campanhas de Voluntariado em Destaque</h2>
+          <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/voluntariado">Ver todas →</Link>
+        </div>
+        {carregandoVagas && <div className="page-loading">Carregando vagas...</div>}
+        {!carregandoVagas && vagas.length === 0 && <div className="page-empty">Nenhuma vaga disponível no momento.</div>}
+        {!carregandoVagas && vagas.length > 0 && (
+          <div className="campaign-grid campaign-row">
+            {vagas.map((v) => <VolunteerCard key={v.id} vaga={v} />)}
           </div>
         )}
       </div>

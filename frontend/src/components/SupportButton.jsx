@@ -80,10 +80,10 @@ export default function SupportButton() {
                 <div className="field">
                   <label>Mensagem (opcional)</label>
                   <textarea
-                    rows={3}
+                    rows={4}
                     value={mensagem}
                     onChange={(e) => setMensagem(e.target.value)}
-                    placeholder="Conte rapidamente o que você precisa"
+                    placeholder="Descreva sua solicitação"
                   />
                 </div>
                 <button className="btn btn-fill" type="submit" style={{ width: '100%' }}>

@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { formatarMoeda } from '../utils/format';
+import { useAuth } from '../context/AuthContext';
 
 const CORES_THUMB = {
   'Educação': 'var(--tea-light)',
@@ -17,6 +18,16 @@ const CORES_BADGE = {
 
 export default function CampaignCard({ campanha }) {
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
+
+  function aoApoiar() {
+    if (usuario) {
+      navigate(`/campanhas/${campanha.id}`);
+    } else {
+      navigate('/entrar');
+    }
+  }
 
   return (
     <div className="campaign-card card">
@@ -31,7 +42,7 @@ export default function CampaignCard({ campanha }) {
           <span><b>{formatarMoeda(campanha.valorArrecadado)}</b> de {formatarMoeda(campanha.metaValor)}</span>
           <span>{campanha.totalDoadores} doadores</span>
         </div>
-        <Link className="btn btn-fill" to={`/campanhas/${campanha.id}`}>Apoiar campanha</Link>
+        <button className="btn btn-fill" onClick={aoApoiar}>Apoiar campanha</button>
       </div>
     </div>
   );
