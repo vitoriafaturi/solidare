@@ -42,9 +42,12 @@ public class AuthService {
                 .email(request.email())
                 .senhaHash(passwordEncoder.encode(request.senha()))
                 .tipo(request.tipo())
+                .cep(request.cep())
+                .endereco(request.endereco())
                 .cidade(request.cidade())
                 .estado(request.estado())
                 .cnpj(request.cnpj())
+                .cpf(request.cpf())
                 .descricao(request.descricao())
                 .verificado(false)
                 .build();

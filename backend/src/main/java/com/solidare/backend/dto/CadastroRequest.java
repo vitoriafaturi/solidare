@@ -11,8 +11,12 @@ public record CadastroRequest(
         @NotBlank @Email(message = "E-mail invalido") String email,
         @NotBlank @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres") String senha,
         @NotNull(message = "Informe o tipo de usuario") TipoUsuario tipo,
+        String cep,
+        String endereco,
         String cidade,
         String estado,
         String cnpj,
+        /** Somente relevante para usuarios do tipo DOADOR. */
+        String cpf,
         String descricao
 ) {}

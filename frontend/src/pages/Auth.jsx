@@ -1,14 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LogoMark from '../components/Logo';
+import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 
 export default function Auth() {
   const [modo, setModo] = useState('entrar');
   const [tipo, setTipo] = useState('DOADOR');
-  const [form, setForm] = useState({ nome: '', email: '', senha: '', cidade: '', estado: '', cnpj: '', descricao: '' });
+  const [form, setForm] = useState({
+    nome: '', email: '', senha: '', confirmacaoSenha: '',
+    cep: '', endereco: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
+  });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [lembrar, setLembrar] = useState(false);
+  const [buscandoCep, setBuscandoCep] = useState(false);
   const { entrar, cadastrar } = useAuth();
   const navigate = useNavigate();
 
@@ -16,16 +22,57 @@ export default function Auth() {
     setForm((atual) => ({ ...atual, [campo]: valor }));
   }
 
+  function atualizarCpf(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 11);
+    let formatado = digitos;
+    if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    atualizarCampo('cpf', formatado);
+  }
+
+  async function atualizarCep(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 8);
+    const formatado = digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+    atualizarCampo('cep', formatado);
+
+    if (digitos.length !== 8) return;
+
+    setBuscandoCep(true);
+    try {
+      const resposta = await fetch(`https://brasilapi.com.br/api/cep/v1/${digitos}`);
+      if (!resposta.ok) throw new Error('CEP nao encontrado');
+      const dados = await resposta.json();
+      setForm((atual) => ({
+        ...atual,
+        endereco: dados.street || atual.endereco,
+        cidade: dados.city || atual.cidade,
+        estado: dados.state || atual.estado,
+      }));
+    } catch {
+      setErro('CEP não encontrado. Preencha o endereço manualmente.');
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
+
   async function aoSubmeter(evento) {
     evento.preventDefault();
     setErro('');
+
+    if (modo === 'cadastro' && form.senha !== form.confirmacaoSenha) {
+      setErro('As senhas não coincidem.');
+      return;
+    }
+
     setEnviando(true);
     try {
       let usuarioLogado;
       if (modo === 'entrar') {
         usuarioLogado = await entrar({ email: form.email, senha: form.senha });
       } else {
-        usuarioLogado = await cadastrar({ ...form, tipo });
+        const { confirmacaoSenha, ...dadosCadastro } = form;
+        usuarioLogado = await cadastrar({ ...dadosCadastro, tipo });
       }
       navigate(usuarioLogado.tipo === 'ONG' ? '/painel' : '/perfil');
     } catch (e) {
@@ -36,14 +83,23 @@ export default function Auth() {
   }
 
   return (
-    <div>
+    <div className="auth-page">
+      <div className="auth-page-body">
       <div className="auth-wrap">
         <div className="auth-brand">
-          <div>
-            <div className="mark" style={{ background: 'rgba(236,245,226,.9)' }}><LogoMark /></div>
-            <blockquote>“Ainda a ser alterado”</blockquote>
-            <cite> Ainda a ser alterado </cite>
+          <div className="auth-logo">
+            <span className="auth-logo-mark"><LogoMark colorA="#E4D5C3" colorB="#FFFFFF" /></span>
+            <span className="auth-logo-text">Solidare</span>
           </div>
+
+          <div className="auth-brand-copy">
+            <h2>Sua plataforma de doações e voluntariado</h2>
+            <p>Para ONGs: Crie campanhas de doação e voluntariado, acompanhe doadores e publique resultados com transparência total.</p>
+            <div className="auth-brand-divider" />
+            <p>Para Contribuidores: Apoie campanhas, increva-se em projetos de voluntariado e veja o resultado em causas reais.</p>
+          </div>
+
+          <div className="auth-watermark">© 2026 Solidare</div>
         </div>
 
         <div className="auth-form-side">
@@ -69,18 +125,40 @@ export default function Auth() {
                 <div className="field">
                   <label>{tipo === 'ONG' ? 'Nome da instituição' : 'Nome completo'}</label>
                   <input value={form.nome} onChange={(e) => atualizarCampo('nome', e.target.value)}
-                    placeholder="Como você quer ser chamado" required />
+                    placeholder="Preencha seu nome completo" required />
+                </div>
+                <div className="field-row">
+                  {tipo === 'DOADOR' && (
+                    <div className="field">
+                      <label>CPF</label>
+                      <input value={form.cpf} onChange={(e) => atualizarCpf(e.target.value)} placeholder="000.000.000-00" />
+                    </div>
+                  )}
+                  {tipo === 'ONG' && (
+                    <div className="field">
+                      <label>CNPJ</label>
+                      <input value={form.cnpj} onChange={(e) => atualizarCampo('cnpj', e.target.value)} placeholder="00.000.000/0000-00" />
+                    </div>
+                  )}
+                  <div className="field">
+                    <label>CEP {buscandoCep && <span className="muted">(buscando...)</span>}</label>
+                    <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
+                  </div>
                 </div>
                 <div className="field">
-                  <label>Cidade</label>
-                  <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Sua cidade" />
+                  <label>Endereço</label>
+                  <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
                 </div>
-                {tipo === 'ONG' && (
+                <div className="field-row field-row-city">
                   <div className="field">
-                    <label>CNPJ</label>
-                    <input value={form.cnpj} onChange={(e) => atualizarCampo('cnpj', e.target.value)} placeholder="00.000.000/0000-00" />
+                    <label>Cidade</label>
+                    <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Sua cidade" />
                   </div>
-                )}
+                  <div className="field">
+                    <label>Estado</label>
+                    <input value={form.estado} onChange={(e) => atualizarCampo('estado', e.target.value)} placeholder="UF" maxLength={2} />
+                  </div>
+                </div>
               </>
             )}
 
@@ -89,11 +167,31 @@ export default function Auth() {
               <input type="email" value={form.email} onChange={(e) => atualizarCampo('email', e.target.value)}
                 placeholder="voce@email.com" required />
             </div>
-            <div className="field">
-              <label>Senha</label>
-              <input type="password" value={form.senha} onChange={(e) => atualizarCampo('senha', e.target.value)}
-                placeholder="Mínimo 8 caracteres" required />
+            <div className={modo === 'cadastro' ? 'field-row' : undefined}>
+              <div className="field">
+                <label>Senha</label>
+                <input type="password" value={form.senha} onChange={(e) => atualizarCampo('senha', e.target.value)}
+                  placeholder="Mínimo 8 caracteres" required />
+              </div>
+
+              {modo === 'cadastro' && (
+                <div className="field">
+                  <label>Confirmação de senha</label>
+                  <input type="password" value={form.confirmacaoSenha} onChange={(e) => atualizarCampo('confirmacaoSenha', e.target.value)}
+                    placeholder="Repita a senha" required />
+                </div>
+              )}
             </div>
+
+            {modo === 'entrar' && (
+              <div className="auth-row">
+                <label className="checkbox-label">
+                  <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
+                  Lembrar de mim
+                </label>
+                <button type="button" className="link-forgot">Esqueci minha senha</button>
+              </div>
+            )}
 
             <button className="btn btn-fill" type="submit" disabled={enviando}>
               {enviando ? 'Enviando...' : modo === 'entrar' ? 'Entrar' : 'Criar minha conta'}
@@ -109,6 +207,9 @@ export default function Auth() {
           </form>
         </div>
       </div>
+      </div>
+
+      <Footer />
     </div>
   );
 }
