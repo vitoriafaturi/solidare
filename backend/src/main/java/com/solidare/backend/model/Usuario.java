@@ -35,12 +35,19 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     private TipoUsuario tipo;
 
+    private String cep;
+
+    private String endereco;
+
     private String cidade;
 
     private String estado;
 
     /** Somente relevante para usuarios do tipo ONG. */
     private String cnpj;
+
+    /** Somente relevante para usuarios do tipo DOADOR. */
+    private String cpf;
 
     @Column(length = 2000)
     private String descricao;
