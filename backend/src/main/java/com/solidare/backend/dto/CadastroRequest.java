@@ -13,6 +13,7 @@ public record CadastroRequest(
         @NotNull(message = "Informe o tipo de usuario") TipoUsuario tipo,
         String cep,
         String endereco,
+        String numero,
         String cidade,
         String estado,
         String cnpj,
