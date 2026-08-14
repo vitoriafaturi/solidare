@@ -11,9 +11,9 @@ import { listarVagas } from '../api/voluntariadoApi';
 
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
-  { title: 'Doe', text: 'Em desenvolvimento', Icon: DonationIcon },
-  { title: 'Participe', text: 'Em desenvolvimento', Icon: ParticipateIcon },
-  { title: 'Transforme', text: 'Em desenvolvimento', Icon: TransformIcon },
+  { title: 'Doe', text: 'Escolha campanhas de doação em diversas áreas, como saúde, educação, proteção animal e muito mais. Contribua de forma prática e segura via PIX e acompanhe o impacto da sua doação com total transparência. ', Icon: DonationIcon },
+  { title: 'Participe', text: 'Acompanhe as oportunidades de voluntariado disponíveis e escolha aquela que melhor se adequa às suas preferências e disponibilidade. Após sua participação, deixe uma avaliação para contribuir com a experiência de outros interessados.', Icon: ParticipateIcon },
+  { title: 'Transforme', text: 'Acompanhe o impacto real gerado pelas suas doações e horas de voluntariado na vida de pessoas e comunidades. Veja relatórios de resultados das ONGs parceiras e inspire outras pessoas a também fazerem parte dessa transformação.', Icon: TransformIcon },
 ];
 
 export default function Home() {
@@ -59,7 +59,7 @@ export default function Home() {
             Projeto que conecta doadores e voluntários a ONGs. Acompanhe o impacto e faça parte de causas reais.
           </p>
           <div className="hero-actions">
-            <Link className="btn btn-fill" to="/campanhas">Fazer uma doação</Link>
+            <Link className="btn btn-blush" to="/campanhas">Fazer uma doação</Link>
             <Link className="btn btn-line" to="/voluntariado">Quero ser voluntário</Link>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function Home() {
           </div>
         )}
 
-        <div className="section-head" style={{ marginTop: 24 }}>
+        <div className="section-head" style={{ marginTop: 56 }}>
           <h2>Campanhas de Voluntariado em Destaque</h2>
           <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/voluntariado">Ver todas →</Link>
         </div>

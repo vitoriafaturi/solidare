@@ -3,26 +3,26 @@ import { useAuth } from '../context/AuthContext';
 
 const CORES_ICON_BG = {
   'Educação': 'var(--tea-light)',
-  'Saúde': '#EFE7DC',
+  'Saúde': 'var(--blush)',
   'Meio ambiente': 'var(--gold-light)',
   'Eventos': 'var(--gold-light)',
 };
 
 const CORES_ICON_FG = {
   'Educação': 'var(--fern-dark)',
-  'Saúde': 'var(--gold-dark)',
+  'Saúde': 'var(--blush-dark)',
   'Meio ambiente': 'var(--fern)',
   'Eventos': 'var(--gold-dark)',
 };
 
 const CORES_BADGE = {
   'Educação': 'badge-fern',
-  'Saúde': 'badge-tea',
+  'Saúde': 'badge-blush',
   'Meio ambiente': 'badge-gold',
   'Eventos': 'badge-gold',
 };
 
-const CORES_AVATAR = ['var(--tea)', 'var(--gold)', 'var(--fern-dark)'];
+const CORES_AVATAR = ['var(--tea)', 'var(--gold)', 'var(--fern-dark)', 'var(--blush-mid)'];
 
 function CalendarIcon() {
   return (

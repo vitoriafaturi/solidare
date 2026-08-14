@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 const CATEGORIAS = ['Todas', 'Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
 const ICONES = { 'Educação': '📚', 'Saúde': '🐾', 'Meio ambiente': '🌱', 'Eventos': '🎉' };
-const CORES = { 'Educação': 'var(--tea-light)', 'Saúde': '#EFE7DC', 'Meio ambiente': 'var(--gold-light)' };
+const CORES = { 'Educação': 'var(--tea-light)', 'Saúde': 'var(--blush)', 'Meio ambiente': 'var(--gold-light)' };
 
 export default function Volunteer() {
   const { usuario } = useAuth();
