@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import LogoMark from '../components/Logo';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
@@ -9,17 +9,30 @@ export default function Auth() {
   const [tipo, setTipo] = useState('DOADOR');
   const [form, setForm] = useState({
     nome: '', email: '', senha: '', confirmacaoSenha: '',
-    cep: '', endereco: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
+    cep: '', endereco: '', numero: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
   });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [lembrar, setLembrar] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
+  const [statusCpf, setStatusCpf] = useState('');
+  const [statusCnpj, setStatusCnpj] = useState('');
   const { entrar, cadastrar } = useAuth();
   const navigate = useNavigate();
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
+  }
+
+  function cpfValido(digitos) {
+    if (digitos.length !== 11 || /^(\d)\1{10}$/.test(digitos)) return false;
+    const calcularDigito = (tamanho) => {
+      let soma = 0;
+      for (let i = 0; i < tamanho; i++) soma += parseInt(digitos[i], 10) * (tamanho + 1 - i);
+      const resto = (soma * 10) % 11;
+      return resto === 10 ? 0 : resto;
+    };
+    return calcularDigito(9) === parseInt(digitos[9], 10) && calcularDigito(10) === parseInt(digitos[10], 10);
   }
 
   function atualizarCpf(valor) {
@@ -29,6 +42,34 @@ export default function Auth() {
     else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
     else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
     atualizarCampo('cpf', formatado);
+    setStatusCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
+  }
+
+  async function atualizarCnpj(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 14);
+    let formatado = digitos;
+    if (digitos.length > 12) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12)}`;
+    else if (digitos.length > 8) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8)}`;
+    else if (digitos.length > 5) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5)}`;
+    else if (digitos.length > 2) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2)}`;
+    atualizarCampo('cnpj', formatado);
+    setStatusCnpj('');
+
+    if (digitos.length !== 14) return;
+
+    setStatusCnpj('verificando');
+    try {
+      const resposta = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digitos}`);
+      if (resposta.ok) {
+        setStatusCnpj('valido');
+      } else if (resposta.status === 400 || resposta.status === 404) {
+        setStatusCnpj('invalido');
+      } else {
+        setStatusCnpj('');
+      }
+    } catch {
+      setStatusCnpj('');
+    }
   }
 
   async function atualizarCep(valor) {
@@ -64,6 +105,14 @@ export default function Auth() {
       setErro('As senhas não coincidem.');
       return;
     }
+    if (modo === 'cadastro' && tipo === 'DOADOR' && form.cpf && statusCpf === 'invalido') {
+      setErro('CPF inválido.');
+      return;
+    }
+    if (modo === 'cadastro' && tipo === 'ONG' && form.cnpj && statusCnpj === 'invalido') {
+      setErro('CNPJ inválido ou não encontrado.');
+      return;
+    }
 
     setEnviando(true);
     try {
@@ -86,11 +135,14 @@ export default function Auth() {
     <div className="auth-page">
       <div className="auth-page-body">
       <div className="auth-wrap">
+        <Link to="/" className="auth-back-btn">← Voltar</Link>
         <div className="auth-brand">
           <div className="auth-logo">
             <span className="auth-logo-mark"><LogoMark colorA="#E4D5C3" colorB="#FFFFFF" /></span>
             <span className="auth-logo-text">Solidare</span>
           </div>
+
+          <p className="auth-brand-tagline">Acesse sua conta para continuar</p>
 
           <div className="auth-brand-copy">
             <h2>Sua plataforma de doações e voluntariado</h2>
@@ -132,12 +184,16 @@ export default function Auth() {
                     <div className="field">
                       <label>CPF</label>
                       <input value={form.cpf} onChange={(e) => atualizarCpf(e.target.value)} placeholder="000.000.000-00" />
+                      {statusCpf === 'invalido' && <span className="field-hint field-hint-erro">CPF inválido</span>}
+                      {statusCpf === 'valido' && <span className="field-hint field-hint-ok">CPF válido</span>}
                     </div>
                   )}
                   {tipo === 'ONG' && (
                     <div className="field">
-                      <label>CNPJ</label>
-                      <input value={form.cnpj} onChange={(e) => atualizarCampo('cnpj', e.target.value)} placeholder="00.000.000/0000-00" />
+                      <label>CNPJ {statusCnpj === 'verificando' && <span className="muted">(verificando...)</span>}</label>
+                      <input value={form.cnpj} onChange={(e) => atualizarCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
+                      {statusCnpj === 'invalido' && <span className="field-hint field-hint-erro">CNPJ não encontrado</span>}
+                      {statusCnpj === 'valido' && <span className="field-hint field-hint-ok">CNPJ válido</span>}
                     </div>
                   )}
                   <div className="field">
@@ -145,9 +201,15 @@ export default function Auth() {
                     <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
                   </div>
                 </div>
-                <div className="field">
-                  <label>Endereço</label>
-                  <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                <div className="field-row field-row-city">
+                  <div className="field">
+                    <label>Endereço</label>
+                    <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                  </div>
+                  <div className="field">
+                    <label>Número</label>
+                    <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" />
+                  </div>
                 </div>
                 <div className="field-row field-row-city">
                   <div className="field">

@@ -44,6 +44,7 @@ public class AuthService {
                 .tipo(request.tipo())
                 .cep(request.cep())
                 .endereco(request.endereco())
+                .numero(request.numero())
                 .cidade(request.cidade())
                 .estado(request.estado())
                 .cnpj(request.cnpj())

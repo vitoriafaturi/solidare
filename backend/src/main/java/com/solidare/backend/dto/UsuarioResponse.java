@@ -10,6 +10,7 @@ public record UsuarioResponse(
         TipoUsuario tipo,
         String cep,
         String endereco,
+        String numero,
         String cidade,
         String estado,
         String cnpj,
@@ -20,7 +21,7 @@ public record UsuarioResponse(
     public static UsuarioResponse from(Usuario u) {
         return new UsuarioResponse(
                 u.getId(), u.getNome(), u.getEmail(), u.getTipo(),
-                u.getCep(), u.getEndereco(), u.getCidade(), u.getEstado(),
+                u.getCep(), u.getEndereco(), u.getNumero(), u.getCidade(), u.getEstado(),
                 u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado()
         );
     }
