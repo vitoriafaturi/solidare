@@ -4,14 +4,14 @@ import { useAuth } from '../context/AuthContext';
 
 const CORES_THUMB = {
   'Educação': 'var(--tea-light)',
-  'Bem-estar animal': '#EFE7DC',
+  'Bem-estar animal': 'var(--blush)',
   'Capacitação': 'var(--gold-light)',
   'Alimentação': 'var(--gold-light)',
 };
 
 const CORES_BADGE = {
   'Educação': 'badge-fern',
-  'Bem-estar animal': 'badge-tea',
+  'Bem-estar animal': 'badge-blush',
   'Capacitação': 'badge-gold',
   'Alimentação': 'badge-gold',
 };

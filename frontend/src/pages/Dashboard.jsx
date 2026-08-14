@@ -6,7 +6,7 @@ import { criarCampanha, listarCampanhasDaOng } from '../api/campanhaApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
 import { formatarMoeda, formatarData } from '../utils/format';
 
-const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--tea)', 'var(--line)'];
+const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
 
 export default function Dashboard() {
   const { usuario } = useAuth();
