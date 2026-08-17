@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
 import { buscarCampanha } from '../api/campanhaApi';
 import { doar } from '../api/doacaoApi';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +9,17 @@ import { formatarMoeda, formatarData } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
 const VALORES_SUGERIDOS = [20, 50, 100];
+
+function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+      <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+      <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+    </svg>
+  );
+}
 
 export default function CampaignDetail() {
   const { id } = useParams();
@@ -21,6 +33,7 @@ export default function CampaignDetail() {
   const [comprovanteUrl, setComprovanteUrl] = useState('');
   const [status, setStatus] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [qrExpandido, setQrExpandido] = useState(false);
 
   function carregar() {
     setCarregando(true);
@@ -28,6 +41,15 @@ export default function CampaignDetail() {
   }
 
   useEffect(() => { carregar(); }, [id]);
+
+  useEffect(() => {
+    if (!qrExpandido) return;
+    function aoTeclar(evento) {
+      if (evento.key === 'Escape') setQrExpandido(false);
+    }
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [qrExpandido]);
 
   async function aoEscolherComprovante(evento) {
     const arquivo = evento.target.files?.[0];
@@ -130,7 +152,17 @@ export default function CampaignDetail() {
 
           <div className="qr-box">
             {campanha.qrCodePixUrl ? (
-              <img src={campanha.qrCodePixUrl} alt="QR Code Pix" className="qr-image" />
+              <div className="qr-image-wrap">
+                <img src={campanha.qrCodePixUrl} alt="QR Code Pix" className="qr-image" />
+                <button
+                  type="button"
+                  className="qr-expand-btn"
+                  aria-label="Ampliar QR Code Pix"
+                  onClick={() => setQrExpandido(true)}
+                >
+                  <ExpandIcon />
+                </button>
+              </div>
             ) : (
               <p className="muted" style={{ fontSize: 12.5 }}>QR Code Pix ainda não cadastrado pela instituição.</p>
             )}
@@ -150,6 +182,22 @@ export default function CampaignDetail() {
         </div>
       </div>
 
+      {qrExpandido && campanha.qrCodePixUrl && (
+        <div className="image-lightbox" onClick={() => setQrExpandido(false)}>
+          <div className="image-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="image-lightbox-close"
+              aria-label="Fechar"
+              onClick={() => setQrExpandido(false)}
+            >
+              ✕
+            </button>
+            <img src={campanha.qrCodePixUrl} alt="QR Code Pix ampliado" />
+          </div>
+        </div>
+      )}
+
       {campanha.documentos?.length > 0 && (
         <div className="accountability">
           <div className="eyebrow" style={{ marginBottom: 12 }}>Prestação de contas</div>
@@ -161,6 +209,8 @@ export default function CampaignDetail() {
           ))}
         </div>
       )}
+
+      <Footer />
     </div>
   );
 }
