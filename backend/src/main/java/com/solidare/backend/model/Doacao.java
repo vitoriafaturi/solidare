@@ -44,6 +44,10 @@ public class Doacao {
     @Column(nullable = false, length = 20)
     private StatusDoacao status = StatusDoacao.CONFIRMADA;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String comprovanteUrl;
+
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();

@@ -41,7 +41,13 @@ public class Campanha {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valorArrecadado = BigDecimal.ZERO;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
     private String imagemUrl;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String qrCodePixUrl;
 
     @Enumerated(EnumType.STRING)
     @Builder.Default
