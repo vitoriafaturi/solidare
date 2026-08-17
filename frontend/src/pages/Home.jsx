@@ -8,6 +8,8 @@ import LogoMark from '../components/Logo';
 import { DonationIcon, ParticipateIcon, TransformIcon } from '../components/FeatureIcons';
 import { listarDestaques } from '../api/campanhaApi';
 import { listarVagas } from '../api/voluntariadoApi';
+import { buscarEstatisticasPublicas } from '../api/dashboardApi';
+import { formatarMoedaCompacta } from '../utils/format';
 
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
@@ -22,6 +24,7 @@ export default function Home() {
   const [vagas, setVagas] = useState([]);
   const [carregandoVagas, setCarregandoVagas] = useState(true);
   const [slide, setSlide] = useState(0);
+  const [estatisticas, setEstatisticas] = useState(null);
 
   useEffect(() => {
     listarDestaques()
@@ -35,6 +38,10 @@ export default function Home() {
       .then((v) => setVagas(v.slice(0, 6)))
       .catch(() => setVagas([]))
       .finally(() => setCarregandoVagas(false));
+  }, []);
+
+  useEffect(() => {
+    buscarEstatisticasPublicas().then(setEstatisticas).catch(() => setEstatisticas(null));
   }, []);
 
   useEffect(() => {
@@ -93,9 +100,9 @@ export default function Home() {
       <div className="section" style={{ paddingBottom: 40 }}>
         <h2>Dados da plataforma</h2>
         <div className="stats-row">
-          <div className="stat-card card"><div className="num">128</div><div className="lbl">Campanhas ativas</div></div>
-          <div className="stat-card card"><div className="num">R$ 386 mil</div><div className="lbl">Quantidade captada</div></div>
-          <div className="stat-card card"><div className="num">41</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
+          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.campanhasAtivas : '—'}</div><div className="lbl">Campanhas ativas</div></div>
+          <div className="stat-card card"><div className="num">{estatisticas ? formatarMoedaCompacta(estatisticas.totalArrecadado) : '—'}</div><div className="lbl">Quantidade captada</div></div>
+          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.totalOngs : '—'}</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
         </div>
 
         <div className="section-head">
