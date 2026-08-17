@@ -2,12 +2,15 @@ package com.solidare.backend.service;
 
 import com.solidare.backend.dto.DashboardStatsResponse;
 import com.solidare.backend.dto.DoacaoResponse;
+import com.solidare.backend.dto.EstatisticasPublicasResponse;
 import com.solidare.backend.model.Campanha;
 import com.solidare.backend.model.Doacao;
 import com.solidare.backend.model.StatusCampanha;
+import com.solidare.backend.model.TipoUsuario;
 import com.solidare.backend.model.Usuario;
 import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
+import com.solidare.backend.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -26,10 +29,20 @@ public class DashboardService {
 
     private final DoacaoRepository doacaoRepository;
     private final CampanhaRepository campanhaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public DashboardService(DoacaoRepository doacaoRepository, CampanhaRepository campanhaRepository) {
+    public DashboardService(DoacaoRepository doacaoRepository, CampanhaRepository campanhaRepository,
+                             UsuarioRepository usuarioRepository) {
         this.doacaoRepository = doacaoRepository;
         this.campanhaRepository = campanhaRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    public EstatisticasPublicasResponse estatisticasPublicas() {
+        long campanhasAtivas = campanhaRepository.countByStatus(StatusCampanha.ATIVA);
+        BigDecimal totalArrecadado = campanhaRepository.somarValorArrecadado();
+        long totalOngs = usuarioRepository.countByTipo(TipoUsuario.ONG);
+        return new EstatisticasPublicasResponse(campanhasAtivas, totalArrecadado, totalOngs);
     }
 
     public DashboardStatsResponse estatisticas(Usuario ong) {

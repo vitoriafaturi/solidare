@@ -1,6 +1,7 @@
 package com.solidare.backend.controller;
 
 import com.solidare.backend.dto.DashboardStatsResponse;
+import com.solidare.backend.dto.EstatisticasPublicasResponse;
 import com.solidare.backend.security.UsuarioPrincipal;
 import com.solidare.backend.service.DashboardService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,5 +22,10 @@ public class DashboardController {
     @GetMapping
     public DashboardStatsResponse estatisticas(@AuthenticationPrincipal UsuarioPrincipal principal) {
         return dashboardService.estatisticas(principal.getUsuario());
+    }
+
+    @GetMapping("/publico")
+    public EstatisticasPublicasResponse estatisticasPublicas() {
+        return dashboardService.estatisticasPublicas();
     }
 }
