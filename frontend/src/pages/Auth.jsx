@@ -135,7 +135,7 @@ export default function Auth() {
     <div className="auth-page">
       <div className="auth-page-body">
       <div className="auth-wrap">
-        <Link to="/" className="auth-back-btn">← Voltar</Link>
+        <Link to="/" className="back-btn auth-back-btn">← Voltar</Link>
         <div className="auth-brand">
           <div className="auth-logo">
             <span className="auth-logo-mark"><LogoMark colorA="#E4D5C3" colorB="#FFFFFF" /></span>

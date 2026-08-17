@@ -11,5 +11,6 @@ public record CampanhaCreateRequest(
         @NotBlank String descricao,
         @NotBlank String categoria,
         @NotNull @DecimalMin(value = "1.0", message = "A meta deve ser maior que zero") BigDecimal metaValor,
-        String imagemUrl
+        String imagemUrl,
+        @NotBlank(message = "Anexe o QR Code Pix da instituição") String qrCodePixUrl
 ) {}

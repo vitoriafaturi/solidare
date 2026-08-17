@@ -77,6 +77,7 @@ public class CampanhaService {
                 .categoria(request.categoria())
                 .metaValor(request.metaValor())
                 .imagemUrl(request.imagemUrl())
+                .qrCodePixUrl(request.qrCodePixUrl())
                 .status(StatusCampanha.ATIVA)
                 .ong(ong)
                 .build();

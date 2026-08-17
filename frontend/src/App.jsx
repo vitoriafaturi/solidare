@@ -4,7 +4,9 @@ import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import Campaigns from './pages/Campaigns';
 import CampaignDetail from './pages/CampaignDetail';
+import NewCampaign from './pages/NewCampaign';
 import Volunteer from './pages/Volunteer';
+import NewVaga from './pages/NewVaga';
 import Profile from './pages/Profile';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -16,8 +18,24 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/entrar" element={<Auth />} />
       <Route path="/campanhas" element={<Campaigns />} />
+      <Route
+        path="/campanhas/nova"
+        element={
+          <ProtectedRoute tipo="ONG">
+            <NewCampaign />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/campanhas/:id" element={<CampaignDetail />} />
       <Route path="/voluntariado" element={<Volunteer />} />
+      <Route
+        path="/voluntariado/nova"
+        element={
+          <ProtectedRoute tipo="ONG">
+            <NewVaga />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/sobre" element={<About />} />
       <Route path="/contato" element={<Contact />} />
       <Route

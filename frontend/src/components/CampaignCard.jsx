@@ -31,7 +31,12 @@ export default function CampaignCard({ campanha }) {
 
   return (
     <div className="campaign-card card">
-      <div className="thumb" style={{ background: CORES_THUMB[campanha.categoria] || 'var(--tea-light)' }}>
+      <div
+        className="thumb"
+        style={campanha.imagemUrl
+          ? { backgroundImage: `url(${campanha.imagemUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : { background: CORES_THUMB[campanha.categoria] || 'var(--tea-light)' }}
+      >
         <span className={`badge ${CORES_BADGE[campanha.categoria] || 'badge-fern'}`}>{campanha.categoria}</span>
       </div>
       <div className="body">

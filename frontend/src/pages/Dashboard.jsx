@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import LogoMark from '../components/Logo';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { buscarEstatisticas } from '../api/dashboardApi';
-import { criarCampanha, listarCampanhasDaOng } from '../api/campanhaApi';
+import { listarCampanhasDaOng } from '../api/campanhaApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
 import { formatarMoeda, formatarData } from '../utils/format';
 
@@ -13,22 +15,26 @@ export default function Dashboard() {
   const [aba, setAba] = useState('painel');
 
   return (
-    <div className="dash">
-      <aside className="dash-side">
-        <div className="logo"><span className="mark"><LogoMark /></span> Solidare</div>
-        <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}>📊 Painel</a>
-        <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}>📣 Campanhas</a>
-        <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}>👥 Voluntários</a>
-      </aside>
-      <div className="dash-main">
-        <div className="dash-top">
-          <h2>Olá, {usuario.nome}</h2>
-          <span className="badge badge-tea">Últimos 30 dias ▾</span>
+    <div>
+      <Header active="painel" />
+      <div className="dash">
+        <aside className="dash-side">
+          <div className="logo"><span className="mark"><LogoMark /></span> Solidare</div>
+          <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}>📊 Painel</a>
+          <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}>📣 Campanhas</a>
+          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}>👥 Voluntários</a>
+        </aside>
+        <div className="dash-main">
+          <div className="dash-top">
+            <h2>Olá, {usuario.nome}</h2>
+            <span className="badge badge-tea">Últimos 30 dias ▾</span>
+          </div>
+          {aba === 'painel' && <PainelAba />}
+          {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
+          {aba === 'voluntarios' && <VoluntariosAba />}
         </div>
-        {aba === 'painel' && <PainelAba />}
-        {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
-        {aba === 'voluntarios' && <VoluntariosAba />}
       </div>
+      <Footer />
     </div>
   );
 }
@@ -117,9 +123,6 @@ function PainelAba() {
 function CampanhasAba({ ongId }) {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [mostrarForm, setMostrarForm] = useState(false);
-  const [form, setForm] = useState({ titulo: '', descricao: '', categoria: 'Educação', metaValor: '', imagemUrl: '' });
-  const [erro, setErro] = useState('');
 
   function carregar() {
     setCarregando(true);
@@ -128,42 +131,9 @@ function CampanhasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
-  async function aoCriar(evento) {
-    evento.preventDefault();
-    setErro('');
-    try {
-      await criarCampanha({ ...form, metaValor: Number(form.metaValor) });
-      setForm({ titulo: '', descricao: '', categoria: 'Educação', metaValor: '', imagemUrl: '' });
-      setMostrarForm(false);
-      carregar();
-    } catch (e) {
-      setErro(e.message);
-    }
-  }
-
   return (
     <div className="card" style={{ padding: 22 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16 }}>Minhas campanhas</h3>
-        <button className="btn btn-fill btn-sm" onClick={() => setMostrarForm((v) => !v)}>
-          {mostrarForm ? 'Cancelar' : '+ Nova campanha'}
-        </button>
-      </div>
-
-      {mostrarForm && (
-        <form onSubmit={aoCriar} style={{ marginBottom: 24, paddingBottom: 24, borderBottom: '1px solid var(--line)' }}>
-          {erro && <div className="alert alert-error">{erro}</div>}
-          <div className="field"><label>Título</label>
-            <input required value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} /></div>
-          <div className="field"><label>Descrição</label>
-            <textarea required rows={3} value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} /></div>
-          <div className="field"><label>Categoria</label>
-            <input required value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })} /></div>
-          <div className="field"><label>Meta (R$)</label>
-            <input required type="number" min="1" value={form.metaValor} onChange={(e) => setForm({ ...form, metaValor: e.target.value })} /></div>
-          <button className="btn btn-fill" type="submit">Publicar campanha</button>
-        </form>
-      )}
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas campanhas</h3>
 
       {carregando && <div className="page-loading">Carregando...</div>}
       {!carregando && campanhas.length === 0 && <p className="muted">Nenhuma campanha publicada ainda.</p>}

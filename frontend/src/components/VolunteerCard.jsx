@@ -44,7 +44,7 @@ function ClockIcon() {
   );
 }
 
-export default function VolunteerCard({ vaga }) {
+export default function VolunteerCard({ vaga, onQuerAjudar }) {
   const { usuario } = useAuth();
   const navigate = useNavigate();
 
@@ -55,7 +55,9 @@ export default function VolunteerCard({ vaga }) {
   const percentual = totalVagas > 0 ? Math.min(100, Math.round((vagasPreenchidas / totalVagas) * 100)) : 0;
 
   function aoQuererAjudar() {
-    if (usuario) {
+    if (onQuerAjudar) {
+      onQuerAjudar();
+    } else if (usuario) {
       navigate('/voluntariado');
     } else {
       navigate('/entrar');

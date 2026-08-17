@@ -15,6 +15,7 @@ public record CampanhaResponse(
         BigDecimal metaValor,
         BigDecimal valorArrecadado,
         String imagemUrl,
+        String qrCodePixUrl,
         StatusCampanha status,
         Long ongId,
         String ongNome,
@@ -28,7 +29,7 @@ public record CampanhaResponse(
     public static CampanhaResponse resumo(Campanha c, int totalDoadores) {
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
-                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getStatus(),
+                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
                 c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
                 totalDoadores, c.getCriadaEm(), null, null
         );
@@ -39,7 +40,7 @@ public record CampanhaResponse(
                                             List<DocumentoResponse> documentos) {
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
-                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getStatus(),
+                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
                 c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
                 totalDoadores, c.getCriadaEm(), atualizacoes, documentos
         );

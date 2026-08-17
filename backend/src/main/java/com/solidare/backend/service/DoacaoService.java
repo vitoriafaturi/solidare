@@ -45,6 +45,7 @@ public class DoacaoService {
                 .valor(request.valor())
                 .frequencia(request.frequencia())
                 .status(StatusDoacao.CONFIRMADA)
+                .comprovanteUrl(request.comprovanteUrl())
                 .build();
         doacao = doacaoRepository.save(doacao);
 

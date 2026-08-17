@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import { buscarCampanha } from '../api/campanhaApi';
 import { doar } from '../api/doacaoApi';
 import { useAuth } from '../context/AuthContext';
 import { formatarMoeda, formatarData } from '../utils/format';
+import { arquivoParaImagemRedimensionada } from '../utils/image';
 
 const VALORES_SUGERIDOS = [20, 50, 100];
 
@@ -17,7 +18,7 @@ export default function CampaignDetail() {
   const [carregando, setCarregando] = useState(true);
   const [valorSel, setValorSel] = useState(50);
   const [valorCustom, setValorCustom] = useState('');
-  const [frequencia, setFrequencia] = useState('UNICA');
+  const [comprovanteUrl, setComprovanteUrl] = useState('');
   const [status, setStatus] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -27,6 +28,16 @@ export default function CampaignDetail() {
   }
 
   useEffect(() => { carregar(); }, [id]);
+
+  async function aoEscolherComprovante(evento) {
+    const arquivo = evento.target.files?.[0];
+    if (!arquivo) return;
+    try {
+      setComprovanteUrl(await arquivoParaImagemRedimensionada(arquivo));
+    } catch (e) {
+      setStatus(e.message);
+    }
+  }
 
   async function aoDoar() {
     if (!usuario) {
@@ -38,11 +49,16 @@ export default function CampaignDetail() {
       setStatus('Informe um valor válido.');
       return;
     }
+    if (!comprovanteUrl) {
+      setStatus('Anexe o comprovante do banco para enviar a doação.');
+      return;
+    }
     setEnviando(true);
     setStatus('');
     try {
-      await doar({ campanhaId: Number(id), valor, frequencia });
-      setStatus('Doação confirmada! Obrigado por apoiar essa causa.');
+      await doar({ campanhaId: Number(id), valor, frequencia: 'UNICA', comprovanteUrl });
+      setStatus('Doação enviada! Obrigado por apoiar essa causa.');
+      setComprovanteUrl('');
       carregar();
     } catch (e) {
       setStatus(e.message);
@@ -60,11 +76,14 @@ export default function CampaignDetail() {
   return (
     <div>
       <Header active="campanhas" />
-      <div className="crumb">Campanhas &nbsp;›&nbsp; {campanha.titulo}</div>
+      <div className="crumb-row">
+        <Link to="/campanhas" className="back-btn">← Voltar</Link>
+        <div className="crumb">Campanhas &nbsp;›&nbsp; {campanha.titulo}</div>
+      </div>
       <div className="campaign-layout">
         <div className="campaign-main">
           <div className="gallery">
-            <div className="ring g1" /><div className="ring g2" /><div className="core">🍲</div>
+            {campanha.imagemUrl && <img src={campanha.imagemUrl} alt={campanha.titulo} className="gallery-image" />}
           </div>
           <h1>{campanha.titulo}</h1>
           <div className="org-line">
@@ -94,11 +113,6 @@ export default function CampaignDetail() {
             <span>{campanha.totalDoadores} doadores</span>
           </div>
 
-          <div className="freq-toggle">
-            <button className={frequencia === 'UNICA' ? 'active' : ''} onClick={() => setFrequencia('UNICA')}>Doação única</button>
-            <button className={frequencia === 'MENSAL' ? 'active' : ''} onClick={() => setFrequencia('MENSAL')}>Mensal</button>
-          </div>
-
           <div className="eyebrow" style={{ marginBottom: 8 }}>Escolha um valor</div>
           <div className="chip-row">
             {VALORES_SUGERIDOS.map((v) => (
@@ -114,18 +128,25 @@ export default function CampaignDetail() {
             />
           </div>
 
-          {status && <div className={`alert ${status.startsWith('Doação confirmada') ? 'alert-success' : 'alert-error'}`}>{status}</div>}
+          <div className="qr-box">
+            {campanha.qrCodePixUrl ? (
+              <img src={campanha.qrCodePixUrl} alt="QR Code Pix" className="qr-image" />
+            ) : (
+              <p className="muted" style={{ fontSize: 12.5 }}>QR Code Pix ainda não cadastrado pela instituição.</p>
+            )}
+          </div>
+
+          <div className="field">
+            <label>Comprovante do banco</label>
+            <input type="file" accept="image/*" required onChange={aoEscolherComprovante} />
+            {comprovanteUrl && <img src={comprovanteUrl} alt="Comprovante" className="image-field-preview" />}
+          </div>
+
+          {status && <div className={`alert ${status.startsWith('Doação enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>}
 
           <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando}>
-            {enviando ? 'Processando...' : `Gerar QR Code Pix · ${formatarMoeda(valorAtual)}`}
+            {enviando ? 'Enviando...' : `Submeter doação · ${formatarMoeda(valorAtual)}`}
           </button>
-          <div className="qr-box">
-            <div className="qr-mock" />
-            <div className="code">00020126580014BR.GOV.BCB.PIX...{campanha.ongNome.toLowerCase().replace(/\s+/g, '-')}...5204000053039865</div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <span className="badge badge-fern">✓ Selo transparência</span>
-          </div>
         </div>
       </div>
 
