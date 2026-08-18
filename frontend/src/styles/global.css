@@ -30,6 +30,8 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .eyebrow{font-family:var(--font-body);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
   color:var(--fern-dark);font-weight:700;}
 .muted{color:var(--ink-soft);}
+.see-all-link{color:var(--blush-dark);text-decoration:none;}
+.see-all-link:hover{color:var(--blush-darker);}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;
   border-radius:12px;font-size:14px;font-weight:700;border:none;}
