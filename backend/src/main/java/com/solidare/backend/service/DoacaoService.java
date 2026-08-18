@@ -38,6 +38,9 @@ public class DoacaoService {
         if (campanha.getStatus() != StatusCampanha.ATIVA) {
             throw new BusinessException("Esta campanha nao esta mais aceitando doacoes");
         }
+        if (campanha.getOng().getId().equals(doador.getId())) {
+            throw new BusinessException("Uma instituicao nao pode doar para a propria campanha");
+        }
 
         Doacao doacao = Doacao.builder()
                 .doador(doador)
