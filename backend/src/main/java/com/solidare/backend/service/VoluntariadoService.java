@@ -70,6 +70,10 @@ public class VoluntariadoService {
         VagaVoluntariado vaga = vagaRepository.findById(vagaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + vagaId));
 
+        if (vaga.getOng().getId().equals(voluntario.getId())) {
+            throw new BusinessException("Uma instituicao nao pode se inscrever na propria vaga");
+        }
+
         inscricaoRepository.findByVoluntarioIdAndVagaId(voluntario.getId(), vagaId).ifPresent(i -> {
             throw new BusinessException("Voce ja esta inscrito nesta vaga");
         });

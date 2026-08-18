@@ -66,6 +66,10 @@ export default function CampaignDetail() {
       navigate('/entrar');
       return;
     }
+    if (usuario.id === campanha.ongId) {
+      setStatus('Sua instituição não pode doar para a própria campanha.');
+      return;
+    }
     const valor = valorCustom ? Number(valorCustom) : valorSel;
     if (!valor || valor <= 0) {
       setStatus('Informe um valor válido.');
@@ -94,6 +98,7 @@ export default function CampaignDetail() {
 
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
   const valorAtual = valorCustom ? Number(valorCustom) : valorSel;
+  const ehPropriaCampanha = usuario?.id === campanha.ongId;
 
   return (
     <div>
@@ -174,9 +179,12 @@ export default function CampaignDetail() {
             {comprovanteUrl && <img src={comprovanteUrl} alt="Comprovante" className="image-field-preview" />}
           </div>
 
+          {ehPropriaCampanha && (
+            <div className="alert alert-error">Sua instituição não pode doar para a própria campanha.</div>
+          )}
           {status && <div className={`alert ${status.startsWith('Doação enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>}
 
-          <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando}>
+          <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando || ehPropriaCampanha}>
             {enviando ? 'Enviando...' : `Submeter doação · ${formatarMoeda(valorAtual)}`}
           </button>
         </div>

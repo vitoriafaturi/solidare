@@ -33,9 +33,13 @@ export default function Volunteer() {
     !termoBusca || v.titulo.toLowerCase().includes(termoBusca.toLowerCase()) || v.ongNome.toLowerCase().includes(termoBusca.toLowerCase())
   );
 
-  async function aoInscrever(vagaId) {
+  async function aoInscrever(vagaId, ongId) {
     if (!usuario) {
       navigate('/entrar');
+      return;
+    }
+    if (usuario.id === ongId) {
+      setMensagem('Sua instituição não pode se inscrever na própria vaga.');
       return;
     }
     setMensagem('');
@@ -75,7 +79,7 @@ export default function Volunteer() {
           {carregando && <div className="page-loading">Carregando vagas...</div>}
           {!carregando && vagasFiltradas.length === 0 && <div className="page-empty">Nenhuma vaga encontrada.</div>}
           {!carregando && vagasFiltradas.map((v) => (
-            <VolunteerCard key={v.id} vaga={v} onQuerAjudar={() => aoInscrever(v.id)} />
+            <VolunteerCard key={v.id} vaga={v} onQuerAjudar={() => aoInscrever(v.id, v.ongId)} />
           ))}
         </div>
       </div>
