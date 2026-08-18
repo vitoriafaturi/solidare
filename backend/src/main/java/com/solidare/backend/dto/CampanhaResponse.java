@@ -4,6 +4,7 @@ import com.solidare.backend.model.Campanha;
 import com.solidare.backend.model.StatusCampanha;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,6 +18,7 @@ public record CampanhaResponse(
         String imagemUrl,
         String qrCodePixUrl,
         StatusCampanha status,
+        LocalDate prazo,
         Long ongId,
         String ongNome,
         String ongCidade,
@@ -30,7 +32,7 @@ public record CampanhaResponse(
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
-                c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
+                c.getPrazo(), c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
                 totalDoadores, c.getCriadaEm(), null, null
         );
     }
@@ -41,7 +43,7 @@ public record CampanhaResponse(
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
-                c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
+                c.getPrazo(), c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
                 totalDoadores, c.getCriadaEm(), atualizacoes, documentos
         );
     }

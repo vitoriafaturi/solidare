@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +54,9 @@ public class Campanha {
     @Builder.Default
     @Column(nullable = false, length = 20)
     private StatusCampanha status = StatusCampanha.ATIVA;
+
+    /** Prazo limite para encerramento da campanha. Opcional. */
+    private LocalDate prazo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)

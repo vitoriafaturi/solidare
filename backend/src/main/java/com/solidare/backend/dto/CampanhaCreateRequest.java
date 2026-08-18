@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public record CampanhaCreateRequest(
         @NotBlank String titulo,
@@ -12,5 +13,6 @@ public record CampanhaCreateRequest(
         @NotBlank String categoria,
         @NotNull @DecimalMin(value = "1.0", message = "A meta deve ser maior que zero") BigDecimal metaValor,
         String imagemUrl,
-        @NotBlank(message = "Anexe o QR Code Pix da instituição") String qrCodePixUrl
+        @NotBlank(message = "Anexe o QR Code Pix da instituição") String qrCodePixUrl,
+        LocalDate prazo
 ) {}

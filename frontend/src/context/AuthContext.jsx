@@ -41,9 +41,27 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   }, []);
 
+  const atualizarFoto = useCallback(async (fotoUrl) => {
+    const usuarioAtualizado = await authApi.atualizarFoto(fotoUrl);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
+  const atualizarEndereco = useCallback(async (payload) => {
+    const usuarioAtualizado = await authApi.atualizarEndereco(payload);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
+  const atualizarSenha = useCallback(async (payload) => {
+    const usuarioAtualizado = await authApi.atualizarSenha(payload);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
   const value = useMemo(
-    () => ({ usuario, carregando, entrar, cadastrar, sair }),
-    [usuario, carregando, entrar, cadastrar, sair]
+    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha }),
+    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

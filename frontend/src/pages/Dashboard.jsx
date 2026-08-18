@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import LogoMark from '../components/Logo';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+import SupportButton from '../components/SupportButton';
+import DadosCadastroAba from '../components/DadosCadastroAba';
+import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import { useAuth } from '../context/AuthContext';
 import { buscarEstatisticas } from '../api/dashboardApi';
-import { listarCampanhasDaOng } from '../api/campanhaApi';
+import { listarCampanhasDaOng, buscarCampanha } from '../api/campanhaApi';
+import { doacoesPorCampanha } from '../api/doacaoApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataCompleta } from '../utils/format';
 
 const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
 
@@ -19,22 +21,26 @@ export default function Dashboard() {
       <Header active="painel" />
       <div className="dash">
         <aside className="dash-side">
-          <div className="logo"><span className="mark"><LogoMark /></span> Solidare</div>
-          <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}>📊 Painel</a>
-          <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}>📣 Campanhas</a>
-          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}>👥 Voluntários</a>
+          <ProfilePhotoUpload />
+          <div className="dash-profile-nome">{usuario.nome}</div>
+          {usuario.cnpj && <div className="dash-profile-doc">{usuario.cnpj}</div>}
+          <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}> Painel</a>
+          <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}> Campanhas</a>
+          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}> Voluntários</a>
+          <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
           <div className="dash-top">
             <h2>Olá, {usuario.nome}</h2>
-            <span className="badge badge-tea">Últimos 30 dias ▾</span>
+            <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
           </div>
           {aba === 'painel' && <PainelAba />}
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
           {aba === 'voluntarios' && <VoluntariosAba />}
+          {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} />}
         </div>
       </div>
-      <Footer />
+      <SupportButton />
     </div>
   );
 }
@@ -60,14 +66,14 @@ function PainelAba() {
   return (
     <>
       <div className="kpis">
-        <div className="kpi card"><div className="icon-circle" style={{ background: 'var(--tea-light)' }}>💰</div>
-          <div><div className="lbl">Total arrecadado</div><div className="val">{formatarMoeda(stats.totalArrecadado)}</div></div></div>
-        <div className="kpi card"><div className="icon-circle" style={{ background: 'var(--gold-light)' }}>🧑</div>
-          <div><div className="lbl">Doadores ativos</div><div className="val">{stats.doadoresAtivos}</div></div></div>
-        <div className="kpi card"><div className="icon-circle" style={{ background: '#EFE7DC' }}>📣</div>
-          <div><div className="lbl">Campanhas ativas</div><div className="val">{stats.campanhasAtivas}</div></div></div>
-        <div className="kpi card"><div className="icon-circle" style={{ background: 'var(--tea-light)' }}>📈</div>
-          <div><div className="lbl">Conversão</div><div className="val">{stats.taxaConversao.toFixed(1)}%</div></div></div>
+        <div className="kpi kpi-primary">
+          <div className="lbl">Total arrecadado</div><div className="val">{formatarMoeda(stats.totalArrecadado)}</div></div>
+        <div className="kpi card">
+          <div className="lbl">Doadores ativos</div><div className="val">{stats.doadoresAtivos}</div></div>
+        <div className="kpi card">
+          <div className="lbl">Campanhas ativas</div><div className="val">{stats.campanhasAtivas}</div></div>
+        <div className="kpi kpi-dark">
+          <div className="lbl">Conversão</div><div className="val">{stats.taxaConversao.toFixed(1)}%</div></div>
       </div>
 
       <div className="charts">
@@ -82,7 +88,7 @@ function PainelAba() {
             {stats.mesesLabel.map((mes) => <span key={mes} className="bar-lbl">{mes}</span>)}
           </div>
         </div>
-        <div className="chart-card card">
+        <div className="chart-card card chart-card-dark">
           <h3>Doações por categoria</h3>
           {categorias.length > 0 ? (
             <>
@@ -123,6 +129,7 @@ function PainelAba() {
 function CampanhasAba({ ongId }) {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [campanhaSelecionadaId, setCampanhaSelecionadaId] = useState(null);
 
   function carregar() {
     setCarregando(true);
@@ -131,18 +138,147 @@ function CampanhasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
-  return (
-    <div className="card" style={{ padding: 22 }}>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas campanhas</h3>
+  if (campanhaSelecionadaId) {
+    return <CampanhaDetalheAba campanhaId={campanhaSelecionadaId} onVoltar={() => setCampanhaSelecionadaId(null)} />;
+  }
 
+  return (
+    <div className="table-card card">
       {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && campanhas.length === 0 && <p className="muted">Nenhuma campanha publicada ainda.</p>}
-      {!carregando && campanhas.map((c) => (
-        <div key={c.id} className="doc-row">
-          <span>{c.titulo} · {c.categoria}</span>
-          <span className="muted">{formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}</span>
+      {!carregando && campanhas.length === 0 && <p className="muted" style={{ padding: 22 }}>Nenhuma campanha publicada ainda.</p>}
+      {!carregando && campanhas.length > 0 && (
+        <table>
+          <thead>
+            <tr><th>Campanha</th><th>Arrecadado</th><th>Progresso</th><th>Prazo</th><th>Status</th><th /></tr>
+          </thead>
+          <tbody>
+            {campanhas.map((c) => {
+              const percentual = Math.min(100, Math.round((c.valorArrecadado / c.metaValor) * 100));
+              const finalizada = c.status === 'ENCERRADA';
+              return (
+                <tr key={c.id}>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <span style={{ fontWeight: 700 }}>{c.titulo}</span>
+                      <span className="badge badge-fern" style={{ width: 'fit-content' }}>{c.categoria}</span>
+                    </div>
+                  </td>
+                  <td>{formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}</td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="progress-wrap" style={{ width: 70 }}><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
+                      <span className="muted" style={{ fontSize: 11.5 }}>{percentual}%</span>
+                    </div>
+                  </td>
+                  <td className="muted">{c.prazo ? `Encerra em ${formatarDataCompleta(c.prazo)}` : 'Sem prazo definido'}</td>
+                  <td><span className={`status ${finalizada ? 'finalizada' : 'em-andamento'}`}>{finalizada ? 'Finalizada' : 'Em andamento'}</span></td>
+                  <td><button className="btn btn-line btn-sm" onClick={() => setCampanhaSelecionadaId(c.id)}>Ver detalhes</button></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function CampanhaDetalheAba({ campanhaId, onVoltar }) {
+  const [campanha, setCampanha] = useState(null);
+  const [doacoes, setDoacoes] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+
+  useEffect(() => {
+    setCarregando(true);
+    Promise.all([buscarCampanha(campanhaId), doacoesPorCampanha(campanhaId)])
+      .then(([c, d]) => { setCampanha(c); setDoacoes(d); })
+      .catch(() => { setCampanha(null); setDoacoes([]); })
+      .finally(() => setCarregando(false));
+  }, [campanhaId]);
+
+  if (carregando) return <div className="page-loading">Carregando campanha...</div>;
+  if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
+
+  const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
+  const finalizada = campanha.status === 'ENCERRADA';
+
+  return (
+    <div>
+      <button type="button" className="back-btn" style={{ border: 'none', cursor: 'pointer', marginBottom: 16 }} onClick={onVoltar}>
+        ← Voltar
+      </button>
+
+      <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <span className="badge badge-fern" style={{ marginBottom: 10, display: 'inline-block' }}>{campanha.categoria}</span>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19 }}>{campanha.titulo}</h3>
+          </div>
+          <span className={`status ${finalizada ? 'finalizada' : 'em-andamento'}`}>{finalizada ? 'Finalizada' : 'Em andamento'}</span>
         </div>
-      ))}
+
+        {campanha.imagemUrl && (
+          <img src={campanha.imagemUrl} alt={campanha.titulo}
+            style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 14, margin: '16px 0' }} />
+        )}
+
+        <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: campanha.imagemUrl ? 0 : 16 }}>
+          {campanha.descricao}
+        </p>
+
+        <div className="progress-wrap" style={{ marginTop: 16 }}><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 12.5, marginTop: 8, color: 'var(--ink-soft)' }}>
+          <span>{formatarMoeda(campanha.valorArrecadado)} arrecadado</span>
+          <span>Meta: {formatarMoeda(campanha.metaValor)}</span>
+          <span>{campanha.totalDoadores} doadores</span>
+          <span>{campanha.prazo ? `Encerra em ${formatarDataCompleta(campanha.prazo)}` : 'Sem prazo definido'}</span>
+        </div>
+      </div>
+
+      {campanha.atualizacoes?.length > 0 && (
+        <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 4 }}>Atualizações</h3>
+          <div className="timeline">
+            {campanha.atualizacoes.map((a) => (
+              <div key={a.id} className="tl-item">
+                <div className="tl-date">{formatarData(a.data)}</div>
+                <div className="tl-body">{a.texto}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {campanha.documentos?.length > 0 && (
+        <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 14 }}>Prestação de contas</h3>
+          {campanha.documentos.map((d) => (
+            <div key={d.id} className="doc-row">
+              <span>🧾 {d.descricao} ({formatarMoeda(d.valor)})</span>
+              <span className="muted">{formatarData(d.data)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="table-card card">
+        <table>
+          <thead><tr><th>Doador</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
+          <tbody>
+            {doacoes.map((d) => (
+              <tr key={d.id}>
+                <td>{d.doadorNome}</td><td>{formatarMoeda(d.valor)}</td><td>{formatarData(d.criadaEm)}</td>
+                <td><span className={`status ${d.status === 'CONFIRMADA' ? 'ok' : 'pend'}`}>
+                  {d.status === 'CONFIRMADA' ? 'Confirmado' : 'Processando'}
+                </span></td>
+              </tr>
+            ))}
+            {doacoes.length === 0 && (
+              <tr><td colSpan={4} className="muted">Nenhuma doação recebida ainda.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
