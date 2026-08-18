@@ -32,7 +32,7 @@ function CampoImagem({ label, dica, valor, onSelecionar, onErro, required }) {
 export default function NewCampaign() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    titulo: '', descricao: '', categoria: CATEGORIAS[0], metaValor: '', imagemUrl: '', qrCodePixUrl: '',
+    titulo: '', descricao: '', categoria: CATEGORIAS[0], metaValor: '', prazo: '', imagemUrl: '', qrCodePixUrl: '',
   });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -50,7 +50,7 @@ export default function NewCampaign() {
     }
     setEnviando(true);
     try {
-      await criarCampanha({ ...form, metaValor: Number(form.metaValor) });
+      await criarCampanha({ ...form, metaValor: Number(form.metaValor), prazo: form.prazo || null });
       navigate('/campanhas');
     } catch (e) {
       setErro(e.message);
@@ -88,6 +88,10 @@ export default function NewCampaign() {
                 <label>Meta (R$)</label>
                 <input required type="number" min="1" value={form.metaValor} onChange={(e) => atualizarCampo('metaValor', e.target.value)} />
               </div>
+            </div>
+            <div className="field">
+              <label>Prazo para encerramento (opcional)</label>
+              <input type="date" value={form.prazo} onChange={(e) => atualizarCampo('prazo', e.target.value)} />
             </div>
             <CampoImagem
               label="Imagem da campanha (opcional)"

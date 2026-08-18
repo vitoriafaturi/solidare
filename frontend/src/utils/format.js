@@ -15,3 +15,12 @@ export function formatarData(data) {
   const d = new Date(data);
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
+
+export function formatarDataCompleta(data) {
+  if (!data) return '';
+  const somenteData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  const d = somenteData
+    ? new Date(Number(somenteData[1]), Number(somenteData[2]) - 1, Number(somenteData[3]))
+    : new Date(data);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}

@@ -16,13 +16,14 @@ public record UsuarioResponse(
         String cnpj,
         String cpf,
         String descricao,
-        boolean verificado
+        boolean verificado,
+        String fotoUrl
 ) {
     public static UsuarioResponse from(Usuario u) {
         return new UsuarioResponse(
                 u.getId(), u.getNome(), u.getEmail(), u.getTipo(),
                 u.getCep(), u.getEndereco(), u.getNumero(), u.getCidade(), u.getEstado(),
-                u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado()
+                u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl()
         );
     }
 }

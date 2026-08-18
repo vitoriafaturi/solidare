@@ -11,3 +11,15 @@ export function login(payload) {
 export function buscarUsuarioLogado() {
   return apiClient.get('/usuarios/me').then((res) => res.data);
 }
+
+export function atualizarFoto(fotoUrl) {
+  return apiClient.patch('/usuarios/me/foto', { fotoUrl }).then((res) => res.data);
+}
+
+export function atualizarEndereco(payload) {
+  return apiClient.patch('/usuarios/me/endereco', payload).then((res) => res.data);
+}
+
+export function atualizarSenha(payload) {
+  return apiClient.patch('/usuarios/me/senha', payload).then((res) => res.data);
+}

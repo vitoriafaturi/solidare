@@ -54,6 +54,10 @@ public class Usuario {
     @Column(length = 2000)
     private String descricao;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String fotoUrl;
+
     @Builder.Default
     private boolean verificado = false;
 
