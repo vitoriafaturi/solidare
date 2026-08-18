@@ -107,7 +107,7 @@ export default function Home() {
 
         <div className="section-head">
           <h2>Campanhas de Doação em Destaque</h2>
-          <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/campanhas">Ver todas →</Link>
+          <Link className="see-all-link" style={{ fontSize: 13, fontWeight: 700 }} to="/campanhas">Ver todas →</Link>
         </div>
         {carregando && <div className="page-loading">Carregando campanhas...</div>}
         {!carregando && campanhas.length === 0 && <div className="page-empty">Nenhuma campanha disponível no momento.</div>}
@@ -119,7 +119,7 @@ export default function Home() {
 
         <div className="section-head" style={{ marginTop: 56 }}>
           <h2>Campanhas de Voluntariado em Destaque</h2>
-          <Link className="muted" style={{ fontSize: 13, fontWeight: 700 }} to="/voluntariado">Ver todas →</Link>
+          <Link className="see-all-link" style={{ fontSize: 13, fontWeight: 700 }} to="/voluntariado">Ver todas →</Link>
         </div>
         {carregandoVagas && <div className="page-loading">Carregando vagas...</div>}
         {!carregandoVagas && vagas.length === 0 && <div className="page-empty">Nenhuma vaga disponível no momento.</div>}
