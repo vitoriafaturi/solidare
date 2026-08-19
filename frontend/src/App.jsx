@@ -6,6 +6,7 @@ import Campaigns from './pages/Campaigns';
 import CampaignDetail from './pages/CampaignDetail';
 import NewCampaign from './pages/NewCampaign';
 import Volunteer from './pages/Volunteer';
+import VolunteerDetail from './pages/VolunteerDetail';
 import NewVaga from './pages/NewVaga';
 import Profile from './pages/Profile';
 import About from './pages/About';
@@ -28,6 +29,7 @@ export default function App() {
       />
       <Route path="/campanhas/:id" element={<CampaignDetail />} />
       <Route path="/voluntariado" element={<Volunteer />} />
+      <Route path="/voluntariado/:id" element={<VolunteerDetail />} />
       <Route
         path="/voluntariado/nova"
         element={

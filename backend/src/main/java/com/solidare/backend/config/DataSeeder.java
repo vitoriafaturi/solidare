@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * Popula o banco com dados de exemplo equivalentes ao prototipo estatico,
@@ -131,7 +132,11 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado reforcoEscolar = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Reforço escolar aos sábados")
                 .categoria("Educação").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("Sábados, 09h–12h").local("Campinas, SP")
+                .horario("Sábados, 09h–12h")
+                .cep("13010-001").rua("Rua Doutor Quirino").numero("500").bairro("Centro")
+                .cidade("Campinas").estado("SP")
+                .periodoInicio(LocalDateTime.of(2026, 9, 5, 9, 0))
+                .periodoFim(LocalDateTime.of(2026, 10, 31, 12, 0))
                 .descricao("Apoio pedagógico para crianças do ensino fundamental.")
                 .totalVagas(10)
                 .ong(institutoMaos).build());
@@ -139,7 +144,11 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado triagemVeterinaria = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Triagem em mutirão veterinário")
                 .categoria("Saúde").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("14h–18h").local("São Paulo, SP")
+                .horario("14h–18h")
+                .cep("01310-100").rua("Avenida Paulista").numero("1000").bairro("Bela Vista")
+                .cidade("São Paulo").estado("SP")
+                .periodoInicio(LocalDateTime.of(2026, 9, 12, 14, 0))
+                .periodoFim(LocalDateTime.of(2026, 9, 12, 18, 0))
                 .descricao("Apoio na triagem e acolhimento de tutores durante o mutirão.")
                 .totalVagas(8)
                 .ong(abrigoNovoAmanhecer).build());
@@ -147,7 +156,11 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado plantioArvores = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Mutirão de plantio de árvores")
                 .categoria("Meio ambiente").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("Domingo, 07h").local("Belo Horizonte, MG")
+                .horario("Domingo, 07h")
+                .cep("30130-010").rua("Avenida Afonso Pena").numero("1500").bairro("Centro")
+                .cidade("Belo Horizonte").estado("MG")
+                .periodoInicio(LocalDateTime.of(2026, 9, 13, 7, 0))
+                .periodoFim(LocalDateTime.of(2026, 9, 13, 11, 0))
                 .descricao("Reflorestamento de área urbana degradada.")
                 .totalVagas(15)
                 .ong(redeSemear).build());
@@ -155,7 +168,9 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado oficinaInformatica = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Oficina de informática básica")
                 .categoria("Educação").modalidade(ModalidadeVaga.REMOTO)
-                .horario("Terças, 19h").local("Online")
+                .horario("Terças, 19h")
+                .periodoInicio(LocalDateTime.of(2026, 9, 1, 19, 0))
+                .periodoFim(LocalDateTime.of(2026, 9, 29, 20, 0))
                 .descricao("Aulas remotas de informática básica para iniciantes.")
                 .totalVagas(12)
                 .ong(redeSemear).build());
@@ -165,19 +180,19 @@ public class DataSeeder implements CommandLineRunner {
         Usuario laura = salvarVoluntario("Laura Nunes", "laura@email.com", "São Paulo", "SP");
         Usuario pedro = salvarVoluntario("Pedro Alves", "pedro@email.com", "Belo Horizonte", "MG");
 
-        salvarInscricao(ana, reforcoEscolar, StatusInscricao.CONFIRMADA);
-        salvarInscricao(marcos, reforcoEscolar, StatusInscricao.CONFIRMADA);
-        salvarInscricao(laura, reforcoEscolar, StatusInscricao.CONFIRMADA);
-        salvarInscricao(pedro, reforcoEscolar, StatusInscricao.PENDENTE);
+        salvarInscricao(ana, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
+        salvarInscricao(marcos, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
+        salvarInscricao(laura, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
+        salvarInscricao(pedro, reforcoEscolar, StatusInscricao.PENDENTE, reforcoEscolar.getPeriodoInicio());
 
-        salvarInscricao(ana, triagemVeterinaria, StatusInscricao.CONFIRMADA);
-        salvarInscricao(pedro, triagemVeterinaria, StatusInscricao.PENDENTE);
+        salvarInscricao(ana, triagemVeterinaria, StatusInscricao.CONFIRMADA, triagemVeterinaria.getPeriodoInicio());
+        salvarInscricao(pedro, triagemVeterinaria, StatusInscricao.PENDENTE, triagemVeterinaria.getPeriodoInicio());
 
-        salvarInscricao(marcos, plantioArvores, StatusInscricao.CONFIRMADA);
+        salvarInscricao(marcos, plantioArvores, StatusInscricao.CONFIRMADA, plantioArvores.getPeriodoInicio());
 
-        salvarInscricao(laura, oficinaInformatica, StatusInscricao.CONFIRMADA);
-        salvarInscricao(pedro, oficinaInformatica, StatusInscricao.CONFIRMADA);
-        salvarInscricao(ana, oficinaInformatica, StatusInscricao.PENDENTE);
+        salvarInscricao(laura, oficinaInformatica, StatusInscricao.CONFIRMADA, oficinaInformatica.getPeriodoInicio());
+        salvarInscricao(pedro, oficinaInformatica, StatusInscricao.CONFIRMADA, oficinaInformatica.getPeriodoInicio());
+        salvarInscricao(ana, oficinaInformatica, StatusInscricao.PENDENTE, oficinaInformatica.getPeriodoInicio());
     }
 
     private Usuario salvarVoluntario(String nome, String email, String cidade, String estado) {
@@ -192,11 +207,12 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
     }
 
-    private void salvarInscricao(Usuario voluntario, VagaVoluntariado vaga, StatusInscricao status) {
+    private void salvarInscricao(Usuario voluntario, VagaVoluntariado vaga, StatusInscricao status, LocalDateTime horarioEscolhido) {
         inscricaoRepository.save(Inscricao.builder()
                 .voluntario(voluntario)
                 .vaga(vaga)
                 .status(status)
+                .horarioEscolhido(horarioEscolhido)
                 .build());
     }
 

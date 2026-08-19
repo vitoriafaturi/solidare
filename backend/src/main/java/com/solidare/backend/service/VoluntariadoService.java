@@ -9,6 +9,7 @@ import com.solidare.backend.repository.VagaVoluntariadoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +29,12 @@ public class VoluntariadoService {
                 ? vagaRepository.findAll()
                 : vagaRepository.findByCategoriaIgnoreCase(categoria);
         return vagas.stream().map(this::montarResposta).collect(Collectors.toList());
+    }
+
+    public VagaResponse buscarVaga(Long id) {
+        VagaVoluntariado vaga = vagaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + id));
+        return montarResposta(vaga);
     }
 
     private VagaResponse montarResposta(VagaVoluntariado vaga) {
@@ -53,25 +60,51 @@ public class VoluntariadoService {
         if (ong.getTipo() != TipoUsuario.ONG) {
             throw new BusinessException("Apenas instituicoes podem publicar vagas de voluntariado");
         }
+        if (!request.periodoFim().isAfter(request.periodoInicio())) {
+            throw new BusinessException("O fim do periodo deve ser posterior ao inicio");
+        }
         VagaVoluntariado vaga = VagaVoluntariado.builder()
                 .titulo(request.titulo())
                 .categoria(request.categoria())
                 .modalidade(request.modalidade())
                 .horario(request.horario())
-                .local(request.local())
+                .periodoInicio(request.periodoInicio())
+                .periodoFim(request.periodoFim())
+                .cep(request.cep())
+                .rua(request.rua())
+                .numero(request.numero())
+                .complemento(request.complemento())
+                .bairro(request.bairro())
+                .cidade(request.cidade())
+                .estado(request.estado())
                 .descricao(request.descricao())
+                .requisitos(request.requisitos())
+                .inscricoesAte(request.inscricoesAte())
+                .totalVagas(request.totalVagas() != null ? request.totalVagas() : 10)
                 .ong(ong)
                 .build();
+        if (request.imagens() != null) {
+            for (String url : request.imagens()) {
+                if (url != null && !url.isBlank()) {
+                    vaga.getImagens().add(ImagemVaga.builder().vaga(vaga).url(url).build());
+                }
+            }
+        }
         return montarResposta(vagaRepository.save(vaga));
     }
 
     @Transactional
-    public InscricaoResponse inscrever(Usuario voluntario, Long vagaId) {
+    public InscricaoResponse inscrever(Usuario voluntario, Long vagaId, LocalDateTime horarioEscolhido) {
+        if (voluntario.getTipo() != TipoUsuario.DOADOR) {
+            throw new BusinessException("Perfis de instituicao nao podem se inscrever em vagas de voluntariado");
+        }
+
         VagaVoluntariado vaga = vagaRepository.findById(vagaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + vagaId));
 
-        if (vaga.getOng().getId().equals(voluntario.getId())) {
-            throw new BusinessException("Uma instituicao nao pode se inscrever na propria vaga");
+        if (vaga.getPeriodoInicio() != null && vaga.getPeriodoFim() != null
+                && (horarioEscolhido.isBefore(vaga.getPeriodoInicio()) || horarioEscolhido.isAfter(vaga.getPeriodoFim()))) {
+            throw new BusinessException("O horario escolhido esta fora do periodo disponivel para esta vaga");
         }
 
         inscricaoRepository.findByVoluntarioIdAndVagaId(voluntario.getId(), vagaId).ifPresent(i -> {
@@ -82,6 +115,7 @@ public class VoluntariadoService {
                 .voluntario(voluntario)
                 .vaga(vaga)
                 .status(StatusInscricao.PENDENTE)
+                .horarioEscolhido(horarioEscolhido)
                 .build();
         return InscricaoResponse.from(inscricaoRepository.save(inscricao));
     }

@@ -15,6 +15,7 @@ public record InscricaoResponse(
         String voluntarioNome,
         StatusInscricao status,
         Integer avaliacao,
+        LocalDateTime horarioEscolhido,
         LocalDateTime criadaEm
 ) {
     public static InscricaoResponse from(Inscricao i) {
@@ -22,7 +23,7 @@ public record InscricaoResponse(
                 i.getId(), i.getVaga().getId(), i.getVaga().getTitulo(), i.getVaga().getHorario(),
                 i.getVaga().getOng().getNome(),
                 i.getVoluntario().getId(), i.getVoluntario().getNome(),
-                i.getStatus(), i.getAvaliacao(), i.getCriadaEm()
+                i.getStatus(), i.getAvaliacao(), i.getHorarioEscolhido(), i.getCriadaEm()
         );
     }
 }

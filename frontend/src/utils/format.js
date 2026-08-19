@@ -16,6 +16,19 @@ export function formatarData(data) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
+export function formatarDataHora(dataHora) {
+  if (!dataHora) return '';
+  const d = new Date(dataHora);
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+export function formatarEndereco({ rua, numero, complemento, bairro, cidade, estado } = {}) {
+  const linha1 = [rua, numero].filter(Boolean).join(', ');
+  const linha2 = [complemento, bairro].filter(Boolean).join(' - ');
+  const linha3 = [cidade, estado].filter(Boolean).join(' - ');
+  return [linha1, linha2, linha3].filter(Boolean).join(' · ');
+}
+
 export function formatarDataCompleta(data) {
   if (!data) return '';
   const somenteData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);

@@ -4,12 +4,16 @@ export function listarVagas(categoria) {
   return apiClient.get('/vagas', { params: categoria ? { categoria } : {} }).then((res) => res.data);
 }
 
+export function buscarVaga(id) {
+  return apiClient.get(`/vagas/${id}`).then((res) => res.data);
+}
+
 export function criarVaga(payload) {
   return apiClient.post('/vagas', payload).then((res) => res.data);
 }
 
-export function inscrever(vagaId) {
-  return apiClient.post(`/vagas/${vagaId}/inscricoes`).then((res) => res.data);
+export function inscrever(vagaId, horarioEscolhido) {
+  return apiClient.post(`/vagas/${vagaId}/inscricoes`, { horarioEscolhido }).then((res) => res.data);
 }
 
 export function minhasInscricoes() {

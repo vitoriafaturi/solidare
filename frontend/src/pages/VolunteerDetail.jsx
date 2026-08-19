@@ -1,0 +1,149 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import { buscarVaga, inscrever } from '../api/voluntariadoApi';
+import { useAuth } from '../context/AuthContext';
+import { formatarDataHora, formatarDataCompleta, formatarEndereco } from '../utils/format';
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+function paraInputDataHora(dataHoraIso) {
+  return dataHoraIso ? dataHoraIso.slice(0, 16) : '';
+}
+
+export default function VolunteerDetail() {
+  const { id } = useParams();
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
+
+  const [vaga, setVaga] = useState(null);
+  const [carregando, setCarregando] = useState(true);
+  const [horarioEscolhido, setHorarioEscolhido] = useState('');
+  const [status, setStatus] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    setCarregando(true);
+    buscarVaga(id).then(setVaga).catch(() => setVaga(null)).finally(() => setCarregando(false));
+  }, [id]);
+
+  const ehInstituicao = usuario?.tipo === 'ONG';
+  const minHorario = paraInputDataHora(vaga?.periodoInicio);
+  const maxHorario = paraInputDataHora(vaga?.periodoFim);
+
+  async function aoInscrever(evento) {
+    evento.preventDefault();
+    if (!usuario) {
+      navigate('/entrar');
+      return;
+    }
+    if (!horarioEscolhido) {
+      setStatus('Escolha um horário dentro do período disponível.');
+      return;
+    }
+    setEnviando(true);
+    setStatus('');
+    try {
+      await inscrever(vaga.id, horarioEscolhido);
+      setStatus('Inscrição enviada! Aguarde a confirmação da instituição.');
+    } catch (e) {
+      setStatus(e.message);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  if (carregando) return <div className="page-loading">Carregando vaga...</div>;
+  if (!vaga) return <div className="page-empty">Vaga não encontrada.</div>;
+
+  const totalVagas = vaga.totalVagas ?? 0;
+  const vagasPreenchidas = vaga.vagasPreenchidas ?? 0;
+  const percentual = totalVagas > 0 ? Math.min(100, Math.round((vagasPreenchidas / totalVagas) * 100)) : 0;
+  const endereco = formatarEndereco(vaga);
+
+  return (
+    <div>
+      <Header active="voluntariado" />
+      <div className="crumb-row">
+        <Link to="/voluntariado" className="back-btn">← Voltar</Link>
+        <div className="crumb">Voluntariado &nbsp;›&nbsp; {vaga.titulo}</div>
+      </div>
+      <div className="campaign-layout">
+        <div className="campaign-main">
+          <span className="badge badge-fern">{vaga.categoria}</span>
+          <h1>{vaga.titulo}</h1>
+          <div className="org-line">por <b>{vaga.ongNome}</b></div>
+          <div className="muted vol-meta">
+            <ClockIcon />
+            <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {vaga.horario}</span>
+          </div>
+          {vaga.modalidade === 'PRESENCIAL' && endereco && (
+            <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>{endereco}</p>
+          )}
+
+          {vaga.imagens?.length > 0 && (
+            <div className="vol-gallery">
+              {vaga.imagens.map((url, i) => (
+                <img key={i} src={url} alt={`${vaga.titulo} — foto ${i + 1}`} />
+              ))}
+            </div>
+          )}
+
+          {vaga.descricao && <p style={{ marginTop: 14 }}>{vaga.descricao}</p>}
+          {vaga.requisitos && (
+            <p className="muted" style={{ fontSize: 13.5 }}><b>Requisitos:</b> {vaga.requisitos}</p>
+          )}
+          {vaga.periodoInicio && vaga.periodoFim && (
+            <p className="muted" style={{ fontSize: 13.5 }}>
+              Período disponível para participação: {formatarDataHora(vaga.periodoInicio)} até {formatarDataHora(vaga.periodoFim)}
+            </p>
+          )}
+          {vaga.inscricoesAte && (
+            <p className="muted" style={{ fontSize: 13.5 }}>Inscrições até {formatarDataCompleta(vaga.inscricoesAte)}</p>
+          )}
+        </div>
+
+        <div className="donate-card card">
+          <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
+          <div className="figures2">
+            <span>{vagasPreenchidas} de {totalVagas} vagas preenchidas</span>
+          </div>
+
+          <form onSubmit={aoInscrever}>
+            <div className="field" style={{ marginTop: 18 }}>
+              <label>Escolha o horário em que deseja participar</label>
+              <input
+                type="datetime-local"
+                value={horarioEscolhido}
+                min={minHorario}
+                max={maxHorario}
+                disabled={ehInstituicao}
+                onChange={(e) => setHorarioEscolhido(e.target.value)}
+              />
+            </div>
+
+            {ehInstituicao && (
+              <div className="alert alert-error">Perfis de instituição não podem se inscrever em vagas de voluntariado.</div>
+            )}
+            {status && (
+              <div className={`alert ${status.startsWith('Inscrição enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>
+            )}
+
+            <button className="btn btn-fill" style={{ width: '100%' }} type="submit" disabled={enviando || ehInstituicao}>
+              {enviando ? 'Enviando...' : 'Quero ajudar'}
+            </button>
+          </form>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}

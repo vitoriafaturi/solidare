@@ -7,6 +7,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "vagas_voluntariado")
 @Getter
@@ -33,10 +38,31 @@ public class VagaVoluntariado {
     @Column(nullable = false, length = 120)
     private String horario;
 
-    private String local;
+    private LocalDateTime periodoInicio;
+
+    private LocalDateTime periodoFim;
+
+    private String cep;
+
+    private String rua;
+
+    private String numero;
+
+    private String complemento;
+
+    private String bairro;
+
+    private String cidade;
+
+    private String estado;
 
     @Column(length = 2000)
     private String descricao;
+
+    @Column(length = 500)
+    private String requisitos;
+
+    private LocalDate inscricoesAte;
 
     @Builder.Default
     @Column(nullable = false)
@@ -45,4 +71,8 @@ public class VagaVoluntariado {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
     private Usuario ong;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "vaga", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ImagemVaga> imagens = new ArrayList<>();
 }

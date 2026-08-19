@@ -37,6 +37,8 @@ public class Inscricao {
 
     private Integer avaliacao;
 
+    private LocalDateTime horarioEscolhido;
+
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();
