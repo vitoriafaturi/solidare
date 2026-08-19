@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import VolunteerCard from '../components/VolunteerCard';
-import { listarVagas, inscrever } from '../api/voluntariadoApi';
+import { listarVagas } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
 
 const CATEGORIAS = ['Todas', 'Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
 
 export default function Volunteer() {
   const { usuario } = useAuth();
-  const navigate = useNavigate();
   const [busca, setBusca] = useState('');
   const [termoBusca, setTermoBusca] = useState('');
   const [categoria, setCategoria] = useState('Todas');
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [mensagem, setMensagem] = useState('');
 
   function carregarVagas() {
     setCarregando(true);
@@ -32,24 +30,6 @@ export default function Volunteer() {
   const vagasFiltradas = vagas.filter((v) =>
     !termoBusca || v.titulo.toLowerCase().includes(termoBusca.toLowerCase()) || v.ongNome.toLowerCase().includes(termoBusca.toLowerCase())
   );
-
-  async function aoInscrever(vagaId, ongId) {
-    if (!usuario) {
-      navigate('/entrar');
-      return;
-    }
-    if (usuario.id === ongId) {
-      setMensagem('Sua instituição não pode se inscrever na própria vaga.');
-      return;
-    }
-    setMensagem('');
-    try {
-      await inscrever(vagaId);
-      setMensagem('Inscrição enviada! Aguarde a confirmação da instituição.');
-    } catch (e) {
-      setMensagem(e.message);
-    }
-  }
 
   return (
     <div>
@@ -72,14 +52,12 @@ export default function Volunteer() {
         </div>
       </div>
 
-      {mensagem && <div style={{ margin: '0 40px' }} className="alert alert-success">{mensagem}</div>}
-
       <div className="vol-body">
         <div className="vol-grid">
           {carregando && <div className="page-loading">Carregando vagas...</div>}
           {!carregando && vagasFiltradas.length === 0 && <div className="page-empty">Nenhuma vaga encontrada.</div>}
           {!carregando && vagasFiltradas.map((v) => (
-            <VolunteerCard key={v.id} vaga={v} onQuerAjudar={() => aoInscrever(v.id, v.ongId)} />
+            <VolunteerCard key={v.id} vaga={v} />
           ))}
         </div>
       </div>

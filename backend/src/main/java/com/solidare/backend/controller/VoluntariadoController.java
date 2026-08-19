@@ -26,6 +26,11 @@ public class VoluntariadoController {
         return voluntariadoService.listarVagas(categoria);
     }
 
+    @GetMapping("/vagas/{id}")
+    public VagaResponse buscarVaga(@PathVariable Long id) {
+        return voluntariadoService.buscarVaga(id);
+    }
+
     @PostMapping("/vagas")
     public ResponseEntity<VagaResponse> criarVaga(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                     @Valid @RequestBody VagaCreateRequest request) {
@@ -35,8 +40,9 @@ public class VoluntariadoController {
 
     @PostMapping("/vagas/{vagaId}/inscricoes")
     public ResponseEntity<InscricaoResponse> inscrever(@AuthenticationPrincipal UsuarioPrincipal principal,
-                                                          @PathVariable Long vagaId) {
-        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId);
+                                                          @PathVariable Long vagaId,
+                                                          @Valid @RequestBody InscricaoCreateRequest request) {
+        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId, request.horarioEscolhido());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

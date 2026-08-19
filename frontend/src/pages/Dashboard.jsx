@@ -8,7 +8,7 @@ import { buscarEstatisticas } from '../api/dashboardApi';
 import { listarCampanhasDaOng, buscarCampanha } from '../api/campanhaApi';
 import { doacoesPorCampanha } from '../api/doacaoApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataCompleta } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora } from '../utils/format';
 
 const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
 
@@ -306,7 +306,7 @@ function VoluntariosAba() {
       {!carregando && inscricoes.length === 0 && <p className="muted">Nenhuma inscrição recebida ainda.</p>}
       {!carregando && inscricoes.map((i) => (
         <div key={i.id} className="my-item">
-          <span>{i.voluntarioNome}<br /><span className="muted" style={{ fontSize: 11 }}>{i.vagaTitulo} · {i.vagaHorario}</span></span>
+          <span>{i.voluntarioNome}<br /><span className="muted" style={{ fontSize: 11 }}>{i.vagaTitulo} · {i.horarioEscolhido ? formatarDataHora(i.horarioEscolhido) : i.vagaHorario}</span></span>
           {i.status === 'PENDENTE' && (
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-fill btn-sm" onClick={() => mudarStatus(i.id, 'CONFIRMADA')}>Confirmar</button>

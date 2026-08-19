@@ -19,7 +19,7 @@ function ClockIcon() {
   );
 }
 
-export default function VolunteerCard({ vaga, onQuerAjudar }) {
+export default function VolunteerCard({ vaga }) {
   const { usuario } = useAuth();
   const navigate = useNavigate();
 
@@ -28,16 +28,10 @@ export default function VolunteerCard({ vaga, onQuerAjudar }) {
   const avatares = vaga.avataresIniciais ?? [];
   const restantes = Math.max(0, vagasPreenchidas - avatares.length);
   const percentual = totalVagas > 0 ? Math.min(100, Math.round((vagasPreenchidas / totalVagas) * 100)) : 0;
-  const ehPropriaVaga = usuario?.id === vaga.ongId;
+  const ehInstituicao = usuario?.tipo === 'ONG';
 
   function aoQuererAjudar() {
-    if (onQuerAjudar) {
-      onQuerAjudar();
-    } else if (usuario) {
-      navigate('/voluntariado');
-    } else {
-      navigate('/entrar');
-    }
+    navigate(usuario ? `/voluntariado/${vaga.id}` : '/entrar');
   }
 
   return (
@@ -66,8 +60,8 @@ export default function VolunteerCard({ vaga, onQuerAjudar }) {
         <div className="muted" style={{ fontSize: 12, margin: '8px 0 16px' }}>
           {vagasPreenchidas} de {totalVagas} vagas preenchidas
         </div>
-        <button className="btn btn-fill" onClick={aoQuererAjudar} disabled={ehPropriaVaga} title={ehPropriaVaga ? 'Sua instituição não pode se inscrever na própria vaga' : undefined}>
-          {ehPropriaVaga ? 'Sua vaga' : 'Quero ajudar'}
+        <button className="btn btn-fill" onClick={aoQuererAjudar} disabled={ehInstituicao} title={ehInstituicao ? 'Perfis de instituição não podem se inscrever em vagas de voluntariado' : undefined}>
+          {ehInstituicao ? 'Somente doadores' : 'Quero ajudar'}
         </button>
       </div>
     </div>

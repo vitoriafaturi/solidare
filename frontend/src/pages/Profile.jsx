@@ -6,7 +6,7 @@ import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
 import { minhasInscricoes, avaliarInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataHora } from '../utils/format';
 
 export default function Profile() {
   const { usuario } = useAuth();
@@ -169,7 +169,7 @@ function VoluntariadoAba() {
       {!carregando && inscricoes.length === 0 && <p className="muted">Você ainda não se inscreveu em nenhuma vaga.</p>}
       {!carregando && inscricoes.map((i) => (
         <div key={i.id} className="my-item">
-          <span>{i.vagaTitulo}<br /><span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {i.vagaHorario}</span></span>
+          <span>{i.vagaTitulo}<br /><span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {i.horarioEscolhido ? formatarDataHora(i.horarioEscolhido) : i.vagaHorario}</span></span>
           {i.status === 'PENDENTE' && <span className="status pend">Aguardando confirmação</span>}
           {i.status === 'CONFIRMADA' && <span className="status ok">Confirmado</span>}
           {i.status === 'CANCELADA' && <span className="status pend">Recusado</span>}
