@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LogoMark from './Logo';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +16,19 @@ export default function Header({ active }) {
   const { usuario, sair } = useAuth();
   const navigate = useNavigate();
   const [menuAberto, setMenuAberto] = useState(false);
+  const [notifAberta, setNotifAberta] = useState(false);
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    if (!notifAberta) return;
+    function aoClicarFora(evento) {
+      if (notifRef.current && !notifRef.current.contains(evento.target)) {
+        setNotifAberta(false);
+      }
+    }
+    document.addEventListener('mousedown', aoClicarFora);
+    return () => document.removeEventListener('mousedown', aoClicarFora);
+  }, [notifAberta]);
 
   function aoSair() {
     sair();
@@ -44,10 +57,22 @@ export default function Header({ active }) {
           <Link to="/contato" className={active === 'contato' ? 'on' : ''}>Contato</Link>
         </nav>
         {usuario ? (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <button className="header-bell-btn" aria-label="Notificações" type="button">
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', position: 'relative' }} ref={notifRef}>
+            <button
+              className="header-bell-btn"
+              aria-label="Notificações"
+              type="button"
+              aria-expanded={notifAberta}
+              onClick={() => setNotifAberta((o) => !o)}
+            >
               <BellIcon />
             </button>
+            {notifAberta && (
+              <div className="notif-panel">
+                <div className="notif-panel-head">Notificações</div>
+                <div className="notif-panel-empty">Você não tem notificações no momento.</div>
+              </div>
+            )}
             <Link
               className="btn btn-line btn-sm"
               to={usuario.tipo === 'ONG' ? '/painel' : '/perfil'}
