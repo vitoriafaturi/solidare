@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -25,6 +25,8 @@ export default function Home() {
   const [carregandoVagas, setCarregandoVagas] = useState(true);
   const [slide, setSlide] = useState(0);
   const [estatisticas, setEstatisticas] = useState(null);
+  const campanhasRowRef = useRef(null);
+  const vagasRowRef = useRef(null);
 
   useEffect(() => {
     listarDestaques()
@@ -53,6 +55,14 @@ export default function Home() {
 
   const prevSlide = () => setSlide((s) => (s - 1 + FEATURES.length) % FEATURES.length);
   const nextSlide = () => setSlide((s) => (s + 1) % FEATURES.length);
+
+  function rolarCarrossel(ref, direcao) {
+    const el = ref.current;
+    if (!el) return;
+    const cartao = el.querySelector('.campaign-card');
+    const passo = cartao ? cartao.getBoundingClientRect().width + 20 : el.clientWidth * 0.8;
+    el.scrollBy({ left: direcao * passo, behavior: 'smooth' });
+  }
 
   return (
     <div>
@@ -112,20 +122,30 @@ export default function Home() {
         {carregando && <div className="page-loading">Carregando campanhas...</div>}
         {!carregando && campanhas.length === 0 && <div className="page-empty">Nenhuma campanha disponível no momento.</div>}
         {!carregando && campanhas.length > 0 && (
-          <div className="campaign-grid campaign-row">
-            {campanhas.map((c) => <CampaignCard key={c.id} campanha={c} />)}
+          <div className="carousel">
+            <button className="carousel-arrow carousel-arrow-left" aria-label="Anterior" onClick={() => rolarCarrossel(campanhasRowRef, -1)}>‹</button>
+            <div className="campaign-grid campaign-row" ref={campanhasRowRef}>
+              {campanhas.map((c) => <CampaignCard key={c.id} campanha={c} />)}
+            </div>
+            <button className="carousel-arrow carousel-arrow-right" aria-label="Próximo" onClick={() => rolarCarrossel(campanhasRowRef, 1)}>›</button>
           </div>
         )}
 
-        <div className="section-head" style={{ marginTop: 56 }}>
+        <hr className="section-divider" />
+
+        <div className="section-head" style={{ marginTop: 28 }}>
           <h2>Campanhas de Voluntariado em Destaque</h2>
           <Link className="see-all-link" style={{ fontSize: 13, fontWeight: 700 }} to="/voluntariado">Ver todas →</Link>
         </div>
         {carregandoVagas && <div className="page-loading">Carregando vagas...</div>}
         {!carregandoVagas && vagas.length === 0 && <div className="page-empty">Nenhuma vaga disponível no momento.</div>}
         {!carregandoVagas && vagas.length > 0 && (
-          <div className="campaign-grid campaign-row">
-            {vagas.map((v) => <VolunteerCard key={v.id} vaga={v} />)}
+          <div className="carousel">
+            <button className="carousel-arrow carousel-arrow-left" aria-label="Anterior" onClick={() => rolarCarrossel(vagasRowRef, -1)}>‹</button>
+            <div className="campaign-grid campaign-row" ref={vagasRowRef}>
+              {vagas.map((v) => <VolunteerCard key={v.id} vaga={v} />)}
+            </div>
+            <button className="carousel-arrow carousel-arrow-right" aria-label="Próximo" onClick={() => rolarCarrossel(vagasRowRef, 1)}>›</button>
           </div>
         )}
       </div>
