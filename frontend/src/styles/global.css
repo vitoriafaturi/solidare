@@ -44,6 +44,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .btn-gold:hover{background:var(--gold-dark);}
 .btn-blush{background:var(--blush-dark);color:#fff;}
 .btn-blush:hover{background:var(--blush-darker);}
+.btn-blush:disabled{opacity:.6;cursor:not-allowed;}
 .btn-sm{padding:10px 17px;font-size:13px;}
 .btn:focus-visible{outline:2px solid var(--fern-dark);outline-offset:2px;}
 .back-btn{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;

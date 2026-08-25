@@ -133,7 +133,7 @@ export default function NewVaga() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     titulo: '', categoria: CATEGORIAS[0], modalidade: 'PRESENCIAL', totalVagas: '10', inscricoesAte: '',
-    horario: '', periodoInicio: '', periodoFim: '',
+    periodoInicio: '', periodoFim: '',
     cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', estado: '',
     requisitos: '', descricao: '',
   });
@@ -183,6 +183,11 @@ export default function NewVaga() {
       setErro('O fim do período deve ser depois do início.');
       return;
     }
+    const dias = (new Date(form.periodoFim) - new Date(form.periodoInicio)) / (1000 * 60 * 60 * 24);
+    if (dias > 7) {
+      setErro('O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.');
+      return;
+    }
     setEnviando(true);
     try {
       const ehRemoto = form.modalidade === 'REMOTO';
@@ -220,7 +225,7 @@ export default function NewVaga() {
         {erro && <div className="alert alert-error" style={{ maxWidth: 1080, margin: '0 auto 16px' }}>{erro}</div>}
 
         <form onSubmit={aoCriar}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 24, maxWidth: 1080, margin: '0 auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 24, maxWidth: 1080, margin: '0 auto', alignItems: 'stretch' }}>
             <div className="card" style={{ padding: 28 }}>
               <SecaoTitulo icon={<InfoIcon />}>Sobre a vaga</SecaoTitulo>
               <div className="field" style={{ marginBottom: 0 }}>
@@ -261,22 +266,13 @@ export default function NewVaga() {
 
               <SecaoTitulo
                 icon={<ClockIcon />}
-                info="O horário abaixo é o resumo exibido nos detalhes da campanha. O voluntário escolherá o horário exato de participação dentro do período informado."
+                info="Informe uma data e horário específicos para a vaga, com no máximo 7 dias de duração (ex.: do dia 15 ao dia 17). O voluntário escolherá o horário exato de participação dentro desse período."
               >
                 Data e horário
               </SecaoTitulo>
-              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
                 <div className="field">
-                  <label>Horário</label>
-                  <input
-                    required
-                    placeholder="Ex.: Sábados, 09h–12h"
-                    value={form.horario}
-                    onChange={(e) => atualizarCampo('horario', e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label>Período — início</label>
+                  <label>Data — início</label>
                   <input
                     required
                     type="datetime-local"
@@ -285,13 +281,14 @@ export default function NewVaga() {
                   />
                 </div>
                 <div className="field">
-                  <label>Período — fim</label>
+                  <label>Data — fim</label>
                   <input
                     required
                     type="datetime-local"
                     value={form.periodoFim}
                     onChange={(e) => atualizarCampo('periodoFim', e.target.value)}
                   />
+                  <span className="field-hint" style={{ textAlign: 'right' }}>Máximo de 7 dias após o início</span>
                 </div>
               </div>
 
@@ -336,7 +333,7 @@ export default function NewVaga() {
               )}
             </div>
 
-            <div className="card" style={{ padding: 24 }}>
+            <div className="card" style={{ padding: 28, display: 'flex', flexDirection: 'column' }}>
               <SecaoTitulo icon={<ImageIcon />}>Fotos e detalhes</SecaoTitulo>
               <DropzoneImagens
                 imagens={imagens}
@@ -349,9 +346,9 @@ export default function NewVaga() {
                 <input placeholder="Ex.: idade mínima 18 anos" value={form.requisitos}
                   onChange={(e) => atualizarCampo('requisitos', e.target.value)} />
               </div>
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label>Descrição (opcional)</label>
-                <textarea rows={6} placeholder="Conte mais sobre a atividade e como o voluntário pode ajudar."
+              <div className="field" style={{ marginBottom: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <label>Detalhes das funções a serem realizadas</label>
+                <textarea required style={{ resize: 'none', flex: 1, minHeight: 120 }} placeholder="Conte mais sobre a atividade e como o voluntário pode ajudar."
                   value={form.descricao} onChange={(e) => atualizarCampo('descricao', e.target.value)} />
               </div>
             </div>

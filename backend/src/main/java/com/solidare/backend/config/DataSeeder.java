@@ -130,13 +130,12 @@ public class DataSeeder implements CommandLineRunner {
                 .status(StatusDoacao.CONFIRMADA).build());
 
         VagaVoluntariado reforcoEscolar = vagaRepository.save(VagaVoluntariado.builder()
-                .titulo("Reforço escolar aos sábados")
+                .titulo("Reforço escolar de fim de semana")
                 .categoria("Educação").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("Sábados, 09h–12h")
                 .cep("13010-001").rua("Rua Doutor Quirino").numero("500").bairro("Centro")
                 .cidade("Campinas").estado("SP")
                 .periodoInicio(LocalDateTime.of(2026, 9, 5, 9, 0))
-                .periodoFim(LocalDateTime.of(2026, 10, 31, 12, 0))
+                .periodoFim(LocalDateTime.of(2026, 9, 6, 12, 0))
                 .descricao("Apoio pedagógico para crianças do ensino fundamental.")
                 .totalVagas(10)
                 .ong(institutoMaos).build());
@@ -144,7 +143,6 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado triagemVeterinaria = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Triagem em mutirão veterinário")
                 .categoria("Saúde").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("14h–18h")
                 .cep("01310-100").rua("Avenida Paulista").numero("1000").bairro("Bela Vista")
                 .cidade("São Paulo").estado("SP")
                 .periodoInicio(LocalDateTime.of(2026, 9, 12, 14, 0))
@@ -156,7 +154,6 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado plantioArvores = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Mutirão de plantio de árvores")
                 .categoria("Meio ambiente").modalidade(ModalidadeVaga.PRESENCIAL)
-                .horario("Domingo, 07h")
                 .cep("30130-010").rua("Avenida Afonso Pena").numero("1500").bairro("Centro")
                 .cidade("Belo Horizonte").estado("MG")
                 .periodoInicio(LocalDateTime.of(2026, 9, 13, 7, 0))
@@ -168,9 +165,8 @@ public class DataSeeder implements CommandLineRunner {
         VagaVoluntariado oficinaInformatica = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Oficina de informática básica")
                 .categoria("Educação").modalidade(ModalidadeVaga.REMOTO)
-                .horario("Terças, 19h")
                 .periodoInicio(LocalDateTime.of(2026, 9, 1, 19, 0))
-                .periodoFim(LocalDateTime.of(2026, 9, 29, 20, 0))
+                .periodoFim(LocalDateTime.of(2026, 9, 3, 20, 0))
                 .descricao("Aulas remotas de informática básica para iniciantes.")
                 .totalVagas(12)
                 .ong(redeSemear).build());
@@ -195,6 +191,16 @@ public class DataSeeder implements CommandLineRunner {
         salvarInscricao(ana, oficinaInformatica, StatusInscricao.PENDENTE, oficinaInformatica.getPeriodoInicio());
     }
 
+    private void salvarInscricao(Usuario voluntario, VagaVoluntariado vaga, StatusInscricao status, LocalDateTime horarioInicio) {
+        inscricaoRepository.save(Inscricao.builder()
+                .voluntario(voluntario)
+                .vaga(vaga)
+                .status(status)
+                .horarioInicio(horarioInicio)
+                .horarioFim(horarioInicio.plusHours(1))
+                .build());
+    }
+
     private Usuario salvarVoluntario(String nome, String email, String cidade, String estado) {
         return usuarioRepository.save(Usuario.builder()
                 .nome(nome)
@@ -204,15 +210,6 @@ public class DataSeeder implements CommandLineRunner {
                 .cidade(cidade)
                 .estado(estado)
                 .verificado(true)
-                .build());
-    }
-
-    private void salvarInscricao(Usuario voluntario, VagaVoluntariado vaga, StatusInscricao status, LocalDateTime horarioEscolhido) {
-        inscricaoRepository.save(Inscricao.builder()
-                .voluntario(voluntario)
-                .vaga(vaga)
-                .status(status)
-                .horarioEscolhido(horarioEscolhido)
                 .build());
     }
 

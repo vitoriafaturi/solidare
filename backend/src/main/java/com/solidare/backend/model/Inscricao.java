@@ -37,7 +37,9 @@ public class Inscricao {
 
     private Integer avaliacao;
 
-    private LocalDateTime horarioEscolhido;
+    private LocalDateTime horarioInicio;
+
+    private LocalDateTime horarioFim;
 
     @Builder.Default
     @Column(nullable = false, updatable = false)

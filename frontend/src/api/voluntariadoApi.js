@@ -12,8 +12,8 @@ export function criarVaga(payload) {
   return apiClient.post('/vagas', payload).then((res) => res.data);
 }
 
-export function inscrever(vagaId, horarioEscolhido) {
-  return apiClient.post(`/vagas/${vagaId}/inscricoes`, { horarioEscolhido }).then((res) => res.data);
+export function inscrever(vagaId, horarioInicio, horarioFim) {
+  return apiClient.post(`/vagas/${vagaId}/inscricoes`, { horarioInicio, horarioFim }).then((res) => res.data);
 }
 
 export function minhasInscricoes() {

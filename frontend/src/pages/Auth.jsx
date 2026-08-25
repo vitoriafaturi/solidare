@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import LogoMark from '../components/Logo';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
@@ -19,6 +19,8 @@ export default function Auth() {
   const [statusCnpj, setStatusCnpj] = useState('');
   const { entrar, cadastrar } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destinoOrigem = location.state?.from;
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
@@ -123,7 +125,7 @@ export default function Auth() {
         const { confirmacaoSenha, ...dadosCadastro } = form;
         usuarioLogado = await cadastrar({ ...dadosCadastro, tipo });
       }
-      navigate(usuarioLogado.tipo === 'ONG' ? '/painel' : '/perfil');
+      navigate(destinoOrigem || (usuarioLogado.tipo === 'ONG' ? '/painel' : '/perfil'));
     } catch (e) {
       setErro(e.message);
     } finally {

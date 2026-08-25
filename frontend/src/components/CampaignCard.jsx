@@ -22,10 +22,11 @@ export default function CampaignCard({ campanha }) {
   const navigate = useNavigate();
 
   function aoApoiar() {
+    const destino = `/campanhas/${campanha.id}`;
     if (usuario) {
-      navigate(`/campanhas/${campanha.id}`);
+      navigate(destino);
     } else {
-      navigate('/entrar');
+      navigate('/entrar', { state: { from: destino } });
     }
   }
 
