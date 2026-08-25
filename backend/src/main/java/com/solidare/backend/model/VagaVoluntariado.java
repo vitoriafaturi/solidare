@@ -35,9 +35,6 @@ public class VagaVoluntariado {
     @Column(nullable = false, length = 20)
     private ModalidadeVaga modalidade;
 
-    @Column(nullable = false, length = 120)
-    private String horario;
-
     private LocalDateTime periodoInicio;
 
     private LocalDateTime periodoFim;

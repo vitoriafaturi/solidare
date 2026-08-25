@@ -14,7 +14,6 @@ public record VagaResponse(
         String titulo,
         String categoria,
         ModalidadeVaga modalidade,
-        String horario,
         LocalDateTime periodoInicio,
         LocalDateTime periodoFim,
         String cep,
@@ -36,7 +35,7 @@ public record VagaResponse(
 ) {
     public static VagaResponse from(VagaVoluntariado v, int vagasPreenchidas, List<String> avataresIniciais) {
         return new VagaResponse(
-                v.getId(), v.getTitulo(), v.getCategoria(), v.getModalidade(), v.getHorario(),
+                v.getId(), v.getTitulo(), v.getCategoria(), v.getModalidade(),
                 v.getPeriodoInicio(), v.getPeriodoFim(),
                 v.getCep(), v.getRua(), v.getNumero(), v.getComplemento(), v.getBairro(), v.getCidade(), v.getEstado(),
                 v.getDescricao(), v.getRequisitos(), v.getInscricoesAte(), v.getOng().getId(), v.getOng().getNome(),

@@ -42,7 +42,7 @@ public class VoluntariadoController {
     public ResponseEntity<InscricaoResponse> inscrever(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                           @PathVariable Long vagaId,
                                                           @Valid @RequestBody InscricaoCreateRequest request) {
-        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId, request.horarioEscolhido());
+        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId, request.horarioInicio(), request.horarioFim());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

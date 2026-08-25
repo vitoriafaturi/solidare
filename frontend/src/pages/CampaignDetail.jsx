@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarCampanha } from '../api/campanhaApi';
@@ -25,6 +25,7 @@ export default function CampaignDetail() {
   const { id } = useParams();
   const { usuario } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [campanha, setCampanha] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -63,7 +64,7 @@ export default function CampaignDetail() {
 
   async function aoDoar() {
     if (!usuario) {
-      navigate('/entrar');
+      navigate('/entrar', { state: { from: location.pathname } });
       return;
     }
     if (usuario.id === campanha.ongId) {

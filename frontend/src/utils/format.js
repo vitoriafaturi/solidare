@@ -22,6 +22,13 @@ export function formatarDataHora(dataHora) {
   return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+export function formatarPeriodo(inicio, fim) {
+  if (!inicio || !fim) return '';
+  const dataInicio = formatarData(inicio);
+  const dataFim = formatarData(fim);
+  return dataInicio === dataFim ? dataInicio : `${dataInicio} – ${dataFim}`;
+}
+
 export function formatarEndereco({ rua, numero, complemento, bairro, cidade, estado } = {}) {
   const linha1 = [rua, numero].filter(Boolean).join(', ');
   const linha2 = [complemento, bairro].filter(Boolean).join(' - ');

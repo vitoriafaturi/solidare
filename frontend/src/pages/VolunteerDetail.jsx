@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarDataHora, formatarDataCompleta, formatarEndereco } from '../utils/format';
+import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo } from '../utils/format';
 
 function ClockIcon() {
   return (
@@ -23,10 +23,12 @@ export default function VolunteerDetail() {
   const { id } = useParams();
   const { usuario } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [vaga, setVaga] = useState(null);
   const [carregando, setCarregando] = useState(true);
-  const [horarioEscolhido, setHorarioEscolhido] = useState('');
+  const [horarioInicio, setHorarioInicio] = useState('');
+  const [horarioFim, setHorarioFim] = useState('');
   const [status, setStatus] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -42,17 +44,21 @@ export default function VolunteerDetail() {
   async function aoInscrever(evento) {
     evento.preventDefault();
     if (!usuario) {
-      navigate('/entrar');
+      navigate('/entrar', { state: { from: location.pathname } });
       return;
     }
-    if (!horarioEscolhido) {
-      setStatus('Escolha um horário dentro do período disponível.');
+    if (!horarioInicio || !horarioFim) {
+      setStatus('Escolha o horário inicial e final dentro do período disponível.');
+      return;
+    }
+    if (new Date(horarioFim) <= new Date(horarioInicio)) {
+      setStatus('O horário final deve ser posterior ao horário inicial.');
       return;
     }
     setEnviando(true);
     setStatus('');
     try {
-      await inscrever(vaga.id, horarioEscolhido);
+      await inscrever(vaga.id, horarioInicio, horarioFim);
       setStatus('Inscrição enviada! Aguarde a confirmação da instituição.');
     } catch (e) {
       setStatus(e.message);
@@ -83,7 +89,7 @@ export default function VolunteerDetail() {
           <div className="org-line">por <b>{vaga.ongNome}</b></div>
           <div className="muted vol-meta">
             <ClockIcon />
-            <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {vaga.horario}</span>
+            <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
           </div>
           {vaga.modalidade === 'PRESENCIAL' && endereco && (
             <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>{endereco}</p>
@@ -118,16 +124,29 @@ export default function VolunteerDetail() {
           </div>
 
           <form onSubmit={aoInscrever}>
-            <div className="field" style={{ marginTop: 18 }}>
-              <label>Escolha o horário em que deseja participar</label>
-              <input
-                type="datetime-local"
-                value={horarioEscolhido}
-                min={minHorario}
-                max={maxHorario}
-                disabled={ehInstituicao}
-                onChange={(e) => setHorarioEscolhido(e.target.value)}
-              />
+            <div className="field-row" style={{ marginTop: 18 }}>
+              <div className="field">
+                <label>Horário inicial</label>
+                <input
+                  type="datetime-local"
+                  value={horarioInicio}
+                  min={minHorario}
+                  max={maxHorario}
+                  disabled={ehInstituicao}
+                  onChange={(e) => setHorarioInicio(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label>Horário final</label>
+                <input
+                  type="datetime-local"
+                  value={horarioFim}
+                  min={horarioInicio || minHorario}
+                  max={maxHorario}
+                  disabled={ehInstituicao}
+                  onChange={(e) => setHorarioFim(e.target.value)}
+                />
+              </div>
             </div>
 
             {ehInstituicao && (
@@ -137,7 +156,7 @@ export default function VolunteerDetail() {
               <div className={`alert ${status.startsWith('Inscrição enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>
             )}
 
-            <button className="btn btn-fill" style={{ width: '100%' }} type="submit" disabled={enviando || ehInstituicao}>
+            <button className="btn btn-blush" style={{ width: '100%' }} type="submit" disabled={enviando || ehInstituicao}>
               {enviando ? 'Enviando...' : 'Quero ajudar'}
             </button>
           </form>

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { formatarPeriodo } from '../utils/format';
 
 const CORES_BADGE = {
   'Educação': 'badge-fern',
@@ -31,7 +32,12 @@ export default function VolunteerCard({ vaga }) {
   const ehInstituicao = usuario?.tipo === 'ONG';
 
   function aoQuererAjudar() {
-    navigate(usuario ? `/voluntariado/${vaga.id}` : '/entrar');
+    const destino = `/voluntariado/${vaga.id}`;
+    if (usuario) {
+      navigate(destino);
+    } else {
+      navigate('/entrar', { state: { from: destino } });
+    }
   }
 
   return (
@@ -54,7 +60,7 @@ export default function VolunteerCard({ vaga }) {
         <div className="muted" style={{ fontSize: 11, fontWeight: 600 }}>{vaga.ongNome}</div>
         <div className="muted vol-meta">
           <ClockIcon />
-          <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {vaga.horario}</span>
+          <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
         </div>
         <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
         <div className="muted" style={{ fontSize: 12, margin: '8px 0 16px' }}>
