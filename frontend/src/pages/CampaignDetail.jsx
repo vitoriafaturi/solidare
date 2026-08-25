@@ -7,6 +7,7 @@ import { doar } from '../api/doacaoApi';
 import { useAuth } from '../context/AuthContext';
 import { formatarMoeda, formatarData } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import ChatModal from '../components/ChatModal';
 
 const VALORES_SUGERIDOS = [20, 50, 100];
 
@@ -35,6 +36,7 @@ export default function CampaignDetail() {
   const [status, setStatus] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [qrExpandido, setQrExpandido] = useState(false);
+  const [chatAberto, setChatAberto] = useState(false);
 
   function carregar() {
     setCarregando(true);
@@ -94,6 +96,14 @@ export default function CampaignDetail() {
     }
   }
 
+  function aoTirarDuvida() {
+    if (!usuario) {
+      navigate('/entrar', { state: { from: location.pathname } });
+      return;
+    }
+    setChatAberto(true);
+  }
+
   if (carregando) return <div className="page-loading">Carregando campanha...</div>;
   if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
 
@@ -117,6 +127,11 @@ export default function CampaignDetail() {
           <div className="org-line">
             por <b>{campanha.ongNome}</b> · {campanha.ongCidade}
           </div>
+          {usuario?.tipo !== 'ONG' && (
+            <button type="button" className="btn btn-line btn-sm" style={{ marginBottom: 16 }} onClick={aoTirarDuvida}>
+              Tirar dúvidas com a instituição
+            </button>
+          )}
           <p>{campanha.descricao}</p>
 
           {campanha.atualizacoes?.length > 0 && (
@@ -220,6 +235,13 @@ export default function CampaignDetail() {
       )}
 
       <Footer />
+
+      <ChatModal
+        aberto={chatAberto}
+        onFechar={() => setChatAberto(false)}
+        ongId={campanha.ongId}
+        ongNome={campanha.ongNome}
+      />
     </div>
   );
 }

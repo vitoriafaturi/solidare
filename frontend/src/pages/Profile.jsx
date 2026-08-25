@@ -3,6 +3,7 @@ import Header from '../components/Header';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
+import ConversasAba from '../components/ConversasAba';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
 import { minhasInscricoes, avaliarInscricao } from '../api/voluntariadoApi';
@@ -23,6 +24,7 @@ export default function Profile() {
           <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}> Painel</a>
           <a className={aba === 'doacoes' ? 'active' : ''} onClick={() => setAba('doacoes')}> Doações</a>
           <a className={aba === 'voluntariado' ? 'active' : ''} onClick={() => setAba('voluntariado')}> Voluntariado</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens</a>
           <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
@@ -33,6 +35,7 @@ export default function Profile() {
           {aba === 'painel' && <PainelDoadorAba />}
           {aba === 'doacoes' && <DoacoesAba />}
           {aba === 'voluntariado' && <VoluntariadoAba />}
+          {aba === 'mensagens' && <ConversasAba />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome completo" documentoLabel="CPF" documentoValor={usuario.cpf} />}
         </div>
       </div>

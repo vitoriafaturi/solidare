@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
 import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo } from '../utils/format';
+import ChatModal from '../components/ChatModal';
 
 function ClockIcon() {
   return (
@@ -31,6 +32,7 @@ export default function VolunteerDetail() {
   const [horarioFim, setHorarioFim] = useState('');
   const [status, setStatus] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [chatAberto, setChatAberto] = useState(false);
 
   useEffect(() => {
     setCarregando(true);
@@ -67,6 +69,14 @@ export default function VolunteerDetail() {
     }
   }
 
+  function aoTirarDuvida() {
+    if (!usuario) {
+      navigate('/entrar', { state: { from: location.pathname } });
+      return;
+    }
+    setChatAberto(true);
+  }
+
   if (carregando) return <div className="page-loading">Carregando vaga...</div>;
   if (!vaga) return <div className="page-empty">Vaga não encontrada.</div>;
 
@@ -87,6 +97,11 @@ export default function VolunteerDetail() {
           <span className="badge badge-fern">{vaga.categoria}</span>
           <h1>{vaga.titulo}</h1>
           <div className="org-line">por <b>{vaga.ongNome}</b></div>
+          {usuario?.tipo !== 'ONG' && (
+            <button type="button" className="btn btn-line btn-sm" style={{ marginBottom: 14 }} onClick={aoTirarDuvida}>
+              Tirar dúvidas com a instituição
+            </button>
+          )}
           <div className="muted vol-meta">
             <ClockIcon />
             <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
@@ -163,6 +178,13 @@ export default function VolunteerDetail() {
         </div>
       </div>
       <Footer />
+
+      <ChatModal
+        aberto={chatAberto}
+        onFechar={() => setChatAberto(false)}
+        ongId={vaga.ongId}
+        ongNome={vaga.ongNome}
+      />
     </div>
   );
 }

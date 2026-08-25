@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
+import ConversasAba from '../components/ConversasAba';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import { useAuth } from '../context/AuthContext';
 import { buscarEstatisticas } from '../api/dashboardApi';
@@ -27,6 +28,7 @@ export default function Dashboard() {
           <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}> Painel</a>
           <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}> Campanhas</a>
           <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}> Voluntários</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens</a>
           <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
@@ -37,6 +39,7 @@ export default function Dashboard() {
           {aba === 'painel' && <PainelAba />}
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
           {aba === 'voluntarios' && <VoluntariosAba />}
+          {aba === 'mensagens' && <ConversasAba />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} />}
         </div>
       </div>
