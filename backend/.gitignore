@@ -5,3 +5,7 @@ target/
 .idea/
 *.iml
 .vscode/
+
+# Credenciais de conexao com o banco (locais/Aiven) 
+src/main/resources/application-local.properties
+src/main/resources/application-aiven.properties
