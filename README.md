@@ -1,195 +1,185 @@
 # Solidare
 
-O Solidare é uma plataforma digital que conecta pessoas e organizações em torno de campanhas sociais, doações e oportunidades de voluntariado. A proposta do sistema é facilitar a relacionamento entre doadores e ONGs verificadas, tornando o processo de apoio social mais transparente, acessível e impactante.
+Plataforma web para conectar doadores, voluntarios e ONGs por meio de campanhas sociais e oportunidades de voluntariado.
 
-A plataforma foi pensada para fortalecer a conexão entre quem quer ajudar e quem precisa de apoio, criando uma experiência clara para a divulgação de causas, captação de recursos e mobilização de voluntários.
+O projeto esta em desenvolvimento. A aplicacao ja possui os principais fluxos de navegacao, autenticacao, campanhas, doacoes, voluntariado, perfil, dashboard e conversas, mas ainda precisa de testes, ajustes de infraestrutura e amadurecimento de algumas regras de negocio.
 
----
+## Estado atual
 
-## Visão Geral
+### Implementado
 
-O Solidare centraliza a gestão de campanhas solidárias em uma solução moderna, com fluxo de cadastro para ONGs e usuários, painel de campanhas, doações, voluntariado e acompanhamento de impacto.
+- Cadastro e login com autenticacao JWT.
+- Perfis de usuario comum/doador e ONG.
+- Listagem de campanhas, destaques, filtros por categoria e detalhes.
+- Criacao de campanhas por usuarios do tipo ONG.
+- Publicacao de atualizacoes e documentos de campanhas.
+- Registro de doacoes e consulta do historico do doador.
+- Indicadores de impacto do doador.
+- Listagem e detalhes de vagas de voluntariado.
+- Criacao de vagas por ONGs.
+- Inscricao em vagas e acompanhamento de status.
+- Avaliacao de participacoes em voluntariado.
+- Dashboard para ONG.
+- Conversas e envio de mensagens.
+- Edicao de foto, endereco e senha no perfil.
+- Consulta de CNPJ e CEP durante o cadastro.
 
-O projeto combina tecnologia, mobilização social e experiência de usuário para criar um ambiente em que:
+### Em desenvolvimento ou planejado
 
-- ONGs possam divulgar causas e campanhas;
-- doadores encontrem oportunidades de apoio reais e verificadas;
-- voluntários participem de ações específicas;
-- a organização acompanhe impactos e evolução das campanhas.
+- Testes automatizados do backend e frontend.
+- Migrations versionadas do banco com Flyway.
+- Integracao com um gateway de pagamento para doacoes reais.
+- Fluxo de verificacao e aprovacao de ONGs.
+- Notificacoes de mensagens, atualizacoes e inscricoes.
+- Relatorios de impacto e transparencia financeira.
+- Melhorias de acessibilidade, tratamento de erros e estados de carregamento.
+- Pipeline de integracao continua e ambiente reproduzivel com Docker.
 
----
+## Tecnologias
 
-## Objetivo do Projeto
+### Frontend
 
-O principal objetivo do Solidare é transformar a forma como a sociedade apoia iniciativas sociais, tornando o processo mais simples, visível e confiável.
-
-A plataforma busca:
-
-- conectar pessoas a causas relevantes;
-- dar visibilidade a ONGs e projetos sociais;
-- facilitar a captação de doações e voluntariado;
-- aumentar a transparência das campanhas;
-- criar um ecossistema de apoio social mais acessível digitalmente.
-
----
-
-## Como funciona
-
-### 1. Perfis de acesso
-
-#### ONGs
-As organizações podem acessar um painel administrativo para:
-
-- criar campanhas de arrecadação;
-- cadastrar atualizações e documentos da causa;
-- divulgar necessidades específicas;
-- acompanhar o progresso e a visibilidade da campanha;
-- publicar oportunidades de voluntariado.
-
-#### Doadores e voluntários
-Os usuários finais podem:
-
-- explorar campanhas ativas;
-- visualizar causas por categoria;
-- realizar doações;
-- se candidatar a vagas de voluntariado;
-- acompanhar o impacto das iniciativas apoiadas.
-
----
-
-### 2. Fluxo de campanhas
-
-A experiência principal do projeto gira em torno de campanhas sociais. Cada campanha pode representar uma necessidade específica, como:
-
-- alimentação;
-- educação;
-- saúde;
-- infraestrutura;
-- apoio a animais;
-- ações comunitárias.
-
-A partir da campanha, o usuário consegue entender:
-
-- a causa;
-- a ONG responsável;
-- o objetivo financeiro ou de apoio;
-- a evolução da campanha;
-- as atualizações realizadas pela organização.
-
----
-
-### 3. Doações
-
-O sistema permite registrar apoio financeiro em campanhas específicas. Esse fluxo é essencial para que a estrutura do projeto represente um mecanismo real de captação de recursos e engajamento social.
-
-As doações podem ser vistas como parte da jornada do doador, que passa a acompanhar a campanha e compreender o impacto que seu apoio gerou.
-
----
-
-### 4. Voluntariado
-
-Além das doações, o Solidare também oferece espaço para a mobilização de voluntários. As ONGs podem publicar vagas com descrição da ação, público-alvo e requisitos.
-
-Isso amplia o alcance da plataforma, permitindo que a ajuda aconteça não só por meio financeiro, mas também por meio de tempo, conhecimento e presença.
-
----
-
-### 5. Transparência e impacto
-
-Uma das características mais importantes da plataforma é a transparência. A campanha pode apresentar:
-
-- descrição clara da necessidade;
-- metas e objetivos;
-- atualizações periódicas;
-- documentos e evidências da execução;
-- histórico de ações e progresso.
-
-Essa abordagem fortalece a confiança entre doadores e instituições parceiras.
-
----
-
-## Funcionalidades principais
-
-- cadastro e autenticação de usuários;
-- cadastro de ONGs e perfis institucionais;
-- criação de campanhas sociais;
-- listagem de campanhas por categoria e destaque;
-- página detalhada de campanha;
-- histórico de atualizações da campanha;
-- anexos e documentos complementares;
-- fluxo de doação;
-- gestão de vagas de voluntariado;
-- painel de dashboard para ONGs;
-- autenticação segura com JWT;
-- arquitetura orientada a APIs para integração com frontend moderno.
-
----
-
-## Arquitetura e stack tecnológica
-
-O projeto foi desenvolvido com uma arquitetura moderna e modular, separando frontend, backend e banco de dados.
-
-### Front-end
-- React
+- React 18
 - Vite
-- JavaScript / JSX
+- JavaScript e JSX
 - React Router
+- Axios
 - CSS customizado
 
-### Back-end
-- Java 21
-- Spring Boot 4
+### Backend
+
+- Java 17
+- Spring Boot 3.3.4
+- Spring MVC
 - Spring Data JPA
 - Spring Security
-- JWT
-- Flyway
+- JWT com JJWT
+- Bean Validation
+- Lombok
 
 ### Banco de dados
+
 - MySQL 8
 
-### Estrutura geral
-- Frontend responsável pela interface do usuário;
-- Backend responsável pela regra de negócio e APIs;
-- Banco de dados para persistência de campanhas, usuários, doações e vagas.
+O projeto ainda utiliza a criacao/atualizacao automatica do schema pelo Hibernate em desenvolvimento. O uso de migrations com Flyway esta planejado.
 
----
+## Estrutura do projeto
 
-## Regras de negócio principais
+```text
+solidare/
+├── backend/       API REST em Spring Boot
+│   └── src/main/
+│       ├── java/com/solidare/backend/
+│       │   ├── config/       Configuracoes e carga inicial
+│       │   ├── controller/   Endpoints HTTP
+│       │   ├── dto/          Objetos de entrada e resposta
+│       │   ├── model/        Entidades JPA
+│       │   ├── repository/   Repositorios
+│       │   ├── security/     JWT e autenticacao
+│       │   └── service/      Regras de negocio
+│       └── resources/        Configuracoes da aplicacao
+└── frontend/      Interface React/Vite
+	└── src/
+		├── api/              Clientes da API
+		├── components/       Componentes reutilizaveis
+		├── context/          Estado de autenticacao
+		├── pages/            Telas da aplicacao
+		├── styles/           Estilos globais
+		└── utils/             Funcoes auxiliares
+```
 
-1. O sistema distingue usuários comuns, ONGs e perfis administrativos.
-2. As campanhas são vinculadas a uma ONG responsável.
-3. Apenas ONGs podem criar e gerenciar campanhas e vagas de voluntariado.
-4. Usuários públicos podem explorar campanhas e apoiar causas de forma acessível.
-5. O impacto da campanha pode ser acompanhado por atualizações e documentos.
-6. A plataforma prioriza confiança, clareza e relacionamento real entre causa e comunidade.
+## Requisitos
 
----
+- Java 17 ou superior
+- Maven 3.9 ou superior
+- Node.js 18 ou superior
+- MySQL 8
 
-## Benefícios esperados
+## Configuracao do banco
 
-- maior visibilidade para ONGs e projetos sociais;
-- aproximação entre doadores e causas relevantes;
-- aumento da mobilização de voluntariado;
-- maior organização e transparência de campanhas;
-- facilidade de gestão de iniciativas sociais em um único ambiente;
-- experiência digital amigável para apoiar ações sociais.
+1. Crie um banco MySQL para o ambiente local.
+2. Copie `backend/src/main/resources/application-example.properties` para `backend/src/main/resources/application-local.properties`.
+3. Preencha a URL, o usuario e a senha do banco.
 
----
+O arquivo `application-local.properties` nao deve ser versionado. Ele ja esta previsto no `.gitignore` do backend.
 
-## Filosofia do produto
+## Executando o backend
 
-O Solidare foi pensado para reduzir as barreiras entre intenção e ação social. A ideia não é apenas receber doações, mas conectar pessoas a causas com propósito, estimular a ação e dar visibilidade ao trabalho realizado por instituições que fazem diferença na comunidade.
+Na pasta `backend`, execute:
 
-A plataforma reforça a importância de uma doação consciente, de uma colaboração ativa e de uma comunicação transparente entre as partes envolvidas.
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
 
----
+A API ficara disponivel em `http://localhost:8080`.
 
-## Status do projeto
+Para executar os testes:
 
-Em desenvolvimento.
+```bash
+mvn test
+```
 
----
+## Executando o frontend
 
-## Conclusão
+Na pasta `frontend`, instale as dependencias e inicie o servidor:
 
-O Solidare é uma solução para fortalecer o ecossistema de impacto social por meio da tecnologia. Ao conectar doadores, ONGs e voluntários em uma plataforma organizada e transparente, o projeto promove uma experiência mais eficiente, humana e engajadora para quem deseja transformar intenção em ação.
+```bash
+npm install
+npm run dev
+```
+
+A interface ficara disponivel em `http://localhost:5173`.
+
+Comandos disponiveis:
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+## Principais rotas da interface
+
+- `/` - pagina inicial
+- `/entrar` - cadastro e login
+- `/campanhas` - listagem de campanhas
+- `/campanhas/:id` - detalhe da campanha
+- `/campanhas/nova` - nova campanha para ONG
+- `/voluntariado` - listagem de vagas
+- `/voluntariado/:id` - detalhe da vaga
+- `/voluntariado/nova` - nova vaga para ONG
+- `/painel` - dashboard da ONG
+- `/perfil` - perfil do doador
+- `/sobre` e `/contato` - paginas institucionais
+
+## Principais endpoints
+
+Todos os endpoints usam o prefixo `/api`.
+
+- `POST /auth/cadastro` e `POST /auth/login`
+- `GET /campanhas`, `GET /campanhas/destaques` e `GET /campanhas/{id}`
+- `POST /campanhas` para criar uma campanha
+- `POST /campanhas/{id}/atualizacoes` para publicar uma atualizacao
+- `POST /doacoes` para registrar uma doacao
+- `GET /doacoes/minhas` e `GET /doacoes/meu-impacto`
+- `GET /vagas` e `GET /vagas/{id}`
+- `POST /vagas` para criar uma vaga
+- `POST /vagas/{vagaId}/inscricoes` para realizar uma inscricao
+- `GET /inscricoes/minhas` e `GET /inscricoes/ong`
+- `GET /conversas` e endpoints de mensagens
+- `GET /dashboard` e `GET /dashboard/publico`
+
+## Contribuindo
+
+Antes de abrir uma alteracao:
+
+1. Crie uma branch descrevendo a tarefa.
+2. Execute `mvn test` no backend.
+3. Execute `npm run lint` e `npm run build` no frontend.
+4. Descreva no pull request o que foi alterado e como validar.
+
+Boas primeiras contribuicoes incluem testes para autenticacao e doacoes, melhorias no tratamento de erros da interface, documentacao do ambiente local e implementacao de migrations do banco.
+
+## Licenca
+
+Ainda nao definida.
