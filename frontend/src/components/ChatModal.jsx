@@ -3,15 +3,15 @@ import { obterOuCriarConversaComOng } from '../api/conversaApi';
 import ChatThread from './ChatThread';
 
 export default function ChatModal({ aberto, onFechar, ongId, ongNome }) {
-  const [conversaId, setConversaId] = useState(null);
+  const [conversa, setConversa] = useState(null);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
     if (!aberto) return;
-    setConversaId(null);
+    setConversa(null);
     setErro('');
     obterOuCriarConversaComOng(ongId)
-      .then((conversa) => setConversaId(conversa.id))
+      .then(setConversa)
       .catch((e) => setErro(e.message));
   }, [aberto, ongId]);
 
@@ -26,8 +26,10 @@ export default function ChatModal({ aberto, onFechar, ongId, ongNome }) {
         </div>
 
         {erro && <div className="alert alert-error">{erro}</div>}
-        {!erro && !conversaId && <div className="page-loading">Abrindo conversa...</div>}
-        {!erro && conversaId && <ChatThread conversaId={conversaId} />}
+        {!erro && !conversa && <div className="page-loading">Abrindo conversa...</div>}
+        {!erro && conversa && (
+          <ChatThread conversaId={conversa.id} contraparteNome={ongNome} contraparteFotoUrl={conversa.ongFotoUrl} />
+        )}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import VolunteerDetail from './pages/VolunteerDetail';
 import NewVaga from './pages/NewVaga';
 import Profile from './pages/Profile';
 import About from './pages/About';
+import Institutions from './pages/Institutions';
 import Contact from './pages/Contact';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -38,6 +39,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="/instituicoes" element={<Institutions />} />
       <Route path="/sobre" element={<About />} />
       <Route path="/contato" element={<Contact />} />
       <Route

@@ -44,7 +44,7 @@ public class ConversaController {
     public ResponseEntity<MensagemResponse> enviarMensagem(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                              @PathVariable Long conversaId,
                                                              @Valid @RequestBody MensagemCreateRequest request) {
-        MensagemResponse response = conversaService.enviarMensagem(principal.getUsuario(), conversaId, request.texto());
+        MensagemResponse response = conversaService.enviarMensagem(principal.getUsuario(), conversaId, request.texto(), request.imagemUrl());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

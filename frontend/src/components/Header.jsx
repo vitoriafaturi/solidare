@@ -53,6 +53,7 @@ export default function Header({ active }) {
           <Link to="/" className={active === 'home' ? 'on' : ''}>Início</Link>
           <Link to="/campanhas" className={active === 'campanhas' ? 'on' : ''}>Campanhas</Link>
           <Link to="/voluntariado" className={active === 'voluntariado' ? 'on' : ''}>Voluntariado</Link>
+          <Link to="/instituicoes" className={active === 'instituicoes' ? 'on' : ''}>Instituições</Link>
           <Link to="/sobre" className={active === 'sobre' ? 'on' : ''}>Sobre</Link>
           <Link to="/contato" className={active === 'contato' ? 'on' : ''}>Contato</Link>
         </nav>

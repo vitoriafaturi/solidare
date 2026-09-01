@@ -36,6 +36,45 @@ export function formatarEndereco({ rua, numero, complemento, bairro, cidade, est
   return [linha1, linha2, linha3].filter(Boolean).join(' · ');
 }
 
+const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function mesmoDia(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+export function formatarHoraOuDia(data) {
+  if (!data) return '';
+  const d = new Date(data);
+  const agora = new Date();
+  if (mesmoDia(d, agora)) {
+    return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  const ontem = new Date(agora);
+  ontem.setDate(agora.getDate() - 1);
+  if (mesmoDia(d, ontem)) return 'Ontem';
+  const diffDias = Math.floor((agora - d) / 86400000);
+  if (diffDias < 7) return DIAS_SEMANA[d.getDay()];
+  return formatarData(d);
+}
+
+export function formatarRotuloDiaMensagens(data) {
+  if (!data) return '';
+  const d = new Date(data);
+  const agora = new Date();
+  if (mesmoDia(d, agora)) return `Hoje, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}`;
+  const ontem = new Date(agora);
+  ontem.setDate(agora.getDate() - 1);
+  if (mesmoDia(d, ontem)) return `Ontem, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}`;
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+export function iniciais(nome) {
+  if (!nome) return '?';
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[1][0]).toUpperCase();
+}
+
 export function formatarDataCompleta(data) {
   if (!data) return '';
   const somenteData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);

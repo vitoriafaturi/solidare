@@ -17,11 +17,17 @@ public record ConversaResponse(
         LocalDateTime ultimaMensagemEm
 ) {
     public static ConversaResponse from(Conversa c, Mensagem ultima) {
+        String preview = null;
+        if (ultima != null) {
+            preview = (ultima.getTexto() != null && !ultima.getTexto().isBlank())
+                    ? ultima.getTexto()
+                    : (ultima.getImagemUrl() != null ? "📷 Imagem" : null);
+        }
         return new ConversaResponse(
                 c.getId(),
                 c.getDoador().getId(), c.getDoador().getNome(), c.getDoador().getFotoUrl(),
                 c.getOng().getId(), c.getOng().getNome(), c.getOng().getFotoUrl(),
-                ultima != null ? ultima.getTexto() : null,
+                preview,
                 ultima != null ? ultima.getEnviadaEm() : null
         );
     }

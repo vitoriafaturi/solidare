@@ -30,8 +30,12 @@ public class Mensagem {
     @JoinColumn(name = "autor_id", nullable = false)
     private Usuario autor;
 
-    @Column(nullable = false, length = 2000)
+    @Column(length = 2000)
     private String texto;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String imagemUrl;
 
     @Builder.Default
     @Column(nullable = false, updatable = false)

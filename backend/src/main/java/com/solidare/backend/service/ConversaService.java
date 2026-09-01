@@ -63,12 +63,18 @@ public class ConversaService {
     }
 
     @Transactional
-    public MensagemResponse enviarMensagem(Usuario usuario, Long conversaId, String texto) {
+    public MensagemResponse enviarMensagem(Usuario usuario, Long conversaId, String texto, String imagemUrl) {
+        boolean semTexto = texto == null || texto.isBlank();
+        boolean semImagem = imagemUrl == null || imagemUrl.isBlank();
+        if (semTexto && semImagem) {
+            throw new BusinessException("Envie um texto ou uma imagem");
+        }
         Conversa conversa = buscarConversaParticipante(usuario, conversaId);
         Mensagem mensagem = Mensagem.builder()
                 .conversa(conversa)
                 .autor(usuario)
-                .texto(texto)
+                .texto(semTexto ? null : texto)
+                .imagemUrl(semImagem ? null : imagemUrl)
                 .build();
         return MensagemResponse.from(mensagemRepository.save(mensagem));
     }

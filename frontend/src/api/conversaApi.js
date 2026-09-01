@@ -12,6 +12,6 @@ export function listarMensagens(conversaId) {
   return apiClient.get(`/conversas/${conversaId}/mensagens`).then((res) => res.data);
 }
 
-export function enviarMensagem(conversaId, texto) {
-  return apiClient.post(`/conversas/${conversaId}/mensagens`, { texto }).then((res) => res.data);
+export function enviarMensagem(conversaId, texto, imagemUrl) {
+  return apiClient.post(`/conversas/${conversaId}/mensagens`, { texto, imagemUrl }).then((res) => res.data);
 }
