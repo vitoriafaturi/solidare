@@ -9,7 +9,7 @@ export default function Auth() {
   const [tipo, setTipo] = useState('DOADOR');
   const [form, setForm] = useState({
     nome: '', email: '', senha: '', confirmacaoSenha: '',
-    cep: '', endereco: '', numero: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
+    cep: '', endereco: '', bairro: '', numero: '', complemento: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
   });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -89,6 +89,7 @@ export default function Auth() {
       setForm((atual) => ({
         ...atual,
         endereco: dados.street || atual.endereco,
+        bairro: dados.neighborhood || atual.bairro,
         cidade: dados.city || atual.cidade,
         estado: dados.state || atual.estado,
       }));
@@ -203,14 +204,22 @@ export default function Auth() {
                     <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
                   </div>
                 </div>
-                <div className="field-row field-row-city">
+                <div className="field">
+                  <label>Endereço</label>
+                  <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                </div>
+                <div className="field-row field-row-3">
                   <div className="field">
-                    <label>Endereço</label>
-                    <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                    <label>Bairro</label>
+                    <input value={form.bairro} onChange={(e) => atualizarCampo('bairro', e.target.value)} placeholder="Seu bairro" />
                   </div>
                   <div className="field">
                     <label>Número</label>
                     <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" />
+                  </div>
+                  <div className="field">
+                    <label>Complemento</label>
+                    <input value={form.complemento} onChange={(e) => atualizarCampo('complemento', e.target.value)} placeholder="Apto, bloco..." />
                   </div>
                 </div>
                 <div className="field-row field-row-city">

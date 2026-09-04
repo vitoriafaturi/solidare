@@ -40,7 +40,7 @@ export default function Dashboard() {
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
           {aba === 'voluntarios' && <VoluntariosAba />}
           {aba === 'mensagens' && <ConversasAba />}
-          {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} />}
+          {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} isInstituicao />}
         </div>
       </div>
       <SupportButton />

@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -39,7 +40,11 @@ public class Usuario {
 
     private String endereco;
 
+    private String bairro;
+
     private String numero;
+
+    private String complemento;
 
     private String cidade;
 
@@ -57,6 +62,16 @@ public class Usuario {
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String fotoUrl;
+
+    /** Somente relevante para usuarios do tipo ONG: dados para o card publico da instituicao. */
+    private LocalDate dataFundacao;
+
+    @Column(length = 1000)
+    private String colaboradores;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String fotoCapaUrl;
 
     @Builder.Default
     private boolean verificado = false;

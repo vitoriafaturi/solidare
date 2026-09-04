@@ -23,3 +23,7 @@ export function atualizarEndereco(payload) {
 export function atualizarSenha(payload) {
   return apiClient.patch('/usuarios/me/senha', payload).then((res) => res.data);
 }
+
+export function atualizarInstituicao(payload) {
+  return apiClient.patch('/usuarios/me/instituicao', payload).then((res) => res.data);
+}

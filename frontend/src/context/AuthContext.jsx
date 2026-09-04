@@ -59,9 +59,15 @@ export function AuthProvider({ children }) {
     return usuarioAtualizado;
   }, []);
 
+  const atualizarInstituicao = useCallback(async (payload) => {
+    const usuarioAtualizado = await authApi.atualizarInstituicao(payload);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
   const value = useMemo(
-    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha }),
-    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha]
+    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha, atualizarInstituicao }),
+    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha, atualizarInstituicao]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

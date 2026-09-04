@@ -2,9 +2,11 @@ package com.solidare.backend.controller;
 
 import com.solidare.backend.dto.EnderecoUpdateRequest;
 import com.solidare.backend.dto.FotoUpdateRequest;
+import com.solidare.backend.dto.InstituicaoInfoUpdateRequest;
 import com.solidare.backend.dto.SenhaUpdateRequest;
 import com.solidare.backend.dto.UsuarioResponse;
 import com.solidare.backend.exception.BusinessException;
+import com.solidare.backend.model.TipoUsuario;
 import com.solidare.backend.model.Usuario;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.security.UsuarioPrincipal;
@@ -44,9 +46,25 @@ public class UsuarioController {
         Usuario usuario = principal.getUsuario();
         usuario.setCep(request.cep());
         usuario.setEndereco(request.endereco());
+        usuario.setBairro(request.bairro());
         usuario.setNumero(request.numero());
+        usuario.setComplemento(request.complemento());
         usuario.setCidade(request.cidade());
         usuario.setEstado(request.estado());
+        return UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    @PatchMapping("/me/instituicao")
+    public UsuarioResponse atualizarInstituicao(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                 @RequestBody InstituicaoInfoUpdateRequest request) {
+        Usuario usuario = principal.getUsuario();
+        if (usuario.getTipo() != TipoUsuario.ONG) {
+            throw new BusinessException("Somente instituicoes podem cadastrar esses dados");
+        }
+        usuario.setDescricao(request.descricao());
+        usuario.setDataFundacao(request.dataFundacao());
+        usuario.setColaboradores(request.colaboradores());
+        usuario.setFotoCapaUrl(request.fotoCapaUrl());
         return UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 

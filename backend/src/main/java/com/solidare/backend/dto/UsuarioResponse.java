@@ -3,6 +3,8 @@ package com.solidare.backend.dto;
 import com.solidare.backend.model.TipoUsuario;
 import com.solidare.backend.model.Usuario;
 
+import java.time.LocalDate;
+
 public record UsuarioResponse(
         Long id,
         String nome,
@@ -10,20 +12,26 @@ public record UsuarioResponse(
         TipoUsuario tipo,
         String cep,
         String endereco,
+        String bairro,
         String numero,
+        String complemento,
         String cidade,
         String estado,
         String cnpj,
         String cpf,
         String descricao,
         boolean verificado,
-        String fotoUrl
+        String fotoUrl,
+        LocalDate dataFundacao,
+        String colaboradores,
+        String fotoCapaUrl
 ) {
     public static UsuarioResponse from(Usuario u) {
         return new UsuarioResponse(
                 u.getId(), u.getNome(), u.getEmail(), u.getTipo(),
-                u.getCep(), u.getEndereco(), u.getNumero(), u.getCidade(), u.getEstado(),
-                u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl()
+                u.getCep(), u.getEndereco(), u.getBairro(), u.getNumero(), u.getComplemento(), u.getCidade(), u.getEstado(),
+                u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
+                u.getDataFundacao(), u.getColaboradores(), u.getFotoCapaUrl()
         );
     }
 }
