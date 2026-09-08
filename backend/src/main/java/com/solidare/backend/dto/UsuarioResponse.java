@@ -18,6 +18,8 @@ public record UsuarioResponse(
         String cidade,
         String estado,
         String cnpj,
+        String responsavelNome,
+        String responsavelCpf,
         String cpf,
         String descricao,
         boolean verificado,
@@ -30,7 +32,7 @@ public record UsuarioResponse(
         return new UsuarioResponse(
                 u.getId(), u.getNome(), u.getEmail(), u.getTipo(),
                 u.getCep(), u.getEndereco(), u.getBairro(), u.getNumero(), u.getComplemento(), u.getCidade(), u.getEstado(),
-                u.getCnpj(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
+                u.getCnpj(), u.getResponsavelNome(), u.getResponsavelCpf(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
                 u.getDataFundacao(), u.getColaboradores(), u.getFotoCapaUrl()
         );
     }

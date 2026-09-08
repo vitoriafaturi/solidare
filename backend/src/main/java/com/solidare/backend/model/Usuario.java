@@ -53,6 +53,12 @@ public class Usuario {
     /** Somente relevante para usuarios do tipo ONG. */
     private String cnpj;
 
+    /** Somente relevante para usuarios do tipo ONG. */
+    private String responsavelNome;
+
+    /** Somente relevante para usuarios do tipo ONG. */
+    private String responsavelCpf;
+
     /** Somente relevante para usuarios do tipo DOADOR. */
     private String cpf;
 

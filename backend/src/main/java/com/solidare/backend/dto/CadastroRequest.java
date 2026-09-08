@@ -19,6 +19,10 @@ public record CadastroRequest(
         String cidade,
         String estado,
         String cnpj,
+        /** Somente relevante para usuarios do tipo ONG. */
+        String responsavelNome,
+        /** Somente relevante para usuarios do tipo ONG. */
+        String responsavelCpf,
         /** Somente relevante para usuarios do tipo DOADOR. */
         String cpf,
         String descricao

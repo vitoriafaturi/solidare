@@ -266,12 +266,12 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 /* ============ AUTH ============ */
 .auth-page{min-height:100vh;display:flex;flex-direction:column;}
 .auth-page-body{flex:1;display:flex;align-items:center;}
-.auth-wrap{width:calc(100% - 80px);max-width:1040px;margin:0 auto;padding:40px 0;display:grid;
+.auth-wrap{width:calc(100% - 80px);max-width:1220px;margin:0 auto;padding:40px 0;display:grid;
   grid-template-columns:.85fr 1.15fr;gap:0;min-height:520px;}
 .auth-back-btn{grid-column:1 / -1;justify-self:start;margin-bottom:14px;}
 .auth-brand{background-color:var(--blush-dark);color:#fff;border-radius:10px 0 0 10px;padding:44px;display:flex;
   flex-direction:column;justify-content:space-between;
-  background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+  background-image:radial-gradient(circle,rgba(255,255,255,.15) 10%,transparent 10%);
   background-size:12px 12px;}
 .auth-logo{display:flex;align-items:center;gap:12px;}
 .auth-logo-mark{width:58px;height:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
@@ -286,7 +286,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .auth-watermark{font-family:Georgia,'Times New Roman',serif;font-size:14px;color:rgba(255,255,255,.55);}
 .auth-form-side{background:#fff;border-radius:0 10px 10px 0;padding:40px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;}
-.auth-card{width:100%;max-width:460px;}
+.auth-card{width:100%;max-width:600px;}
 .auth-row{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 18px;}
 .checkbox-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);cursor:pointer;}
 .checkbox-label input[type="checkbox"]{width:17px;height:17px;margin:0;accent-color:#E4D5C3;
@@ -305,6 +305,8 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .field-row-city{grid-template-columns:1fr 100px;}
 .field-row-3{grid-template-columns:1.4fr 100px 1fr;}
+.field-row-cpf{grid-template-columns:1fr 170px;}
+.field-row-cnpj{grid-template-columns:1fr 190px;}
 .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink-soft);}
 .field input,.field textarea,.field select{width:100%;padding:12px 14px;border:none;border-radius:12px;font-size:14px;
   font-family:inherit;background:var(--bg);color:var(--ink);}

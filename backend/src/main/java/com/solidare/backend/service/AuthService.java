@@ -50,6 +50,8 @@ public class AuthService {
                 .cidade(request.cidade())
                 .estado(request.estado())
                 .cnpj(request.cnpj())
+                .responsavelNome(request.responsavelNome())
+                .responsavelCpf(request.responsavelCpf())
                 .cpf(request.cpf())
                 .descricao(request.descricao())
                 .verificado(false)

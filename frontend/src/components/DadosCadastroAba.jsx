@@ -75,8 +75,17 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
         <div className="card dados-card" style={{ padding: 22 }}>
           <CardTitulo numero={1}>Dados de cadastro</CardTitulo>
           <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
-          <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
+          {!isInstituicao && <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>}
           <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
+          {isInstituicao && (
+            <>
+              <div className="field-row field-row-cpf">
+                <div className="field"><label>Nome do responsável</label><input value={usuario.responsavelNome || ''} disabled /></div>
+                <div className="field"><label>CPF do responsável</label><input value={usuario.responsavelCpf || ''} disabled /></div>
+              </div>
+              <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
+            </>
+          )}
         </div>
 
         {isInstituicao && <SobreInstituicaoCard numero={2} />}

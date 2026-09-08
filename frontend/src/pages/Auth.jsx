@@ -9,7 +9,8 @@ export default function Auth() {
   const [tipo, setTipo] = useState('DOADOR');
   const [form, setForm] = useState({
     nome: '', email: '', senha: '', confirmacaoSenha: '',
-    cep: '', endereco: '', bairro: '', numero: '', complemento: '', cidade: '', estado: '', cnpj: '', cpf: '', descricao: '',
+    cep: '', endereco: '', bairro: '', numero: '', complemento: '', cidade: '', estado: '', cnpj: '', cpf: '',
+    responsavelNome: '', responsavelCpf: '', descricao: '',
   });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -17,6 +18,7 @@ export default function Auth() {
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [statusCpf, setStatusCpf] = useState('');
   const [statusCnpj, setStatusCnpj] = useState('');
+  const [statusResponsavelCpf, setStatusResponsavelCpf] = useState('');
   const { entrar, cadastrar } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,6 +47,16 @@ export default function Auth() {
     else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
     atualizarCampo('cpf', formatado);
     setStatusCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
+  }
+
+  function atualizarResponsavelCpf(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 11);
+    let formatado = digitos;
+    if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    atualizarCampo('responsavelCpf', formatado);
+    setStatusResponsavelCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
   }
 
   async function atualizarCnpj(valor) {
@@ -116,6 +128,10 @@ export default function Auth() {
       setErro('CNPJ inválido ou não encontrado.');
       return;
     }
+    if (modo === 'cadastro' && tipo === 'ONG' && form.responsavelCpf && statusResponsavelCpf === 'invalido') {
+      setErro('CPF do responsável inválido.');
+      return;
+    }
 
     setEnviando(true);
     try {
@@ -177,12 +193,12 @@ export default function Auth() {
                     <input type="radio" name="tp" checked={tipo === 'ONG'} onChange={() => setTipo('ONG')} />Instituição
                   </label>
                 </div>
-                <div className="field">
-                  <label>{tipo === 'ONG' ? 'Nome da instituição' : 'Nome completo'}</label>
-                  <input value={form.nome} onChange={(e) => atualizarCampo('nome', e.target.value)}
-                    placeholder="Preencha seu nome completo" required />
-                </div>
-                <div className="field-row">
+                <div className={`field-row ${tipo === 'ONG' ? 'field-row-cnpj' : 'field-row-cpf'}`}>
+                  <div className="field">
+                    <label>{tipo === 'ONG' ? 'Nome da instituição' : 'Nome completo'}</label>
+                    <input value={form.nome} onChange={(e) => atualizarCampo('nome', e.target.value)}
+                      placeholder="Preencha seu nome completo" required />
+                  </div>
                   {tipo === 'DOADOR' && (
                     <div className="field">
                       <label>CPF</label>
@@ -199,14 +215,31 @@ export default function Auth() {
                       {statusCnpj === 'valido' && <span className="field-hint field-hint-ok">CNPJ válido</span>}
                     </div>
                   )}
+                </div>
+                {tipo === 'ONG' && (
+                  <div className="field-row field-row-cpf">
+                    <div className="field">
+                      <label>Nome do responsável</label>
+                      <input value={form.responsavelNome} onChange={(e) => atualizarCampo('responsavelNome', e.target.value)}
+                        placeholder="Nome completo do responsável" required />
+                    </div>
+                    <div className="field">
+                      <label>CPF do responsável</label>
+                      <input value={form.responsavelCpf} onChange={(e) => atualizarResponsavelCpf(e.target.value)} placeholder="000.000.000-00" required />
+                      {statusResponsavelCpf === 'invalido' && <span className="field-hint field-hint-erro">CPF inválido</span>}
+                      {statusResponsavelCpf === 'valido' && <span className="field-hint field-hint-ok">CPF válido</span>}
+                    </div>
+                  </div>
+                )}
+                <div className="field-row">
                   <div className="field">
                     <label>CEP {buscandoCep && <span className="muted">(buscando...)</span>}</label>
                     <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
                   </div>
-                </div>
-                <div className="field">
-                  <label>Endereço</label>
-                  <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                  <div className="field">
+                    <label>Endereço</label>
+                    <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                  </div>
                 </div>
                 <div className="field-row field-row-3">
                   <div className="field">
