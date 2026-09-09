@@ -1,6 +1,5 @@
 package com.solidare.backend.dto;
 
-import com.solidare.backend.model.StatusInscricao;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
-public record InscricaoStatusRequest(@NotNull StatusInscricao status) {}
+public record InscricaoStatusRequest(@NotBlank String status) {}

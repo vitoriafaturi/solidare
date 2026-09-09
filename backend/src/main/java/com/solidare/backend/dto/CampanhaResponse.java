@@ -1,7 +1,6 @@
 package com.solidare.backend.dto;
 
 import com.solidare.backend.model.Campanha;
-import com.solidare.backend.model.StatusCampanha;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -17,7 +16,7 @@ public record CampanhaResponse(
         BigDecimal valorArrecadado,
         String imagemUrl,
         String qrCodePixUrl,
-        StatusCampanha status,
+        String status,
         LocalDate prazo,
         Long ongId,
         String ongNome,
@@ -30,9 +29,10 @@ public record CampanhaResponse(
 ) {
     public static CampanhaResponse resumo(Campanha c, int totalDoadores) {
         return new CampanhaResponse(
-                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
-                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
-                c.getPrazo(), c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
+                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
+                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
+                c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), null, null
         );
     }
@@ -41,9 +41,10 @@ public record CampanhaResponse(
                                             List<AtualizacaoResponse> atualizacoes,
                                             List<DocumentoResponse> documentos) {
         return new CampanhaResponse(
-                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria(),
-                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus(),
-                c.getPrazo(), c.getOng().getId(), c.getOng().getNome(), c.getOng().getCidade(), c.getOng().isVerificado(),
+                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
+                c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
+                c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), atualizacoes, documentos
         );
     }

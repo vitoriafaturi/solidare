@@ -1,6 +1,5 @@
 package com.solidare.backend.dto;
 
-import com.solidare.backend.model.ModalidadeVaga;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -11,7 +10,7 @@ import java.util.List;
 public record VagaCreateRequest(
         @NotBlank String titulo,
         @NotBlank String categoria,
-        @NotNull ModalidadeVaga modalidade,
+        @NotBlank String modalidade,
         @NotNull LocalDateTime periodoInicio,
         @NotNull LocalDateTime periodoFim,
         String cep,

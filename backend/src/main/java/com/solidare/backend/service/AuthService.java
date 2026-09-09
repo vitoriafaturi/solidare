@@ -5,7 +5,15 @@ import com.solidare.backend.dto.CadastroRequest;
 import com.solidare.backend.dto.LoginRequest;
 import com.solidare.backend.dto.UsuarioResponse;
 import com.solidare.backend.exception.BusinessException;
+import com.solidare.backend.model.Doador;
+import com.solidare.backend.model.Estado;
+import com.solidare.backend.model.Ong;
+import com.solidare.backend.model.TipoUsuario;
 import com.solidare.backend.model.Usuario;
+import com.solidare.backend.repository.DoadorRepository;
+import com.solidare.backend.repository.EstadoRepository;
+import com.solidare.backend.repository.OngRepository;
+import com.solidare.backend.repository.TipoUsuarioRepository;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.security.JwtService;
 import com.solidare.backend.security.UsuarioPrincipal;
@@ -19,13 +27,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
+    private final OngRepository ongRepository;
+    private final DoadorRepository doadorRepository;
+    private final TipoUsuarioRepository tipoUsuarioRepository;
+    private final EstadoRepository estadoRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-    public AuthService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+    public AuthService(UsuarioRepository usuarioRepository, OngRepository ongRepository,
+                        DoadorRepository doadorRepository, TipoUsuarioRepository tipoUsuarioRepository,
+                        EstadoRepository estadoRepository, PasswordEncoder passwordEncoder,
                         JwtService jwtService, AuthenticationManager authenticationManager) {
         this.usuarioRepository = usuarioRepository;
+        this.ongRepository = ongRepository;
+        this.doadorRepository = doadorRepository;
+        this.tipoUsuarioRepository = tipoUsuarioRepository;
+        this.estadoRepository = estadoRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
@@ -37,29 +55,45 @@ public class AuthService {
             throw new BusinessException("Ja existe uma conta com este e-mail");
         }
 
+        TipoUsuario tipo = tipoUsuarioRepository.findByNome(request.tipo())
+                .orElseThrow(() -> new BusinessException("Tipo de usuario invalido: " + request.tipo()));
+        Estado estado = resolverEstado(request.estado());
+
         Usuario usuario = Usuario.builder()
                 .nome(request.nome())
                 .email(request.email())
                 .senhaHash(passwordEncoder.encode(request.senha()))
-                .tipo(request.tipo())
+                .tipo(tipo)
                 .cep(request.cep())
                 .endereco(request.endereco())
                 .bairro(request.bairro())
                 .numero(request.numero())
                 .complemento(request.complemento())
                 .cidade(request.cidade())
-                .estado(request.estado())
-                .cnpj(request.cnpj())
-                .responsavelNome(request.responsavelNome())
-                .responsavelCpf(request.responsavelCpf())
-                .cpf(request.cpf())
+                .estado(estado)
                 .descricao(request.descricao())
                 .verificado(false)
                 .build();
-
         usuario = usuarioRepository.save(usuario);
+
+        Ong ong = null;
+        Doador doador = null;
+        if (TipoUsuario.ONG.equals(tipo.getNome())) {
+            ong = ongRepository.save(Ong.builder()
+                    .usuario(usuario)
+                    .cnpj(request.cnpj())
+                    .responsavelNome(request.responsavelNome())
+                    .responsavelCpf(request.responsavelCpf())
+                    .build());
+        } else {
+            doador = doadorRepository.save(Doador.builder()
+                    .usuario(usuario)
+                    .cpf(request.cpf())
+                    .build());
+        }
+
         String token = jwtService.gerarToken(new UsuarioPrincipal(usuario));
-        return new AuthResponse(token, UsuarioResponse.from(usuario));
+        return new AuthResponse(token, UsuarioResponse.from(usuario, ong, doador));
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -70,7 +104,18 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BusinessException("E-mail ou senha invalidos"));
 
+        Ong ong = ongRepository.findById(usuario.getId()).orElse(null);
+        Doador doador = doadorRepository.findById(usuario.getId()).orElse(null);
+
         String token = jwtService.gerarToken(new UsuarioPrincipal(usuario));
-        return new AuthResponse(token, UsuarioResponse.from(usuario));
+        return new AuthResponse(token, UsuarioResponse.from(usuario, ong, doador));
+    }
+
+    private Estado resolverEstado(String sigla) {
+        if (sigla == null || sigla.isBlank()) {
+            return null;
+        }
+        return estadoRepository.findBySigla(sigla)
+                .orElseThrow(() -> new BusinessException("Estado invalido: " + sigla));
     }
 }

@@ -24,16 +24,15 @@ public class Inscricao {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "voluntario_id", nullable = false)
-    private Usuario voluntario;
+    private Doador voluntario;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vaga_id", nullable = false)
     private VagaVoluntariado vaga;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    @Column(nullable = false, length = 20)
-    private StatusInscricao status = StatusInscricao.PENDENTE;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "status_id", nullable = false)
+    private StatusInscricao status;
 
     private Integer avaliacao;
 

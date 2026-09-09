@@ -25,7 +25,7 @@ public class Doacao {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "doador_id", nullable = false)
-    private Usuario doador;
+    private Doador doador;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "campanha_id", nullable = false)
@@ -34,15 +34,13 @@ public class Doacao {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valor;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    @Column(nullable = false, length = 20)
-    private FrequenciaDoacao frequencia = FrequenciaDoacao.UNICA;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "frequencia_id", nullable = false)
+    private FrequenciaDoacao frequencia;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    @Column(nullable = false, length = 20)
-    private StatusDoacao status = StatusDoacao.CONFIRMADA;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "status_id", nullable = false)
+    private StatusDoacao status;
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")

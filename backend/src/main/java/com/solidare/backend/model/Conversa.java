@@ -24,11 +24,11 @@ public class Conversa {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "doador_id", nullable = false)
-    private Usuario doador;
+    private Doador doador;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
-    private Usuario ong;
+    private Ong ong;
 
     @Builder.Default
     @Column(nullable = false, updatable = false)

@@ -1,6 +1,7 @@
 package com.solidare.backend.dto;
 
-import com.solidare.backend.model.TipoUsuario;
+import com.solidare.backend.model.Doador;
+import com.solidare.backend.model.Ong;
 import com.solidare.backend.model.Usuario;
 
 import java.time.LocalDate;
@@ -9,7 +10,7 @@ public record UsuarioResponse(
         Long id,
         String nome,
         String email,
-        TipoUsuario tipo,
+        String tipo,
         String cep,
         String endereco,
         String bairro,
@@ -28,12 +29,19 @@ public record UsuarioResponse(
         String colaboradores,
         String fotoCapaUrl
 ) {
-    public static UsuarioResponse from(Usuario u) {
+    public static UsuarioResponse from(Usuario u, Ong ong, Doador doador) {
         return new UsuarioResponse(
-                u.getId(), u.getNome(), u.getEmail(), u.getTipo(),
-                u.getCep(), u.getEndereco(), u.getBairro(), u.getNumero(), u.getComplemento(), u.getCidade(), u.getEstado(),
-                u.getCnpj(), u.getResponsavelNome(), u.getResponsavelCpf(), u.getCpf(), u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
-                u.getDataFundacao(), u.getColaboradores(), u.getFotoCapaUrl()
+                u.getId(), u.getNome(), u.getEmail(), u.getTipo().getNome(),
+                u.getCep(), u.getEndereco(), u.getBairro(), u.getNumero(), u.getComplemento(), u.getCidade(),
+                u.getEstado() != null ? u.getEstado().getSigla() : null,
+                ong != null ? ong.getCnpj() : null,
+                ong != null ? ong.getResponsavelNome() : null,
+                ong != null ? ong.getResponsavelCpf() : null,
+                doador != null ? doador.getCpf() : null,
+                u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
+                ong != null ? ong.getDataFundacao() : null,
+                ong != null ? ong.getColaboradores() : null,
+                ong != null ? ong.getFotoCapaUrl() : null
         );
     }
 }

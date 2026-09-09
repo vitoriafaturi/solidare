@@ -6,8 +6,13 @@ import com.solidare.backend.dto.InstituicaoInfoUpdateRequest;
 import com.solidare.backend.dto.SenhaUpdateRequest;
 import com.solidare.backend.dto.UsuarioResponse;
 import com.solidare.backend.exception.BusinessException;
-import com.solidare.backend.model.TipoUsuario;
+import com.solidare.backend.model.Doador;
+import com.solidare.backend.model.Estado;
+import com.solidare.backend.model.Ong;
 import com.solidare.backend.model.Usuario;
+import com.solidare.backend.repository.DoadorRepository;
+import com.solidare.backend.repository.EstadoRepository;
+import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
@@ -20,16 +25,24 @@ import org.springframework.web.bind.annotation.*;
 public class UsuarioController {
 
     private final UsuarioRepository usuarioRepository;
+    private final OngRepository ongRepository;
+    private final DoadorRepository doadorRepository;
+    private final EstadoRepository estadoRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioController(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioController(UsuarioRepository usuarioRepository, OngRepository ongRepository,
+                              DoadorRepository doadorRepository, EstadoRepository estadoRepository,
+                              PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.ongRepository = ongRepository;
+        this.doadorRepository = doadorRepository;
+        this.estadoRepository = estadoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/me")
     public UsuarioResponse me(@AuthenticationPrincipal UsuarioPrincipal principal) {
-        return UsuarioResponse.from(principal.getUsuario());
+        return toResponse(principal.getUsuario());
     }
 
     @PatchMapping("/me/foto")
@@ -37,7 +50,7 @@ public class UsuarioController {
                                           @RequestBody FotoUpdateRequest request) {
         Usuario usuario = principal.getUsuario();
         usuario.setFotoUrl(request.fotoUrl());
-        return UsuarioResponse.from(usuarioRepository.save(usuario));
+        return toResponse(usuarioRepository.save(usuario));
     }
 
     @PatchMapping("/me/endereco")
@@ -50,22 +63,23 @@ public class UsuarioController {
         usuario.setNumero(request.numero());
         usuario.setComplemento(request.complemento());
         usuario.setCidade(request.cidade());
-        usuario.setEstado(request.estado());
-        return UsuarioResponse.from(usuarioRepository.save(usuario));
+        usuario.setEstado(resolverEstado(request.estado()));
+        return toResponse(usuarioRepository.save(usuario));
     }
 
     @PatchMapping("/me/instituicao")
     public UsuarioResponse atualizarInstituicao(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                  @RequestBody InstituicaoInfoUpdateRequest request) {
         Usuario usuario = principal.getUsuario();
-        if (usuario.getTipo() != TipoUsuario.ONG) {
-            throw new BusinessException("Somente instituicoes podem cadastrar esses dados");
-        }
+        Ong ong = ongRepository.findById(usuario.getId())
+                .orElseThrow(() -> new BusinessException("Somente instituicoes podem cadastrar esses dados"));
         usuario.setDescricao(request.descricao());
-        usuario.setDataFundacao(request.dataFundacao());
-        usuario.setColaboradores(request.colaboradores());
-        usuario.setFotoCapaUrl(request.fotoCapaUrl());
-        return UsuarioResponse.from(usuarioRepository.save(usuario));
+        usuario = usuarioRepository.save(usuario);
+        ong.setDataFundacao(request.dataFundacao());
+        ong.setColaboradores(request.colaboradores());
+        ong.setFotoCapaUrl(request.fotoCapaUrl());
+        ong = ongRepository.save(ong);
+        return UsuarioResponse.from(usuario, ong, null);
     }
 
     @PatchMapping("/me/senha")
@@ -76,6 +90,20 @@ public class UsuarioController {
         }
         Usuario usuario = principal.getUsuario();
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
-        return UsuarioResponse.from(usuarioRepository.save(usuario));
+        return toResponse(usuarioRepository.save(usuario));
+    }
+
+    private UsuarioResponse toResponse(Usuario usuario) {
+        Ong ong = ongRepository.findById(usuario.getId()).orElse(null);
+        Doador doador = doadorRepository.findById(usuario.getId()).orElse(null);
+        return UsuarioResponse.from(usuario, ong, doador);
+    }
+
+    private Estado resolverEstado(String sigla) {
+        if (sigla == null || sigla.isBlank()) {
+            return null;
+        }
+        return estadoRepository.findBySigla(sigla)
+                .orElseThrow(() -> new BusinessException("Estado invalido: " + sigla));
     }
 }

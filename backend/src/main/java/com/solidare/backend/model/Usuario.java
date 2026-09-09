@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -32,8 +31,8 @@ public class Usuario {
     @Column(nullable = false)
     private String senhaHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "tipo_id", nullable = false)
     private TipoUsuario tipo;
 
     private String cep;
@@ -48,19 +47,9 @@ public class Usuario {
 
     private String cidade;
 
-    private String estado;
-
-    /** Somente relevante para usuarios do tipo ONG. */
-    private String cnpj;
-
-    /** Somente relevante para usuarios do tipo ONG. */
-    private String responsavelNome;
-
-    /** Somente relevante para usuarios do tipo ONG. */
-    private String responsavelCpf;
-
-    /** Somente relevante para usuarios do tipo DOADOR. */
-    private String cpf;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "estado_id")
+    private Estado estado;
 
     @Column(length = 2000)
     private String descricao;
@@ -68,16 +57,6 @@ public class Usuario {
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String fotoUrl;
-
-    /** Somente relevante para usuarios do tipo ONG: dados para o card publico da instituicao. */
-    private LocalDate dataFundacao;
-
-    @Column(length = 1000)
-    private String colaboradores;
-
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
-    private String fotoCapaUrl;
 
     @Builder.Default
     private boolean verificado = false;

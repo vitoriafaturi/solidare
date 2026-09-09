@@ -1,7 +1,6 @@
 package com.solidare.backend.dto;
 
 import com.solidare.backend.model.ImagemVaga;
-import com.solidare.backend.model.ModalidadeVaga;
 import com.solidare.backend.model.VagaVoluntariado;
 
 import java.time.LocalDate;
@@ -13,7 +12,7 @@ public record VagaResponse(
         Long id,
         String titulo,
         String categoria,
-        ModalidadeVaga modalidade,
+        String modalidade,
         LocalDateTime periodoInicio,
         LocalDateTime periodoFim,
         String cep,
@@ -35,10 +34,11 @@ public record VagaResponse(
 ) {
     public static VagaResponse from(VagaVoluntariado v, int vagasPreenchidas, List<String> avataresIniciais) {
         return new VagaResponse(
-                v.getId(), v.getTitulo(), v.getCategoria(), v.getModalidade(),
+                v.getId(), v.getTitulo(), v.getCategoria().getNome(), v.getModalidade().getNome(),
                 v.getPeriodoInicio(), v.getPeriodoFim(),
-                v.getCep(), v.getRua(), v.getNumero(), v.getComplemento(), v.getBairro(), v.getCidade(), v.getEstado(),
-                v.getDescricao(), v.getRequisitos(), v.getInscricoesAte(), v.getOng().getId(), v.getOng().getNome(),
+                v.getCep(), v.getRua(), v.getNumero(), v.getComplemento(), v.getBairro(), v.getCidade(),
+                v.getEstado() != null ? v.getEstado().getSigla() : null,
+                v.getDescricao(), v.getRequisitos(), v.getInscricoesAte(), v.getOng().getId(), v.getOng().getUsuario().getNome(),
                 v.getTotalVagas(), vagasPreenchidas, avataresIniciais,
                 v.getImagens().stream().map(ImagemVaga::getUrl).collect(Collectors.toList())
         );

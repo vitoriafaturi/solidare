@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface VagaVoluntariadoRepository extends JpaRepository<VagaVoluntariado, Long> {
-    List<VagaVoluntariado> findByCategoriaIgnoreCase(String categoria);
+    List<VagaVoluntariado> findByCategoria_NomeIgnoreCase(String categoria);
     List<VagaVoluntariado> findByOngId(Long ongId);
 }

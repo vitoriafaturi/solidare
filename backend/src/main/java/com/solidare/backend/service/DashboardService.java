@@ -39,9 +39,9 @@ public class DashboardService {
     }
 
     public EstatisticasPublicasResponse estatisticasPublicas() {
-        long campanhasAtivas = campanhaRepository.countByStatus(StatusCampanha.ATIVA);
+        long campanhasAtivas = campanhaRepository.countByStatus_Nome(StatusCampanha.ATIVA);
         BigDecimal totalArrecadado = campanhaRepository.somarValorArrecadado();
-        long totalOngs = usuarioRepository.countByTipo(TipoUsuario.ONG);
+        long totalOngs = usuarioRepository.countByTipo_Nome(TipoUsuario.ONG);
         return new EstatisticasPublicasResponse(campanhasAtivas, totalArrecadado, totalOngs);
     }
 
@@ -51,7 +51,7 @@ public class DashboardService {
 
         BigDecimal totalArrecadado = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
         long doadoresAtivos = doacoes.stream().map(d -> d.getDoador().getId()).distinct().count();
-        long campanhasAtivas = campanhas.stream().filter(c -> c.getStatus() == StatusCampanha.ATIVA).count();
+        long campanhasAtivas = campanhas.stream().filter(c -> StatusCampanha.ATIVA.equals(c.getStatus().getNome())).count();
         double taxaConversao = campanhas.isEmpty() ? 0.0 : Math.min(100.0, (doadoresAtivos * 100.0) / Math.max(1, campanhas.size() * 50));
 
         Map<String, BigDecimal> porMes = new LinkedHashMap<>();
@@ -69,7 +69,7 @@ public class DashboardService {
         Map<String, Double> porCategoria = new LinkedHashMap<>();
         double totalDouble = totalArrecadado.doubleValue();
         Map<String, BigDecimal> somaCategoria = doacoes.stream().collect(Collectors.groupingBy(
-                d -> d.getCampanha().getCategoria(),
+                d -> d.getCampanha().getCategoria().getNome(),
                 LinkedHashMap::new,
                 Collectors.reducing(BigDecimal.ZERO, Doacao::getValor, BigDecimal::add)
         ));

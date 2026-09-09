@@ -25,8 +25,8 @@ public record ConversaResponse(
         }
         return new ConversaResponse(
                 c.getId(),
-                c.getDoador().getId(), c.getDoador().getNome(), c.getDoador().getFotoUrl(),
-                c.getOng().getId(), c.getOng().getNome(), c.getOng().getFotoUrl(),
+                c.getDoador().getId(), c.getDoador().getUsuario().getNome(), c.getDoador().getUsuario().getFotoUrl(),
+                c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getFotoUrl(),
                 preview,
                 ultima != null ? ultima.getEnviadaEm() : null
         );

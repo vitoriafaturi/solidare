@@ -1,6 +1,28 @@
 package com.solidare.backend.model;
 
-public enum FrequenciaDoacao {
-    UNICA,
-    MENSAL
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "frequencias_doacao")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class FrequenciaDoacao {
+
+    public static final String UNICA = "UNICA";
+    public static final String MENSAL = "MENSAL";
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, unique = true, length = 20)
+    private String nome;
 }

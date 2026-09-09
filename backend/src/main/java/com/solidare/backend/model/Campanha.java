@@ -32,8 +32,9 @@ public class Campanha {
     @Column(nullable = false, length = 4000)
     private String descricao;
 
-    @Column(nullable = false, length = 60)
-    private String categoria;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private CategoriaCampanha categoria;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal metaValor;
@@ -50,17 +51,16 @@ public class Campanha {
     @Column(columnDefinition = "LONGTEXT")
     private String qrCodePixUrl;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    @Column(nullable = false, length = 20)
-    private StatusCampanha status = StatusCampanha.ATIVA;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "status_id", nullable = false)
+    private StatusCampanha status;
 
     /** Prazo limite para encerramento da campanha. Opcional. */
     private LocalDate prazo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
-    private Usuario ong;
+    private Ong ong;
 
     @Builder.Default
     @OneToMany(mappedBy = "campanha", cascade = CascadeType.ALL, orphanRemoval = true)

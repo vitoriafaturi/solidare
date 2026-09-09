@@ -28,11 +28,12 @@ public class VagaVoluntariado {
     @Column(nullable = false, length = 180)
     private String titulo;
 
-    @Column(nullable = false, length = 60)
-    private String categoria;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private CategoriaVaga categoria;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "modalidade_id", nullable = false)
     private ModalidadeVaga modalidade;
 
     private LocalDateTime periodoInicio;
@@ -51,7 +52,9 @@ public class VagaVoluntariado {
 
     private String cidade;
 
-    private String estado;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "estado_id")
+    private Estado estado;
 
     @Column(length = 2000)
     private String descricao;
@@ -67,7 +70,7 @@ public class VagaVoluntariado {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
-    private Usuario ong;
+    private Ong ong;
 
     @Builder.Default
     @OneToMany(mappedBy = "vaga", cascade = CascadeType.ALL, orphanRemoval = true)
