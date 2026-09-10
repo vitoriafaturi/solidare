@@ -75,6 +75,7 @@ public class UsuarioController {
                 .orElseThrow(() -> new BusinessException("Somente instituicoes podem cadastrar esses dados"));
         usuario.setDescricao(request.descricao());
         usuario = usuarioRepository.save(usuario);
+        ong.setAreaAtuacao(request.areaAtuacao());
         ong.setDataFundacao(request.dataFundacao());
         ong.setColaboradores(request.colaboradores());
         ong.setFotoCapaUrl(request.fotoCapaUrl());

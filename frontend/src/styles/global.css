@@ -122,6 +122,28 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;}
 .section-head h2{font-size:24px;}
 .campaign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.institution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.institution-photo{width:88px;height:88px;border-radius:50%;overflow:hidden;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;background:var(--blush-dark);}
+.institution-photo img{width:100%;height:100%;object-fit:cover;}
+.institution-photo span{font-family:var(--font-display);font-size:26px;font-weight:800;color:#fff;}
+
+.institution-card{padding:0;overflow:hidden;text-align:left;}
+.institution-card-header{height:56px;background:var(--fern);border-radius:18px 18px 0 0;position:relative;}
+.institution-card-header .institution-photo{width:64px;height:64px;position:absolute;left:22px;top:24px;
+  border:3px solid var(--white);}
+.institution-card-header .institution-photo span{font-size:19px;}
+.institution-card-body{padding:44px 22px 20px;}
+.institution-card-body h3{font-size:16px;margin:0 0 2px;}
+.institution-card-cnpj{font-size:12px;margin-bottom:12px;}
+.institution-card-area{font-size:13px;color:var(--ink);line-height:1.5;margin:0 0 16px;
+  display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.institution-card-divider{border-top:1px solid var(--line);margin-bottom:12px;}
+.institution-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.institution-card-footer .muted{font-size:12px;}
+.institution-card-link{background:none;border:none;padding:0;font-size:13px;font-weight:700;
+  color:var(--fern-dark);white-space:nowrap;}
+.institution-card-link:hover{color:var(--fern);}
 .pagination{display:flex;justify-content:flex-end;gap:8px;margin-top:28px;}
 .pagination button{width:34px;height:34px;border-radius:10px;background:var(--white);border:none;
   font-size:13px;font-weight:700;color:var(--ink-soft);box-shadow:0 6px 16px -14px rgba(41,17,0,.2);}
@@ -510,7 +532,7 @@ td{border-top:1px solid var(--line);}
 
 @media (max-width:900px){
   .auth-wrap,.dash,.campaign-layout,.dados-grid,.chat-page{grid-template-columns:1fr;}
-  .campaign-grid,.stats-row,.kpis,.charts,.vol-grid{grid-template-columns:1fr 1fr;}
+  .campaign-grid,.stats-row,.kpis,.charts,.vol-grid,.institution-grid{grid-template-columns:1fr 1fr;}
   .campaign-row .campaign-card{flex:0 0 78%;}
   .nav-toggle{display:flex;align-items:center;justify-content:center;}
   .site-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;

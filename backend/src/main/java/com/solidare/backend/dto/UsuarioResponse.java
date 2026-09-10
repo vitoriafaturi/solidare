@@ -26,6 +26,7 @@ public record UsuarioResponse(
         boolean verificado,
         String fotoUrl,
         LocalDate dataFundacao,
+        String areaAtuacao,
         String colaboradores,
         String fotoCapaUrl
 ) {
@@ -40,6 +41,7 @@ public record UsuarioResponse(
                 doador != null ? doador.getCpf() : null,
                 u.getDescricao(), u.isVerificado(), u.getFotoUrl(),
                 ong != null ? ong.getDataFundacao() : null,
+                ong != null ? ong.getAreaAtuacao() : null,
                 ong != null ? ong.getColaboradores() : null,
                 ong != null ? ong.getFotoCapaUrl() : null
         );

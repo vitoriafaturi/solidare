@@ -37,6 +37,9 @@ public class Ong {
 
     private LocalDate dataFundacao;
 
+    @Column(length = 300)
+    private String areaAtuacao;
+
     @Column(length = 1000)
     private String colaboradores;
 

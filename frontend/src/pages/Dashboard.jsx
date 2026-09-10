@@ -34,7 +34,9 @@ export default function Dashboard() {
         <div className="dash-main">
           <div className="dash-top">
             <h2>Olá, {usuario.nome}</h2>
-            <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
+            {aba !== 'dados' && (
+              <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
+            )}
           </div>
           {aba === 'painel' && <PainelAba />}
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}

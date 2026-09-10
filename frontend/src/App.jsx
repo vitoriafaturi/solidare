@@ -11,6 +11,7 @@ import NewVaga from './pages/NewVaga';
 import Profile from './pages/Profile';
 import About from './pages/About';
 import Institutions from './pages/Institutions';
+import InstitutionDetail from './pages/InstitutionDetail';
 import Contact from './pages/Contact';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -40,6 +41,7 @@ export default function App() {
         }
       />
       <Route path="/instituicoes" element={<Institutions />} />
+      <Route path="/instituicoes/:id" element={<InstitutionDetail />} />
       <Route path="/sobre" element={<About />} />
       <Route path="/contato" element={<Contact />} />
       <Route

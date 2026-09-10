@@ -6,6 +6,7 @@ import { listarVagas } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
 
 const CATEGORIAS = ['Todas', 'Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
+const POR_PAGINA = 9;
 
 export default function Volunteer() {
   const { usuario } = useAuth();
@@ -14,6 +15,7 @@ export default function Volunteer() {
   const [categoria, setCategoria] = useState('Todas');
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [pagina, setPagina] = useState(1);
 
   function carregarVagas() {
     setCarregando(true);
@@ -21,6 +23,8 @@ export default function Volunteer() {
   }
 
   useEffect(() => { carregarVagas(); }, [categoria]);
+
+  useEffect(() => { setPagina(1); }, [categoria, termoBusca]);
 
   function aoBuscar(evento) {
     evento.preventDefault();
@@ -30,6 +34,9 @@ export default function Volunteer() {
   const vagasFiltradas = vagas.filter((v) =>
     !termoBusca || v.titulo.toLowerCase().includes(termoBusca.toLowerCase()) || v.ongNome.toLowerCase().includes(termoBusca.toLowerCase())
   );
+
+  const totalPaginas = Math.max(1, Math.ceil(vagasFiltradas.length / POR_PAGINA));
+  const vagasPagina = vagasFiltradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
 
   return (
     <div>
@@ -56,10 +63,17 @@ export default function Volunteer() {
         <div className="vol-grid">
           {carregando && <div className="page-loading">Carregando vagas...</div>}
           {!carregando && vagasFiltradas.length === 0 && <div className="page-empty">Nenhuma vaga encontrada.</div>}
-          {!carregando && vagasFiltradas.map((v) => (
+          {!carregando && vagasPagina.map((v) => (
             <VolunteerCard key={v.id} vaga={v} />
           ))}
         </div>
+        {!carregando && totalPaginas > 1 && (
+          <div className="pagination">
+            {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
+              <button key={p} className={p === pagina ? 'active' : ''} onClick={() => setPagina(p)}>{p}</button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

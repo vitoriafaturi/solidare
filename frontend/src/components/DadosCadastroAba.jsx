@@ -69,9 +69,77 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
     }
   }
 
+  const enderecoForm = (
+    <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarEndereco}>
+      <CardTitulo numero={isInstituicao ? 3 : 2}>Endereço</CardTitulo>
+      {statusEndereco && (
+        <div className={`alert ${statusEndereco.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusEndereco}</div>
+      )}
+      <div className="field-row">
+        <div className="field">
+          <label>CEP</label>
+          <input value={endereco.cep} onChange={(e) => atualizarCampoEndereco('cep', e.target.value)} placeholder="00000-000" />
+        </div>
+        <div className="field">
+          <label>Endereço</label>
+          <input value={endereco.endereco} onChange={(e) => atualizarCampoEndereco('endereco', e.target.value)} placeholder="Rua, avenida..." />
+        </div>
+      </div>
+      <div className="field-row field-row-3">
+        <div className="field">
+          <label>Bairro</label>
+          <input value={endereco.bairro} onChange={(e) => atualizarCampoEndereco('bairro', e.target.value)} placeholder="Seu bairro" />
+        </div>
+        <div className="field">
+          <label>Número</label>
+          <input value={endereco.numero} onChange={(e) => atualizarCampoEndereco('numero', e.target.value)} placeholder="Nº" />
+        </div>
+        <div className="field">
+          <label>Complemento</label>
+          <input value={endereco.complemento} onChange={(e) => atualizarCampoEndereco('complemento', e.target.value)} placeholder="Apto, bloco..." />
+        </div>
+      </div>
+      <div className="field-row field-row-city">
+        <div className="field">
+          <label>Cidade</label>
+          <input value={endereco.cidade} onChange={(e) => atualizarCampoEndereco('cidade', e.target.value)} placeholder="Sua cidade" />
+        </div>
+        <div className="field">
+          <label>Estado</label>
+          <input value={endereco.estado} onChange={(e) => atualizarCampoEndereco('estado', e.target.value)} placeholder="UF" maxLength={2} />
+        </div>
+      </div>
+      <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoEndereco}>
+        {salvandoEndereco ? 'Salvando...' : 'Salvar endereço'}
+      </button>
+    </form>
+  );
+
+  const senhaForm = (
+    <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarSenha}>
+      <CardTitulo numero={isInstituicao ? 4 : 3}>Alterar senha</CardTitulo>
+      {statusSenha && (
+        <div className={`alert ${statusSenha.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusSenha}</div>
+      )}
+      <div className="field-row">
+        <div className="field">
+          <label>Nova senha</label>
+          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
+        </div>
+        <div className="field">
+          <label>Confirmação de senha</label>
+          <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
+        </div>
+      </div>
+      <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
+        {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
+      </button>
+    </form>
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className={isInstituicao ? 'dados-grid' : undefined}>
+      <div className="dados-grid">
         <div className="card dados-card" style={{ padding: 22 }}>
           <CardTitulo numero={1}>Dados de cadastro</CardTitulo>
           <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
@@ -88,74 +156,19 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
           )}
         </div>
 
-        {isInstituicao && <SobreInstituicaoCard numero={2} />}
+        {isInstituicao ? <SobreInstituicaoCard numero={2} /> : enderecoForm}
       </div>
 
-      <div className="dados-grid">
-        <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarEndereco}>
-          <CardTitulo numero={isInstituicao ? 3 : 2}>Endereço</CardTitulo>
-          {statusEndereco && (
-            <div className={`alert ${statusEndereco.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusEndereco}</div>
-          )}
-          <div className="field-row">
-            <div className="field">
-              <label>CEP</label>
-              <input value={endereco.cep} onChange={(e) => atualizarCampoEndereco('cep', e.target.value)} placeholder="00000-000" />
-            </div>
-            <div className="field">
-              <label>Endereço</label>
-              <input value={endereco.endereco} onChange={(e) => atualizarCampoEndereco('endereco', e.target.value)} placeholder="Rua, avenida..." />
-            </div>
-          </div>
-          <div className="field-row field-row-3">
-            <div className="field">
-              <label>Bairro</label>
-              <input value={endereco.bairro} onChange={(e) => atualizarCampoEndereco('bairro', e.target.value)} placeholder="Seu bairro" />
-            </div>
-            <div className="field">
-              <label>Número</label>
-              <input value={endereco.numero} onChange={(e) => atualizarCampoEndereco('numero', e.target.value)} placeholder="Nº" />
-            </div>
-            <div className="field">
-              <label>Complemento</label>
-              <input value={endereco.complemento} onChange={(e) => atualizarCampoEndereco('complemento', e.target.value)} placeholder="Apto, bloco..." />
-            </div>
-          </div>
-          <div className="field-row field-row-city">
-            <div className="field">
-              <label>Cidade</label>
-              <input value={endereco.cidade} onChange={(e) => atualizarCampoEndereco('cidade', e.target.value)} placeholder="Sua cidade" />
-            </div>
-            <div className="field">
-              <label>Estado</label>
-              <input value={endereco.estado} onChange={(e) => atualizarCampoEndereco('estado', e.target.value)} placeholder="UF" maxLength={2} />
-            </div>
-          </div>
-          <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoEndereco}>
-            {salvandoEndereco ? 'Salvando...' : 'Salvar endereço'}
-          </button>
-        </form>
-
-        <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarSenha}>
-          <CardTitulo numero={isInstituicao ? 4 : 3}>Alterar senha</CardTitulo>
-          {statusSenha && (
-            <div className={`alert ${statusSenha.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusSenha}</div>
-          )}
-          <div className="field-row">
-            <div className="field">
-              <label>Nova senha</label>
-              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
-            </div>
-            <div className="field">
-              <label>Confirmação de senha</label>
-              <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
-            </div>
-          </div>
-          <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
-            {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
-          </button>
-        </form>
-      </div>
+      {isInstituicao ? (
+        <div className="dados-grid">
+          {enderecoForm}
+          {senhaForm}
+        </div>
+      ) : (
+        <div className="dados-grid">
+          {senhaForm}
+        </div>
+      )}
     </div>
   );
 }
@@ -164,6 +177,7 @@ function SobreInstituicaoCard({ numero }) {
   const { usuario, atualizarInstituicao } = useAuth();
 
   const [dados, setDados] = useState({
+    areaAtuacao: usuario.areaAtuacao || '',
     descricao: usuario.descricao || '',
     dataFundacao: usuario.dataFundacao || '',
     colaboradores: usuario.colaboradores || '',
@@ -207,6 +221,15 @@ function SobreInstituicaoCard({ numero }) {
       {status && (
         <div className={`alert ${status.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{status}</div>
       )}
+      <div className="field">
+        <label>Área de atuação</label>
+        <input
+          value={dados.areaAtuacao}
+          onChange={(e) => atualizarCampo('areaAtuacao', e.target.value)}
+          placeholder="Resumo curto exibido no card da instituição"
+          maxLength={150}
+        />
+      </div>
       <div className="field">
         <label>Sobre a instituição</label>
         <textarea
