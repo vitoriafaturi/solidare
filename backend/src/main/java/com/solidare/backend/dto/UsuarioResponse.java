@@ -11,6 +11,7 @@ public record UsuarioResponse(
         Long id,
         String nome,
         String email,
+        String celular,
         String tipo,
         String cep,
         String endereco,
@@ -33,7 +34,7 @@ public record UsuarioResponse(
 ) {
     public static UsuarioResponse from(Usuario u, Ong ong, Doador doador) {
         return new UsuarioResponse(
-                u.getId(), u.getNome(), u.getEmail(), u.getTipo().getNome(),
+                u.getId(), u.getNome(), u.getEmail(), u.getCelular(), u.getTipo().getNome(),
                 u.getCep(), u.getEndereco(), u.getBairro(), u.getNumero(), u.getComplemento(), u.getCidade(),
                 u.getEstado() != null ? u.getEstado().getSigla() : null,
                 ong != null ? ong.getCnpj() : null,

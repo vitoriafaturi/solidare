@@ -8,7 +8,7 @@ export default function Auth() {
   const [modo, setModo] = useState('entrar');
   const [tipo, setTipo] = useState('DOADOR');
   const [form, setForm] = useState({
-    nome: '', email: '', senha: '', confirmacaoSenha: '',
+    nome: '', email: '', celular: '', senha: '', confirmacaoSenha: '',
     cep: '', endereco: '', bairro: '', numero: '', complemento: '', cidade: '', estado: '', cnpj: '', cpf: '',
     responsavelNome: '', responsavelCpf: '', descricao: '',
   });
@@ -47,6 +47,14 @@ export default function Auth() {
     else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
     atualizarCampo('cpf', formatado);
     setStatusCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
+  }
+
+  function atualizarCelular(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 11);
+    let formatado = digitos;
+    if (digitos.length > 7) formatado = `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    else if (digitos.length > 2) formatado = `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+    atualizarCampo('celular', formatado);
   }
 
   function atualizarResponsavelCpf(valor) {
@@ -266,6 +274,14 @@ export default function Auth() {
                   </div>
                 </div>
               </>
+            )}
+
+            {modo === 'cadastro' && (
+              <div className="field">
+                <label>Celular</label>
+                <input value={form.celular} onChange={(e) => atualizarCelular(e.target.value)}
+                  placeholder="(00) 00000-0000" inputMode="numeric" required />
+              </div>
             )}
 
             <div className="field">

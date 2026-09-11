@@ -28,6 +28,9 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 180)
     private String email;
 
+    @Column(length = 20)
+    private String celular;
+
     @Column(nullable = false)
     private String senhaHash;
 

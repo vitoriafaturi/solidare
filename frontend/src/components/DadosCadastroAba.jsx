@@ -120,16 +120,29 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
       {popupSenha && (
         <ConfirmPopup tipo={popupSenha.tipo} mensagem={popupSenha.mensagem} onClose={() => setPopupSenha(null)} />
       )}
-      <div className="field-row">
-        <div className="field">
-          <label>Nova senha</label>
-          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
+      {isInstituicao ? (
+        <>
+          <div className="field">
+            <label>Nova senha</label>
+            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
+          </div>
+          <div className="field">
+            <label>Confirmação de senha</label>
+            <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
+          </div>
+        </>
+      ) : (
+        <div className="field-row">
+          <div className="field">
+            <label>Nova senha</label>
+            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
+          </div>
+          <div className="field">
+            <label>Confirmação de senha</label>
+            <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
+          </div>
         </div>
-        <div className="field">
-          <label>Confirmação de senha</label>
-          <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
-        </div>
-      </div>
+      )}
       <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
         {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
       </button>
@@ -142,7 +155,12 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
         <div className="card dados-card" style={{ padding: 22 }}>
           <CardTitulo numero={1}>Dados de cadastro</CardTitulo>
           <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
-          {!isInstituicao && <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>}
+          {!isInstituicao && (
+            <>
+              <div className="field"><label>Celular</label><input value={usuario.celular || ''} disabled /></div>
+              <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
+            </>
+          )}
           <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
           {isInstituicao && (
             <>
@@ -150,6 +168,7 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
                 <div className="field"><label>Nome do responsável</label><input value={usuario.responsavelNome || ''} disabled /></div>
                 <div className="field"><label>CPF do responsável</label><input value={usuario.responsavelCpf || ''} disabled /></div>
               </div>
+              <div className="field"><label>Celular</label><input value={usuario.celular || ''} disabled /></div>
               <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
             </>
           )}

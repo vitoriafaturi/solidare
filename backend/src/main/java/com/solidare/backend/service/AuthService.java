@@ -62,6 +62,7 @@ public class AuthService {
         Usuario usuario = Usuario.builder()
                 .nome(request.nome())
                 .email(request.email())
+                .celular(request.celular())
                 .senhaHash(passwordEncoder.encode(request.senha()))
                 .tipo(tipo)
                 .cep(request.cep())
