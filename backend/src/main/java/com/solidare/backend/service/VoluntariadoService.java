@@ -57,6 +57,10 @@ public class VoluntariadoService {
         return vagas.stream().map(this::montarResposta).collect(Collectors.toList());
     }
 
+    public List<VagaResponse> listarVagasPorOng(Long ongId) {
+        return vagaRepository.findByOngId(ongId).stream().map(this::montarResposta).collect(Collectors.toList());
+    }
+
     public VagaResponse buscarVaga(Long id) {
         VagaVoluntariado vaga = vagaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + id));

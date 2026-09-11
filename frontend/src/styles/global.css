@@ -66,6 +66,16 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .alert{padding:12px 16px;border-radius:12px;font-size:13px;margin-bottom:16px;}
 .alert-error{background:#FBE4E0;color:#8A2E1F;}
 .alert-success{background:var(--tea-light);color:var(--fern-dark);}
+.confirm-popup-overlay{position:fixed;inset:0;background:rgba(41,25,13,.55);display:flex;
+  align-items:center;justify-content:center;z-index:80;padding:20px;}
+.confirm-popup{background:var(--white);border-radius:18px;padding:30px 32px;max-width:320px;
+  text-align:center;box-shadow:0 20px 40px -20px rgba(41,17,0,.4);}
+.confirm-popup-icon{width:48px;height:48px;border-radius:50%;background:var(--tea-light);
+  color:var(--fern-dark);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+  font-size:22px;font-weight:700;}
+.confirm-popup-icon-erro{background:#FBE4E0;color:#8A2E1F;}
+.confirm-popup p{margin:0 0 20px;font-weight:600;color:var(--ink);}
+.confirm-popup button{width:100%;}
 
 /* ============ SITE HEADER ============ */
 .site-header{width:100vw;margin-left:calc(50% - 50vw);background:var(--white);}
@@ -160,6 +170,10 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
   display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s,transform .2s;}
 .carousel-arrow:hover{color:#fff;background:var(--blush-dark);}
 .carousel-arrow:active{transform:scale(.92);}
+.photo-row{display:flex;gap:16px;overflow-x:auto;flex:1;min-width:0;
+  scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;}
+.photo-row::-webkit-scrollbar{display:none;}
+.photo-row-item{flex:0 0 calc((100% - 2*16px) / 3);min-width:180px;scroll-snap-align:start;}
 .section-divider{border:none;border-top:2px solid var(--blush-dark);opacity:.4;margin:36px 0 0;}
 .campaign-card .thumb{height:104px;border-radius:18px 18px 0 0;padding:14px;display:flex;
   align-items:flex-start;}

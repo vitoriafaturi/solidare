@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Pattern;
 
 @Entity
 @Table(name = "ongs")
@@ -45,5 +48,18 @@ public class Ong {
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")
-    private String fotoCapaUrl;
+    private String fotosComplementares;
+
+    private static final String DELIMITADOR_FOTOS = "||";
+
+    public List<String> getFotosComplementaresList() {
+        if (fotosComplementares == null || fotosComplementares.isBlank()) {
+            return List.of();
+        }
+        return Arrays.asList(fotosComplementares.split(Pattern.quote(DELIMITADOR_FOTOS)));
+    }
+
+    public void setFotosComplementaresList(List<String> fotos) {
+        this.fotosComplementares = (fotos == null || fotos.isEmpty()) ? null : String.join(DELIMITADOR_FOTOS, fotos);
+    }
 }

@@ -6,6 +6,7 @@ import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
 import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo } from '../utils/format';
 import ChatModal from '../components/ChatModal';
+import ConfirmPopup from '../components/ConfirmPopup';
 
 function ClockIcon() {
   return (
@@ -30,7 +31,7 @@ export default function VolunteerDetail() {
   const [carregando, setCarregando] = useState(true);
   const [horarioInicio, setHorarioInicio] = useState('');
   const [horarioFim, setHorarioFim] = useState('');
-  const [status, setStatus] = useState('');
+  const [popup, setPopup] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [chatAberto, setChatAberto] = useState(false);
 
@@ -50,20 +51,19 @@ export default function VolunteerDetail() {
       return;
     }
     if (!horarioInicio || !horarioFim) {
-      setStatus('Escolha o horário inicial e final dentro do período disponível.');
+      setPopup({ tipo: 'erro', mensagem: 'Escolha o horário inicial e final dentro do período disponível.' });
       return;
     }
     if (new Date(horarioFim) <= new Date(horarioInicio)) {
-      setStatus('O horário final deve ser posterior ao horário inicial.');
+      setPopup({ tipo: 'erro', mensagem: 'O horário final deve ser posterior ao horário inicial.' });
       return;
     }
     setEnviando(true);
-    setStatus('');
     try {
       await inscrever(vaga.id, horarioInicio, horarioFim);
-      setStatus('Inscrição enviada! Aguarde a confirmação da instituição.');
+      setPopup({ tipo: 'sucesso', mensagem: 'Inscrição enviada! Aguarde a confirmação da instituição.' });
     } catch (e) {
-      setStatus(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     } finally {
       setEnviando(false);
     }
@@ -167,9 +167,6 @@ export default function VolunteerDetail() {
             {ehInstituicao && (
               <div className="alert alert-error">Perfis de instituição não podem se inscrever em vagas de voluntariado.</div>
             )}
-            {status && (
-              <div className={`alert ${status.startsWith('Inscrição enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>
-            )}
 
             <button className="btn btn-blush" style={{ width: '100%' }} type="submit" disabled={enviando || ehInstituicao}>
               {enviando ? 'Enviando...' : 'Quero ajudar'}
@@ -185,6 +182,8 @@ export default function VolunteerDetail() {
         ongId={vaga.ongId}
         ongNome={vaga.ongNome}
       />
+
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
     </div>
   );
 }

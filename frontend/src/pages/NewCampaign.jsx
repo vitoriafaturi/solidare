@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import ConfirmPopup from '../components/ConfirmPopup';
 import { criarCampanha } from '../api/campanhaApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
@@ -34,29 +35,38 @@ export default function NewCampaign() {
   const [form, setForm] = useState({
     titulo: '', descricao: '', categoria: CATEGORIAS[0], metaValor: '', prazo: '', imagemUrl: '', qrCodePixUrl: '',
   });
-  const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [popup, setPopup] = useState(null);
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
   }
 
+  function aoErroImagem(mensagem) {
+    setPopup({ tipo: 'erro', mensagem });
+  }
+
   async function aoCriar(evento) {
     evento.preventDefault();
-    setErro('');
     if (!form.qrCodePixUrl) {
-      setErro('Anexe o QR Code Pix da instituição.');
+      setPopup({ tipo: 'erro', mensagem: 'Anexe o QR Code Pix da instituição.' });
       return;
     }
     setEnviando(true);
     try {
       await criarCampanha({ ...form, metaValor: Number(form.metaValor), prazo: form.prazo || null });
-      navigate('/campanhas');
+      setPopup({ tipo: 'sucesso', mensagem: 'Campanha publicada com sucesso!' });
     } catch (e) {
-      setErro(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     } finally {
       setEnviando(false);
     }
+  }
+
+  function aoFecharPopup() {
+    const eraSucesso = popup?.tipo === 'sucesso';
+    setPopup(null);
+    if (eraSucesso) navigate('/campanhas');
   }
 
   return (
@@ -67,7 +77,6 @@ export default function NewCampaign() {
           <h2>Nova campanha</h2>
         </div>
         <div className="card" style={{ padding: 28 }}>
-          {erro && <div className="alert alert-error">{erro}</div>}
           <form onSubmit={aoCriar}>
             <div className="field">
               <label>Título</label>
@@ -98,14 +107,14 @@ export default function NewCampaign() {
               dica="Aparece no card da campanha."
               valor={form.imagemUrl}
               onSelecionar={(dataUrl) => atualizarCampo('imagemUrl', dataUrl)}
-              onErro={setErro}
+              onErro={aoErroImagem}
             />
             <CampoImagem
               label="QR Code Pix da instituição"
               dica="QR Code fixo usado para receber as doações desta campanha."
               valor={form.qrCodePixUrl}
               onSelecionar={(dataUrl) => atualizarCampo('qrCodePixUrl', dataUrl)}
-              onErro={setErro}
+              onErro={aoErroImagem}
               required
             />
             <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
@@ -118,6 +127,7 @@ export default function NewCampaign() {
         </div>
       </div>
       <Footer />
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={aoFecharPopup} />}
     </div>
   );
 }

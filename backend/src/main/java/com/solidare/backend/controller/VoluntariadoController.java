@@ -31,6 +31,11 @@ public class VoluntariadoController {
         return voluntariadoService.buscarVaga(id);
     }
 
+    @GetMapping("/vagas/ong/{ongId}")
+    public List<VagaResponse> porOng(@PathVariable Long ongId) {
+        return voluntariadoService.listarVagasPorOng(ongId);
+    }
+
     @PostMapping("/vagas")
     public ResponseEntity<VagaResponse> criarVaga(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                     @Valid @RequestBody VagaCreateRequest request) {

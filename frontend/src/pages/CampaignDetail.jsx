@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatarMoeda, formatarData } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 import ChatModal from '../components/ChatModal';
+import ConfirmPopup from '../components/ConfirmPopup';
 
 const VALORES_SUGERIDOS = [20, 50, 100];
 
@@ -33,7 +34,7 @@ export default function CampaignDetail() {
   const [valorSel, setValorSel] = useState(50);
   const [valorCustom, setValorCustom] = useState('');
   const [comprovanteUrl, setComprovanteUrl] = useState('');
-  const [status, setStatus] = useState('');
+  const [popup, setPopup] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [qrExpandido, setQrExpandido] = useState(false);
   const [chatAberto, setChatAberto] = useState(false);
@@ -60,7 +61,7 @@ export default function CampaignDetail() {
     try {
       setComprovanteUrl(await arquivoParaImagemRedimensionada(arquivo));
     } catch (e) {
-      setStatus(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     }
   }
 
@@ -70,27 +71,26 @@ export default function CampaignDetail() {
       return;
     }
     if (usuario.id === campanha.ongId) {
-      setStatus('Sua instituição não pode doar para a própria campanha.');
+      setPopup({ tipo: 'erro', mensagem: 'Sua instituição não pode doar para a própria campanha.' });
       return;
     }
     const valor = valorCustom ? Number(valorCustom) : valorSel;
     if (!valor || valor <= 0) {
-      setStatus('Informe um valor válido.');
+      setPopup({ tipo: 'erro', mensagem: 'Informe um valor válido.' });
       return;
     }
     if (!comprovanteUrl) {
-      setStatus('Anexe o comprovante do banco para enviar a doação.');
+      setPopup({ tipo: 'erro', mensagem: 'Anexe o comprovante do banco para enviar a doação.' });
       return;
     }
     setEnviando(true);
-    setStatus('');
     try {
       await doar({ campanhaId: Number(id), valor, frequencia: 'UNICA', comprovanteUrl });
-      setStatus('Doação enviada! Obrigado por apoiar essa causa.');
+      setPopup({ tipo: 'sucesso', mensagem: 'Doação enviada! Obrigado por apoiar essa causa.' });
       setComprovanteUrl('');
       carregar();
     } catch (e) {
-      setStatus(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     } finally {
       setEnviando(false);
     }
@@ -198,7 +198,6 @@ export default function CampaignDetail() {
           {ehPropriaCampanha && (
             <div className="alert alert-error">Sua instituição não pode doar para a própria campanha.</div>
           )}
-          {status && <div className={`alert ${status.startsWith('Doação enviada') ? 'alert-success' : 'alert-error'}`}>{status}</div>}
 
           <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando || ehPropriaCampanha}>
             {enviando ? 'Enviando...' : `Submeter doação · ${formatarMoeda(valorAtual)}`}
@@ -242,6 +241,8 @@ export default function CampaignDetail() {
         ongId={campanha.ongId}
         ongNome={campanha.ongNome}
       />
+
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
     </div>
   );
 }

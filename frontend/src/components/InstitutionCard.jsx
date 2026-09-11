@@ -5,7 +5,7 @@ import { iniciais } from '../utils/format';
 export default function InstitutionCard({ instituicao }) {
   const navigate = useNavigate();
   const [fotoComErro, setFotoComErro] = useState(false);
-  const foto = instituicao.fotoCapaUrl || instituicao.fotoUrl;
+  const foto = instituicao.fotoUrl;
   const localizacao = [instituicao.cidade, instituicao.estado].filter(Boolean).join(', ');
 
   return (

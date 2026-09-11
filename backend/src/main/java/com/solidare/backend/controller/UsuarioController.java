@@ -78,7 +78,7 @@ public class UsuarioController {
         ong.setAreaAtuacao(request.areaAtuacao());
         ong.setDataFundacao(request.dataFundacao());
         ong.setColaboradores(request.colaboradores());
-        ong.setFotoCapaUrl(request.fotoCapaUrl());
+        ong.setFotosComplementaresList(request.fotosComplementares());
         ong = ongRepository.save(ong);
         return UsuarioResponse.from(usuario, ong, null);
     }

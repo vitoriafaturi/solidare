@@ -5,6 +5,7 @@ import com.solidare.backend.model.Ong;
 import com.solidare.backend.model.Usuario;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public record UsuarioResponse(
         Long id,
@@ -28,7 +29,7 @@ public record UsuarioResponse(
         LocalDate dataFundacao,
         String areaAtuacao,
         String colaboradores,
-        String fotoCapaUrl
+        List<String> fotosComplementares
 ) {
     public static UsuarioResponse from(Usuario u, Ong ong, Doador doador) {
         return new UsuarioResponse(
@@ -43,7 +44,7 @@ public record UsuarioResponse(
                 ong != null ? ong.getDataFundacao() : null,
                 ong != null ? ong.getAreaAtuacao() : null,
                 ong != null ? ong.getColaboradores() : null,
-                ong != null ? ong.getFotoCapaUrl() : null
+                ong != null ? ong.getFotosComplementaresList() : List.of()
         );
     }
 }

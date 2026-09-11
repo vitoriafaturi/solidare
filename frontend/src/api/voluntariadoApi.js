@@ -8,6 +8,10 @@ export function buscarVaga(id) {
   return apiClient.get(`/vagas/${id}`).then((res) => res.data);
 }
 
+export function listarVagasDaOng(ongId) {
+  return apiClient.get(`/vagas/ong/${ongId}`).then((res) => res.data);
+}
+
 export function criarVaga(payload) {
   return apiClient.post('/vagas', payload).then((res) => res.data);
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import ConfirmPopup from '../components/ConfirmPopup';
 import { criarVaga } from '../api/voluntariadoApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
@@ -141,6 +142,7 @@ export default function NewVaga() {
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
+  const [popup, setPopup] = useState(null);
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
@@ -174,18 +176,17 @@ export default function NewVaga() {
 
   async function aoCriar(evento) {
     evento.preventDefault();
-    setErro('');
     if (!form.periodoInicio || !form.periodoFim) {
-      setErro('Informe o período em que a vaga estará disponível.');
+      setPopup({ tipo: 'erro', mensagem: 'Informe o período em que a vaga estará disponível.' });
       return;
     }
     if (new Date(form.periodoFim) <= new Date(form.periodoInicio)) {
-      setErro('O fim do período deve ser depois do início.');
+      setPopup({ tipo: 'erro', mensagem: 'O fim do período deve ser depois do início.' });
       return;
     }
     const dias = (new Date(form.periodoFim) - new Date(form.periodoInicio)) / (1000 * 60 * 60 * 24);
     if (dias > 7) {
-      setErro('O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.');
+      setPopup({ tipo: 'erro', mensagem: 'O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.' });
       return;
     }
     setEnviando(true);
@@ -204,12 +205,18 @@ export default function NewVaga() {
         estado: ehRemoto ? '' : form.estado,
         imagens,
       });
-      navigate('/voluntariado');
+      setPopup({ tipo: 'sucesso', mensagem: 'Vaga publicada com sucesso!' });
     } catch (e) {
-      setErro(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     } finally {
       setEnviando(false);
     }
+  }
+
+  function aoFecharPopup() {
+    const eraSucesso = popup?.tipo === 'sucesso';
+    setPopup(null);
+    if (eraSucesso) navigate('/voluntariado');
   }
 
   const ehPresencial = form.modalidade === 'PRESENCIAL';
@@ -339,7 +346,7 @@ export default function NewVaga() {
                 imagens={imagens}
                 onAdicionar={(url) => setImagens((atual) => [...atual, url])}
                 onRemover={(i) => setImagens((atual) => atual.filter((_, idx) => idx !== i))}
-                erro={setErro}
+                erro={(mensagem) => setPopup({ tipo: 'erro', mensagem })}
               />
               <div className="field">
                 <label>Requisitos (opcional)</label>
@@ -363,6 +370,7 @@ export default function NewVaga() {
         </form>
       </div>
       <Footer />
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={aoFecharPopup} />}
     </div>
   );
 }

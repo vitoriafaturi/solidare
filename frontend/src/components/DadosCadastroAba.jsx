@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import ConfirmPopup from './ConfirmPopup';
 
 function CardTitulo({ numero, children }) {
   return (
@@ -19,13 +20,13 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
     numero: usuario.numero || '', complemento: usuario.complemento || '',
     cidade: usuario.cidade || '', estado: usuario.estado || '',
   });
-  const [statusEndereco, setStatusEndereco] = useState('');
   const [salvandoEndereco, setSalvandoEndereco] = useState(false);
+  const [popupEndereco, setPopupEndereco] = useState(null);
 
   const [senha, setSenha] = useState('');
   const [confirmacaoSenha, setConfirmacaoSenha] = useState('');
-  const [statusSenha, setStatusSenha] = useState('');
   const [salvandoSenha, setSalvandoSenha] = useState(false);
+  const [popupSenha, setPopupSenha] = useState(null);
 
   function atualizarCampoEndereco(campo, valor) {
     setEndereco((atual) => ({ ...atual, [campo]: valor }));
@@ -33,13 +34,12 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
 
   async function aoSalvarEndereco(evento) {
     evento.preventDefault();
-    setStatusEndereco('');
     setSalvandoEndereco(true);
     try {
       await atualizarEndereco(endereco);
-      setStatusEndereco('Endereço atualizado com sucesso.');
+      setPopupEndereco({ tipo: 'sucesso', mensagem: 'Endereço atualizado com sucesso.' });
     } catch (e) {
-      setStatusEndereco(e.message);
+      setPopupEndereco({ tipo: 'erro', mensagem: e.message });
     } finally {
       setSalvandoEndereco(false);
     }
@@ -47,23 +47,22 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
 
   async function aoSalvarSenha(evento) {
     evento.preventDefault();
-    setStatusSenha('');
     if (senha.length < 8) {
-      setStatusSenha('A senha deve ter ao menos 8 caracteres.');
+      setPopupSenha({ tipo: 'erro', mensagem: 'A senha deve ter ao menos 8 caracteres.' });
       return;
     }
     if (senha !== confirmacaoSenha) {
-      setStatusSenha('As senhas não coincidem.');
+      setPopupSenha({ tipo: 'erro', mensagem: 'As senhas não coincidem.' });
       return;
     }
     setSalvandoSenha(true);
     try {
       await atualizarSenha({ senha, confirmacaoSenha });
-      setStatusSenha('Senha atualizada com sucesso.');
+      setPopupSenha({ tipo: 'sucesso', mensagem: 'Senha atualizada com sucesso.' });
       setSenha('');
       setConfirmacaoSenha('');
     } catch (e) {
-      setStatusSenha(e.message);
+      setPopupSenha({ tipo: 'erro', mensagem: e.message });
     } finally {
       setSalvandoSenha(false);
     }
@@ -72,8 +71,8 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
   const enderecoForm = (
     <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarEndereco}>
       <CardTitulo numero={isInstituicao ? 3 : 2}>Endereço</CardTitulo>
-      {statusEndereco && (
-        <div className={`alert ${statusEndereco.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusEndereco}</div>
+      {popupEndereco && (
+        <ConfirmPopup tipo={popupEndereco.tipo} mensagem={popupEndereco.mensagem} onClose={() => setPopupEndereco(null)} />
       )}
       <div className="field-row">
         <div className="field">
@@ -118,8 +117,8 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
   const senhaForm = (
     <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarSenha}>
       <CardTitulo numero={isInstituicao ? 4 : 3}>Alterar senha</CardTitulo>
-      {statusSenha && (
-        <div className={`alert ${statusSenha.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{statusSenha}</div>
+      {popupSenha && (
+        <ConfirmPopup tipo={popupSenha.tipo} mensagem={popupSenha.mensagem} onClose={() => setPopupSenha(null)} />
       )}
       <div className="field-row">
         <div className="field">
@@ -181,35 +180,44 @@ function SobreInstituicaoCard({ numero }) {
     descricao: usuario.descricao || '',
     dataFundacao: usuario.dataFundacao || '',
     colaboradores: usuario.colaboradores || '',
-    fotoCapaUrl: usuario.fotoCapaUrl || '',
+    fotosComplementares: usuario.fotosComplementares || [],
   });
-  const [status, setStatus] = useState('');
   const [salvando, setSalvando] = useState(false);
+  const [popup, setPopup] = useState(null);
 
   function atualizarCampo(campo, valor) {
     setDados((atual) => ({ ...atual, [campo]: valor }));
   }
 
-  async function aoSelecionarFoto(evento) {
-    const arquivo = evento.target.files?.[0];
-    if (!arquivo) return;
+  async function aoSelecionarFotos(evento) {
+    const arquivos = Array.from(evento.target.files || []);
+    evento.target.value = '';
+    if (arquivos.length === 0) return;
     try {
-      const dataUrl = await arquivoParaImagemRedimensionada(arquivo, { dimensaoMaxima: 900 });
-      atualizarCampo('fotoCapaUrl', dataUrl);
+      const novasImagens = await Promise.all(
+        arquivos.map((arquivo) => arquivoParaImagemRedimensionada(arquivo, { dimensaoMaxima: 900 }))
+      );
+      setDados((atual) => ({ ...atual, fotosComplementares: [...atual.fotosComplementares, ...novasImagens] }));
     } catch {
-      // seleção inválida: mantém a foto atual
+      // seleção inválida: mantém as fotos atuais
     }
+  }
+
+  function removerFoto(indice) {
+    setDados((atual) => ({
+      ...atual,
+      fotosComplementares: atual.fotosComplementares.filter((_, i) => i !== indice),
+    }));
   }
 
   async function aoSalvar(evento) {
     evento.preventDefault();
-    setStatus('');
     setSalvando(true);
     try {
       await atualizarInstituicao(dados);
-      setStatus('Dados da instituição atualizados com sucesso.');
+      setPopup({ tipo: 'sucesso', mensagem: 'Dados da instituição atualizados com sucesso.' });
     } catch (e) {
-      setStatus(e.message);
+      setPopup({ tipo: 'erro', mensagem: e.message });
     } finally {
       setSalvando(false);
     }
@@ -218,9 +226,7 @@ function SobreInstituicaoCard({ numero }) {
   return (
     <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvar}>
       <CardTitulo numero={numero}>Sobre a instituição</CardTitulo>
-      {status && (
-        <div className={`alert ${status.includes('sucesso') ? 'alert-success' : 'alert-error'}`}>{status}</div>
-      )}
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
       <div className="field">
         <label>Área de atuação</label>
         <input
@@ -249,17 +255,10 @@ function SobreInstituicaoCard({ numero }) {
           />
         </div>
         <div className="field">
-          <label>Foto da instituição</label>
-          <input type="file" accept="image/*" onChange={aoSelecionarFoto} />
+          <label>Fotos complementares</label>
+          <input type="file" accept="image/*" multiple onChange={aoSelecionarFotos} />
         </div>
       </div>
-      {dados.fotoCapaUrl && (
-        <img
-          src={dados.fotoCapaUrl}
-          alt="Prévia da foto da instituição"
-          style={{ width: '100%', maxHeight: 140, objectFit: 'cover', borderRadius: 12, marginBottom: 16 }}
-        />
-      )}
       <div className="field">
         <label>Colaboradores oficiais</label>
         <textarea
@@ -269,9 +268,53 @@ function SobreInstituicaoCard({ numero }) {
           placeholder="Nomes dos colaboradores oficiais, separados por vírgula"
         />
       </div>
-      <button className="btn btn-blush btn-sm" type="submit" disabled={salvando}>
-        {salvando ? 'Salvando...' : 'Salvar dados da instituição'}
-      </button>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <button className="btn btn-blush btn-sm" type="submit" disabled={salvando}>
+          {salvando ? 'Salvando...' : 'Salvar dados da instituição'}
+        </button>
+        {dados.fotosComplementares.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
+            {dados.fotosComplementares.map((foto, indice) => (
+              <div key={indice} style={{ position: 'relative' }}>
+                <img
+                  src={foto}
+                  alt={`Prévia da foto complementar ${indice + 1}`}
+                  style={{
+                    width: 56,
+                    height: 56,
+                    objectFit: 'cover',
+                    borderRadius: 10,
+                    border: '1px solid rgba(0,0,0,0.1)',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => removerFoto(indice)}
+                  aria-label="Remover foto"
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -6,
+                    width: 18,
+                    height: 18,
+                    borderRadius: '50%',
+                    border: 'none',
+                    background: '#c0392b',
+                    color: '#fff',
+                    fontSize: 11,
+                    lineHeight: '18px',
+                    padding: 0,
+                    cursor: 'pointer',
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </form>
   );
 }
