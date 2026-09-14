@@ -52,7 +52,7 @@ export default function CampaignCard({ campanha }) {
           <span><b>{formatarMoeda(campanha.valorArrecadado)}</b> de {formatarMoeda(campanha.metaValor)}</span>
           <span>{campanha.totalDoadores} doadores</span>
         </div>
-        <button className="btn btn-fill" onClick={aoApoiar}>Apoiar campanha</button>
+        <button className="btn btn-fill" onClick={aoApoiar}>{encerrada ? 'Visualizar campanha' : 'Apoiar campanha'}</button>
       </div>
     </div>
   );
