@@ -27,6 +27,7 @@ export default function VolunteerCard({ vaga }) {
   const totalVagas = vaga.totalVagas ?? 0;
   const vagasPreenchidas = vaga.vagasPreenchidas ?? 0;
   const avatares = vaga.avataresIniciais ?? [];
+  const avataresFotos = vaga.avataresFotos ?? [];
   const restantes = Math.max(0, vagasPreenchidas - avatares.length);
   const percentual = totalVagas > 0 ? Math.min(100, Math.round((vagasPreenchidas / totalVagas) * 100)) : 0;
   const ehInstituicao = usuario?.tipo === 'ONG';
@@ -50,7 +51,9 @@ export default function VolunteerCard({ vaga }) {
         {avatares.length > 0 && (
           <div className="vol-avatars">
             {avatares.map((letra, i) => (
-              <span key={i} style={{ background: CORES_AVATAR[i % CORES_AVATAR.length] }}>{letra}</span>
+              avataresFotos[i]
+                ? <img key={i} src={avataresFotos[i]} alt="" />
+                : <span key={i} style={{ background: CORES_AVATAR[i % CORES_AVATAR.length] }}>{letra}</span>
             ))}
             {restantes > 0 && <span className="more">+{restantes}</span>}
           </div>

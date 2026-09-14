@@ -9,7 +9,8 @@ import { buscarEstatisticas } from '../api/dashboardApi';
 import { listarCampanhasDaOng, buscarCampanha } from '../api/campanhaApi';
 import { doacoesPorCampanha } from '../api/doacaoApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
+import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
 
 const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
 
@@ -192,14 +193,17 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
   const [campanha, setCampanha] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [expandidaId, setExpandidaId] = useState(null);
 
-  useEffect(() => {
+  function carregar() {
     setCarregando(true);
     Promise.all([buscarCampanha(campanhaId), doacoesPorCampanha(campanhaId)])
       .then(([c, d]) => { setCampanha(c); setDoacoes(d); })
       .catch(() => { setCampanha(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
-  }, [campanhaId]);
+  }
+
+  useEffect(() => { carregar(); }, [campanhaId]);
 
   if (carregando) return <div className="page-loading">Carregando campanha...</div>;
   if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
@@ -266,23 +270,28 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
         </div>
       )}
 
-      <div className="table-card card">
-        <table>
-          <thead><tr><th>Doador</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
-          <tbody>
-            {doacoes.map((d) => (
-              <tr key={d.id}>
-                <td>{d.doadorNome}</td><td>{formatarMoeda(d.valor)}</td><td>{formatarData(d.criadaEm)}</td>
-                <td><span className={`status ${d.status === 'CONFIRMADA' ? 'ok' : 'pend'}`}>
-                  {d.status === 'CONFIRMADA' ? 'Confirmado' : 'Processando'}
-                </span></td>
-              </tr>
-            ))}
-            {doacoes.length === 0 && (
-              <tr><td colSpan={4} className="muted">Nenhuma doação recebida ainda.</td></tr>
-            )}
-          </tbody>
-        </table>
+      <div className="card" style={{ padding: 22 }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Doações</h3>
+        {doacoes.length === 0 && <p className="muted">Nenhuma doação recebida ainda.</p>}
+        {doacoes.map((d) => {
+          const rotulo = rotuloStatusDoacao(d.status);
+          const expandida = expandidaId === d.id;
+          return (
+            <div key={d.id} className="my-item-row">
+              <div className="my-item">
+                <span><span style={{ fontSize: 13, fontWeight: 700 }}>{d.doadorNome}</span><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarMoeda(d.valor)} · {formatarData(d.criadaEm)}</span></span>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+                  <button type="button" className="chevron-toggle-btn" aria-label={expandida ? 'Recolher detalhes' : 'Ver detalhes'}
+                    onClick={() => setExpandidaId(expandida ? null : d.id)}>
+                    {expandida ? '▼' : '▲'}
+                  </button>
+                </div>
+              </div>
+              {expandida && <DoacaoDetalheInline doacao={d} ehInstituicao={true} onAtualizado={carregar} />}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

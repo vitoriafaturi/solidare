@@ -4,6 +4,7 @@ import com.solidare.backend.dto.DoacaoCreateRequest;
 import com.solidare.backend.dto.DoacaoResponse;
 import com.solidare.backend.dto.ImpactoDoadorResponse;
 import com.solidare.backend.exception.BusinessException;
+import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.*;
 import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DoadorRepository;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -59,24 +61,55 @@ public class DoacaoService {
         String nomeFrequencia = request.frequencia() != null ? request.frequencia() : FrequenciaDoacao.UNICA;
         FrequenciaDoacao frequencia = frequenciaDoacaoRepository.findByNome(nomeFrequencia)
                 .orElseThrow(() -> new BusinessException("Frequencia invalida: " + nomeFrequencia));
-        StatusDoacao confirmada = statusDoacaoRepository.findByNome(StatusDoacao.CONFIRMADA)
-                .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA nao cadastrado"));
+        StatusDoacao pendente = statusDoacaoRepository.findByNome(StatusDoacao.PENDENTE)
+                .orElseThrow(() -> new IllegalStateException("Status PENDENTE nao cadastrado"));
 
         Doacao doacao = Doacao.builder()
                 .doador(doador)
                 .campanha(campanha)
                 .valor(request.valor())
                 .frequencia(frequencia)
-                .status(confirmada)
+                .status(pendente)
                 .comprovanteUrl(request.comprovanteUrl())
                 .build();
         doacao = doacaoRepository.save(doacao);
 
-        campanha.setValorArrecadado(campanha.getValorArrecadado().add(request.valor()));
-        if (campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
-            StatusCampanha encerrada = statusCampanhaRepository.findByNome(StatusCampanha.ENCERRADA)
-                    .orElseThrow(() -> new IllegalStateException("Status ENCERRADA nao cadastrado"));
-            campanha.setStatus(encerrada);
+        return DoacaoResponse.from(doacao);
+    }
+
+    @Transactional
+    public DoacaoResponse analisar(Usuario usuario, Long doacaoId, boolean aprovar, String justificativa) {
+        Doacao doacao = doacaoRepository.findById(doacaoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doacao nao encontrada: " + doacaoId));
+        if (!doacao.getCampanha().getOng().getId().equals(usuario.getId())) {
+            throw new BusinessException("Esta doacao nao pertence a sua instituicao");
+        }
+        if (!StatusDoacao.PENDENTE.equals(doacao.getStatus().getNome())) {
+            throw new BusinessException("Esta doacao ja foi analisada");
+        }
+
+        if (aprovar) {
+            StatusDoacao confirmada = statusDoacaoRepository.findByNome(StatusDoacao.CONFIRMADA)
+                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA nao cadastrado"));
+            doacao.setStatus(confirmada);
+            doacao.setAnalisadaEm(LocalDateTime.now());
+
+            Campanha campanha = doacao.getCampanha();
+            campanha.setValorArrecadado(campanha.getValorArrecadado().add(doacao.getValor()));
+            if (campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
+                StatusCampanha encerrada = statusCampanhaRepository.findByNome(StatusCampanha.ENCERRADA)
+                        .orElseThrow(() -> new IllegalStateException("Status ENCERRADA nao cadastrado"));
+                campanha.setStatus(encerrada);
+            }
+        } else {
+            if (justificativa == null || justificativa.isBlank()) {
+                throw new BusinessException("Informe a justificativa da recusa");
+            }
+            StatusDoacao recusada = statusDoacaoRepository.findByNome(StatusDoacao.RECUSADA)
+                    .orElseThrow(() -> new IllegalStateException("Status RECUSADA nao cadastrado"));
+            doacao.setStatus(recusada);
+            doacao.setJustificativaRecusa(justificativa);
+            doacao.setAnalisadaEm(LocalDateTime.now());
         }
 
         return DoacaoResponse.from(doacao);
@@ -101,7 +134,9 @@ public class DoacaoService {
     }
 
     public ImpactoDoadorResponse impactoDoador(Long doadorId) {
-        List<Doacao> doacoes = doacaoRepository.findByDoadorIdOrderByCriadaEmDesc(doadorId);
+        List<Doacao> doacoes = doacaoRepository.findByDoadorIdOrderByCriadaEmDesc(doadorId).stream()
+                .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
+                .collect(Collectors.toList());
         BigDecimal total = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
         long campanhasApoiadas = doacoes.stream().map(d -> d.getCampanha().getId()).distinct().count();
         long voluntariadosConcluidos = inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(doadorId).stream()

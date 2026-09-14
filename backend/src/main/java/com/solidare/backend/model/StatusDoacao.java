@@ -16,7 +16,7 @@ import lombok.Setter;
 @Builder
 public class StatusDoacao {
 
-    public static final String PROCESSANDO = "PROCESSANDO";
+    public static final String PENDENTE = "PENDENTE";
     public static final String CONFIRMADA = "CONFIRMADA";
     public static final String RECUSADA = "RECUSADA";
 

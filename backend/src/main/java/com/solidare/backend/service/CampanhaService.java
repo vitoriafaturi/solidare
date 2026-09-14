@@ -129,6 +129,7 @@ public class CampanhaService {
 
     private int contarDoadores(Campanha campanha) {
         Set<Long> doadores = doacaoRepository.findByCampanhaIdOrderByCriadaEmDesc(campanha.getId()).stream()
+                .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
                 .map(d -> d.getDoador().getId())
                 .collect(Collectors.toSet());
         return doadores.size();

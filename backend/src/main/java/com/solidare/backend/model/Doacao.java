@@ -46,6 +46,11 @@ public class Doacao {
     @Column(columnDefinition = "LONGTEXT")
     private String comprovanteUrl;
 
+    @Column(length = 500)
+    private String justificativaRecusa;
+
+    private LocalDateTime analisadaEm;
+
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();

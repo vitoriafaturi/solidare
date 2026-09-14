@@ -77,7 +77,6 @@ export default function InstitutionDetail() {
               <h1 style={{ fontSize: 22, marginBottom: 4 }}>{instituicao.nome}</h1>
               <div className="muted" style={{ marginBottom: 10 }}>{instituicao.cnpj}</div>
               <div className="chip-row" style={{ margin: 0 }}>
-                {instituicao.verificado && <span className="badge badge-fern">Verificada</span>}
                 {instituicao.areaAtuacao && <span className="badge badge-tea">{instituicao.areaAtuacao}</span>}
               </div>
             </div>

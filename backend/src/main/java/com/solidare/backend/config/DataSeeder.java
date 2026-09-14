@@ -214,6 +214,10 @@ public class DataSeeder implements CommandLineRunner {
         Doador laura = salvarVoluntario("Laura Nunes", "laura@email.com", "São Paulo", "SP", "777.777.777-77");
         Doador pedro = salvarVoluntario("Pedro Alves", "pedro@email.com", "Belo Horizonte", "MG", "888.888.888-88");
 
+        doacaoRepository.save(Doacao.builder().doador(ana).campanha(kitEscolar)
+                .valor(new BigDecimal("75.00")).frequencia(frequenciasDoacao.get(FrequenciaDoacao.UNICA))
+                .status(statusDoacoes.get(StatusDoacao.PENDENTE)).build());
+
         salvarInscricao(ana, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
         salvarInscricao(marcos, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
         salvarInscricao(laura, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
@@ -240,7 +244,7 @@ public class DataSeeder implements CommandLineRunner {
             statusCampanhas.put(nome, statusCampanhaRepository.findByNome(nome)
                     .orElseGet(() -> statusCampanhaRepository.save(StatusCampanha.builder().nome(nome).build())));
         }
-        for (String nome : new String[]{StatusDoacao.PROCESSANDO, StatusDoacao.CONFIRMADA, StatusDoacao.RECUSADA}) {
+        for (String nome : new String[]{StatusDoacao.PENDENTE, StatusDoacao.CONFIRMADA, StatusDoacao.RECUSADA}) {
             statusDoacoes.put(nome, statusDoacaoRepository.findByNome(nome)
                     .orElseGet(() -> statusDoacaoRepository.save(StatusDoacao.builder().nome(nome).build())));
         }

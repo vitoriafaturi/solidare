@@ -18,6 +18,7 @@ const CORES_BADGE = {
 
 export default function CampaignCard({ campanha }) {
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
+  const encerrada = campanha.status === 'ENCERRADA';
   const { usuario } = useAuth();
   const navigate = useNavigate();
 
@@ -42,7 +43,10 @@ export default function CampaignCard({ campanha }) {
       </div>
       <div className="body">
         <div className="muted" style={{ fontSize: 11, fontWeight: 600 }}>{campanha.ongNome}</div>
-        <h3>{campanha.titulo}</h3>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <h3>{campanha.titulo}</h3>
+          {encerrada && <span className="status finalizada">Encerrada</span>}
+        </div>
         <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
         <div className="figures">
           <span><b>{formatarMoeda(campanha.valorArrecadado)}</b> de {formatarMoeda(campanha.metaValor)}</span>

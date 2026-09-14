@@ -1,5 +1,6 @@
 package com.solidare.backend.controller;
 
+import com.solidare.backend.dto.DoacaoAnaliseRequest;
 import com.solidare.backend.dto.DoacaoCreateRequest;
 import com.solidare.backend.dto.DoacaoResponse;
 import com.solidare.backend.dto.ImpactoDoadorResponse;
@@ -43,5 +44,13 @@ public class DoacaoController {
     @GetMapping("/campanha/{campanhaId}")
     public List<DoacaoResponse> porCampanha(@PathVariable Long campanhaId) {
         return doacaoService.historicoPorCampanha(campanhaId);
+    }
+
+    @PatchMapping("/{id}/analise")
+    public DoacaoResponse analisar(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                    @PathVariable Long id,
+                                    @Valid @RequestBody DoacaoAnaliseRequest request) {
+        boolean aprovar = "APROVAR".equalsIgnoreCase(request.decisao());
+        return doacaoService.analisar(principal.getUsuario(), id, aprovar, request.justificativa());
     }
 }

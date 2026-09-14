@@ -15,13 +15,16 @@ public record DoacaoResponse(
         String frequencia,
         String status,
         String comprovanteUrl,
+        String justificativaRecusa,
+        LocalDateTime analisadaEm,
         LocalDateTime criadaEm
 ) {
     public static DoacaoResponse from(Doacao d) {
         return new DoacaoResponse(
                 d.getId(), d.getCampanha().getId(), d.getCampanha().getTitulo(),
                 d.getDoador().getId(), d.getDoador().getUsuario().getNome(),
-                d.getValor(), d.getFrequencia().getNome(), d.getStatus().getNome(), d.getComprovanteUrl(), d.getCriadaEm()
+                d.getValor(), d.getFrequencia().getNome(), d.getStatus().getNome(), d.getComprovanteUrl(),
+                d.getJustificativaRecusa(), d.getAnalisadaEm(), d.getCriadaEm()
         );
     }
 }

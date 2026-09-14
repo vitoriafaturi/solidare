@@ -7,7 +7,8 @@ import ConversasAba from '../components/ConversasAba';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
 import { minhasInscricoes, avaliarInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataHora } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
+import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
 
 export default function Profile() {
   const { usuario } = useAuth();
@@ -79,14 +80,15 @@ function PainelDoadorAba() {
         <table>
           <thead><tr><th>Campanha</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
           <tbody>
-            {recentes.map((d) => (
-              <tr key={d.id}>
-                <td>{d.campanhaTitulo}</td><td>{formatarMoeda(d.valor)}</td><td>{formatarData(d.criadaEm)}</td>
-                <td><span className={`status ${d.status === 'CONFIRMADA' ? 'ok' : 'pend'}`}>
-                  {d.status === 'CONFIRMADA' ? 'Confirmado' : 'Processando'}
-                </span></td>
-              </tr>
-            ))}
+            {recentes.map((d) => {
+              const rotulo = rotuloStatusDoacao(d.status);
+              return (
+                <tr key={d.id}>
+                  <td>{d.campanhaTitulo}</td><td>{formatarMoeda(d.valor)}</td><td>{formatarData(d.criadaEm)}</td>
+                  <td><span className={`status ${rotulo.classe}`}>{rotulo.texto}</span></td>
+                </tr>
+              );
+            })}
             {recentes.length === 0 && (
               <tr><td colSpan={4} className="muted">Você ainda não fez nenhuma doação.</td></tr>
             )}
@@ -100,37 +102,39 @@ function PainelDoadorAba() {
 function DoacoesAba() {
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [expandidaId, setExpandidaId] = useState(null);
 
-  useEffect(() => {
+  function carregar() {
+    setCarregando(true);
     minhasDoacoes().then(setDoacoes).catch(() => setDoacoes([])).finally(() => setCarregando(false));
-  }, []);
+  }
+
+  useEffect(() => { carregar(); }, []);
 
   return (
-    <div className="table-card card">
+    <div className="card" style={{ padding: 22 }}>
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas doações</h3>
       {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && (
-        <table>
-          <thead><tr><th>Campanha</th><th>Valor</th><th>Data</th><th>Status</th><th>Comprovante</th></tr></thead>
-          <tbody>
-            {doacoes.map((d) => (
-              <tr key={d.id}>
-                <td>{d.campanhaTitulo}</td><td>{formatarMoeda(d.valor)}</td><td>{formatarData(d.criadaEm)}</td>
-                <td><span className={`status ${d.status === 'CONFIRMADA' ? 'ok' : 'pend'}`}>
-                  {d.status === 'CONFIRMADA' ? 'Confirmado' : 'Processando'}
-                </span></td>
-                <td>
-                  {d.comprovanteUrl
-                    ? <a className="link" href={d.comprovanteUrl} target="_blank" rel="noreferrer">Ver comprovante</a>
-                    : <span className="muted">—</span>}
-                </td>
-              </tr>
-            ))}
-            {doacoes.length === 0 && (
-              <tr><td colSpan={5} className="muted">Você ainda não fez nenhuma doação.</td></tr>
-            )}
-          </tbody>
-        </table>
-      )}
+      {!carregando && doacoes.length === 0 && <p className="muted">Você ainda não fez nenhuma doação.</p>}
+      {!carregando && doacoes.map((d) => {
+        const rotulo = rotuloStatusDoacao(d.status);
+        const expandida = expandidaId === d.id;
+        return (
+          <div key={d.id} className="my-item-row">
+            <div className="my-item">
+              <span><span style={{ fontSize: 13, fontWeight: 700 }}>{d.campanhaTitulo}</span><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarMoeda(d.valor)} · {formatarData(d.criadaEm)}</span></span>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+                <button type="button" className="chevron-toggle-btn" aria-label={expandida ? 'Recolher detalhes' : 'Ver detalhes'}
+                  onClick={() => setExpandidaId(expandida ? null : d.id)}>
+                  {expandida ? '▼' : '▲'}
+                </button>
+              </div>
+            </div>
+            {expandida && <DoacaoDetalheInline doacao={d} ehInstituicao={false} onAtualizado={carregar} />}
+          </div>
+        );
+      })}
     </div>
   );
 }

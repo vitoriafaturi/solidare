@@ -68,6 +68,16 @@ export function formatarRotuloDiaMensagens(data) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+const ROTULOS_STATUS_DOACAO = {
+  PENDENTE: { texto: 'Pendente', classe: 'pend' },
+  CONFIRMADA: { texto: 'Aprovada', classe: 'ok' },
+  RECUSADA: { texto: 'Recusada', classe: 'rec' },
+};
+
+export function rotuloStatusDoacao(status) {
+  return ROTULOS_STATUS_DOACAO[status] ?? { texto: status, classe: 'pend' };
+}
+
 export function iniciais(nome) {
   if (!nome) return '?';
   const partes = nome.trim().split(/\s+/).filter(Boolean);

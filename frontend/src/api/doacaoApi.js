@@ -15,3 +15,7 @@ export function meuImpacto() {
 export function doacoesPorCampanha(campanhaId) {
   return apiClient.get(`/doacoes/campanha/${campanhaId}`).then((res) => res.data);
 }
+
+export function analisarDoacao(id, decisao, justificativa) {
+  return apiClient.patch(`/doacoes/${id}/analise`, { decisao, justificativa }).then((res) => res.data);
+}

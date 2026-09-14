@@ -86,7 +86,7 @@ export default function CampaignDetail() {
     setEnviando(true);
     try {
       await doar({ campanhaId: Number(id), valor, frequencia: 'UNICA', comprovanteUrl });
-      setPopup({ tipo: 'sucesso', mensagem: 'Doação enviada! Obrigado por apoiar essa causa.' });
+      setPopup({ tipo: 'sucesso', mensagem: 'Doação enviada! Assim que a instituição confirmar o recebimento, será somado o valor para o total arrecadado.' });
       setComprovanteUrl('');
       carregar();
     } catch (e) {
@@ -110,6 +110,7 @@ export default function CampaignDetail() {
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
   const valorAtual = valorCustom ? Number(valorCustom) : valorSel;
   const ehPropriaCampanha = usuario?.id === campanha.ongId;
+  const encerrada = campanha.status === 'ENCERRADA';
 
   return (
     <div>
@@ -156,52 +157,60 @@ export default function CampaignDetail() {
             <span>{campanha.totalDoadores} doadores</span>
           </div>
 
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Escolha um valor</div>
-          <div className="chip-row">
-            {VALORES_SUGERIDOS.map((v) => (
-              <button key={v} className={`chip ${!valorCustom && valorSel === v ? 'sel' : ''}`}
-                onClick={() => { setValorSel(v); setValorCustom(''); }}>R$ {v}</button>
-            ))}
-            <input
-              className="chip"
-              style={{ width: 90 }}
-              placeholder="Outro"
-              value={valorCustom}
-              onChange={(e) => setValorCustom(e.target.value.replace(/[^0-9]/g, ''))}
-            />
-          </div>
-
-          <div className="qr-box">
-            {campanha.qrCodePixUrl ? (
-              <div className="qr-image-wrap">
-                <img src={campanha.qrCodePixUrl} alt="QR Code Pix" className="qr-image" />
-                <button
-                  type="button"
-                  className="qr-expand-btn"
-                  aria-label="Ampliar QR Code Pix"
-                  onClick={() => setQrExpandido(true)}
-                >
-                  <ExpandIcon />
-                </button>
+          {encerrada ? (
+            <div className="alert alert-success" style={{ marginTop: 4 }}>
+              Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!
+            </div>
+          ) : (
+            <>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>Escolha um valor</div>
+              <div className="chip-row">
+                {VALORES_SUGERIDOS.map((v) => (
+                  <button key={v} className={`chip ${!valorCustom && valorSel === v ? 'sel' : ''}`}
+                    onClick={() => { setValorSel(v); setValorCustom(''); }}>R$ {v}</button>
+                ))}
+                <input
+                  className="chip"
+                  style={{ width: 90 }}
+                  placeholder="Outro"
+                  value={valorCustom}
+                  onChange={(e) => setValorCustom(e.target.value.replace(/[^0-9]/g, ''))}
+                />
               </div>
-            ) : (
-              <p className="muted" style={{ fontSize: 12.5 }}>QR Code Pix ainda não cadastrado pela instituição.</p>
-            )}
-          </div>
 
-          <div className="field">
-            <label>Comprovante do banco</label>
-            <input type="file" accept="image/*" required onChange={aoEscolherComprovante} />
-            {comprovanteUrl && <img src={comprovanteUrl} alt="Comprovante" className="image-field-preview" />}
-          </div>
+              <div className="qr-box">
+                {campanha.qrCodePixUrl ? (
+                  <div className="qr-image-wrap">
+                    <img src={campanha.qrCodePixUrl} alt="QR Code Pix" className="qr-image" />
+                    <button
+                      type="button"
+                      className="qr-expand-btn"
+                      aria-label="Ampliar QR Code Pix"
+                      onClick={() => setQrExpandido(true)}
+                    >
+                      <ExpandIcon />
+                    </button>
+                  </div>
+                ) : (
+                  <p className="muted" style={{ fontSize: 12.5 }}>QR Code Pix ainda não cadastrado pela instituição.</p>
+                )}
+              </div>
 
-          {ehPropriaCampanha && (
-            <div className="alert alert-error">Sua instituição não pode doar para a própria campanha.</div>
+              <div className="field">
+                <label>Comprovante do banco</label>
+                <input type="file" accept="image/*" required onChange={aoEscolherComprovante} />
+                {comprovanteUrl && <img src={comprovanteUrl} alt="Comprovante" className="image-field-preview" />}
+              </div>
+
+              {ehPropriaCampanha && (
+                <div className="alert alert-error">Sua instituição não pode doar para a própria campanha.</div>
+              )}
+
+              <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando || ehPropriaCampanha}>
+                {enviando ? 'Enviando...' : `Submeter doação · ${formatarMoeda(valorAtual)}`}
+              </button>
+            </>
           )}
-
-          <button className="btn btn-fill" style={{ width: '100%', marginBottom: 14 }} onClick={aoDoar} disabled={enviando || ehPropriaCampanha}>
-            {enviando ? 'Enviando...' : `Submeter doação · ${formatarMoeda(valorAtual)}`}
-          </button>
         </div>
       </div>
 

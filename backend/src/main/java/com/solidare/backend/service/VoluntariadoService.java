@@ -75,7 +75,11 @@ public class VoluntariadoService {
                 .map(i -> iniciais(i.getVoluntario().getUsuario().getNome()))
                 .limit(3)
                 .collect(Collectors.toList());
-        return VagaResponse.from(vaga, inscricoes.size(), avataresIniciais);
+        List<String> avataresFotos = inscricoes.stream()
+                .map(i -> i.getVoluntario().getUsuario().getFotoUrl())
+                .limit(3)
+                .collect(Collectors.toList());
+        return VagaResponse.from(vaga, inscricoes.size(), avataresIniciais, avataresFotos);
     }
 
     private String iniciais(String nome) {
