@@ -5,5 +5,6 @@ import java.math.BigDecimal;
 public record EstatisticasPublicasResponse(
         long campanhasAtivas,
         BigDecimal totalArrecadado,
-        long totalOngs
+        long totalOngs,
+        long totalVagasVoluntariado
 ) {}

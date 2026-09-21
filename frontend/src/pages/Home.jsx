@@ -113,6 +113,7 @@ export default function Home() {
           <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.campanhasAtivas : '—'}</div><div className="lbl">Campanhas ativas</div></div>
           <div className="stat-card card"><div className="num">{estatisticas ? formatarMoedaCompacta(estatisticas.totalArrecadado) : '—'}</div><div className="lbl">Quantidade captada</div></div>
           <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.totalOngs : '—'}</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
+          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.totalVagasVoluntariado : '—'}</div><div className="lbl">Vagas de voluntariado</div></div>
         </div>
 
         <div className="section-head">

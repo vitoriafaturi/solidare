@@ -198,7 +198,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .vol-meta{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:14px;}
 .vol-meta svg{width:14px;height:14px;flex-shrink:0;}
 
-.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px;margin-bottom:36px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px;margin-bottom:36px;}
 .stat-card{padding:22px;text-align:center;}
 .stat-card .num{font-family:var(--font-display);font-size:27px;font-weight:800;}
 .stat-card .lbl{font-size:12px;color:var(--ink-soft);margin-top:6px;}
