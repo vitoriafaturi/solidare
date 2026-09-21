@@ -35,4 +35,8 @@ public class DocumentoPrestacaoContas {
 
     @Column(nullable = false)
     private LocalDate data;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String imagemUrl;
 }

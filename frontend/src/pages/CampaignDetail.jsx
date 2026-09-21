@@ -5,10 +5,12 @@ import Footer from '../components/Footer';
 import { buscarCampanha } from '../api/campanhaApi';
 import { doar } from '../api/doacaoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarMoeda, formatarData } from '../utils/format';
+import { formatarMoeda, formatarData, iniciais } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
+import AtualizacoesCard from '../components/AtualizacoesCard';
+import PrestacaoContasCard from '../components/PrestacaoContasCard';
 
 const VALORES_SUGERIDOS = [20, 50, 100];
 
@@ -124,9 +126,12 @@ export default function CampaignDetail() {
           <div className="gallery">
             {campanha.imagemUrl && <img src={campanha.imagemUrl} alt={campanha.titulo} className="gallery-image" />}
           </div>
-          <h1>{campanha.titulo}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1>{campanha.titulo}</h1>
+            {encerrada && <span className="status finalizada">Encerrada</span>}
+          </div>
           <div className="org-line">
-            por <b>{campanha.ongNome}</b> · {campanha.ongCidade}
+            por <b>{campanha.ongNome}</b> · {campanha.ongCidade} · criada em {formatarData(campanha.criadaEm)}
           </div>
           {usuario?.tipo !== 'ONG' && (
             <button type="button" className="btn btn-line btn-sm" style={{ marginBottom: 16 }} onClick={aoTirarDuvida}>
@@ -135,17 +140,32 @@ export default function CampaignDetail() {
           )}
           <p>{campanha.descricao}</p>
 
-          {campanha.atualizacoes?.length > 0 && (
-            <div className="timeline">
-              <div className="eyebrow">Atualizações</div>
-              {campanha.atualizacoes.map((a) => (
-                <div key={a.id} className="tl-item">
-                  <div className="tl-date">{formatarData(a.data)}</div>
-                  <div className="tl-body">{a.texto}</div>
-                </div>
-              ))}
-            </div>
+          {(campanha.atualizacoes?.length > 0 || ehPropriaCampanha) && (
+            <AtualizacoesCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
           )}
+          {(campanha.documentos?.length > 0 || ehPropriaCampanha) && (
+            <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
+          )}
+        </div>
+
+        <div className="campaign-side">
+        <div className="card side-card">
+          <div className="eyebrow">Instituição</div>
+          <div className="org-mini-card">
+            <div className="org-mini-avatar">
+              {campanha.ongFotoUrl
+                ? <img src={campanha.ongFotoUrl} alt={campanha.ongNome} />
+                : iniciais(campanha.ongNome)}
+            </div>
+            <div>
+              <div className="org-mini-name">{campanha.ongNome}</div>
+              {campanha.ongCnpj && <div className="org-mini-cnpj">{campanha.ongCnpj}</div>}
+            </div>
+          </div>
+          <button type="button" className="btn btn-line btn-sm" style={{ width: '100%' }}
+            onClick={() => navigate(`/instituicoes/${campanha.ongId}`)}>
+            Ver instituição
+          </button>
         </div>
 
         <div className="donate-card card">
@@ -153,12 +173,30 @@ export default function CampaignDetail() {
             <span className="val">{formatarMoeda(campanha.valorArrecadado)}</span></div>
           <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
           <div className="figures2">
-            <span>Meta: {formatarMoeda(campanha.metaValor)}</span>
-            <span>{campanha.totalDoadores} doadores</span>
+            <span>Meta {formatarMoeda(campanha.metaValor)}</span>
+            <span>{percentual}% da meta</span>
           </div>
+
+          {encerrada && (
+            <div className="mini-stats">
+              <div>
+                <div className="num">{campanha.totalDoadores}</div>
+                <div className="lbl">doador{campanha.totalDoadores === 1 ? '' : 'es'}</div>
+              </div>
+              <div>
+                <div className="num">{campanha.documentos?.length ?? 0}</div>
+                <div className="lbl">nota{(campanha.documentos?.length ?? 0) === 1 ? '' : 's'}</div>
+              </div>
+              <div>
+                <div className="num">{formatarData(campanha.prazo)}</div>
+                <div className="lbl">encerrada</div>
+              </div>
+            </div>
+          )}
 
           {encerrada ? (
             <div className="alert alert-success" style={{ marginTop: 4 }}>
+              <strong>Meta atingida</strong><br />
               Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!
             </div>
           ) : (
@@ -212,6 +250,7 @@ export default function CampaignDetail() {
             </>
           )}
         </div>
+        </div>
       </div>
 
       {qrExpandido && campanha.qrCodePixUrl && (
@@ -227,18 +266,6 @@ export default function CampaignDetail() {
             </button>
             <img src={campanha.qrCodePixUrl} alt="QR Code Pix ampliado" />
           </div>
-        </div>
-      )}
-
-      {campanha.documentos?.length > 0 && (
-        <div className="accountability">
-          <div className="eyebrow" style={{ marginBottom: 12 }}>Prestação de contas</div>
-          {campanha.documentos.map((d) => (
-            <div key={d.id} className="doc-row">
-              <span>🧾 {d.descricao} ({formatarMoeda(d.valor)})</span>
-              <span className="muted">{formatarData(d.data)}</span>
-            </div>
-          ))}
         </div>
       )}
 

@@ -7,5 +7,6 @@ import java.time.LocalDate;
 
 public record AtualizacaoRequest(
         @NotNull LocalDate data,
-        @NotBlank String texto
+        @NotBlank String texto,
+        String imagemUrl
 ) {}

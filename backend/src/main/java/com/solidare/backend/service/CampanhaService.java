@@ -110,6 +110,7 @@ public class CampanhaService {
                 .campanha(campanha)
                 .data(request.data())
                 .texto(request.texto())
+                .imagemUrl(request.imagemUrl())
                 .build();
         return AtualizacaoResponse.from(atualizacaoRepository.save(atualizacao));
     }
@@ -123,6 +124,7 @@ public class CampanhaService {
                 .descricao(request.descricao())
                 .valor(request.valor())
                 .data(request.data())
+                .imagemUrl(request.imagemUrl())
                 .build();
         return DocumentoResponse.from(documentoRepository.save(documento));
     }

@@ -18,6 +18,7 @@ import com.solidare.backend.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -41,22 +42,25 @@ public class UsuarioController {
     }
 
     @GetMapping("/me")
+    @Transactional(readOnly = true)
     public UsuarioResponse me(@AuthenticationPrincipal UsuarioPrincipal principal) {
-        return toResponse(principal.getUsuario());
+        return toResponse(usuarioAtual(principal));
     }
 
     @PatchMapping("/me/foto")
+    @Transactional
     public UsuarioResponse atualizarFoto(@AuthenticationPrincipal UsuarioPrincipal principal,
                                           @RequestBody FotoUpdateRequest request) {
-        Usuario usuario = principal.getUsuario();
+        Usuario usuario = usuarioAtual(principal);
         usuario.setFotoUrl(request.fotoUrl());
         return toResponse(usuarioRepository.save(usuario));
     }
 
     @PatchMapping("/me/endereco")
+    @Transactional
     public UsuarioResponse atualizarEndereco(@AuthenticationPrincipal UsuarioPrincipal principal,
                                               @RequestBody EnderecoUpdateRequest request) {
-        Usuario usuario = principal.getUsuario();
+        Usuario usuario = usuarioAtual(principal);
         usuario.setCep(request.cep());
         usuario.setEndereco(request.endereco());
         usuario.setBairro(request.bairro());
@@ -68,9 +72,10 @@ public class UsuarioController {
     }
 
     @PatchMapping("/me/instituicao")
+    @Transactional
     public UsuarioResponse atualizarInstituicao(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                  @RequestBody InstituicaoInfoUpdateRequest request) {
-        Usuario usuario = principal.getUsuario();
+        Usuario usuario = usuarioAtual(principal);
         Ong ong = ongRepository.findById(usuario.getId())
                 .orElseThrow(() -> new BusinessException("Somente instituicoes podem cadastrar esses dados"));
         usuario.setDescricao(request.descricao());
@@ -84,14 +89,25 @@ public class UsuarioController {
     }
 
     @PatchMapping("/me/senha")
+    @Transactional
     public UsuarioResponse atualizarSenha(@AuthenticationPrincipal UsuarioPrincipal principal,
                                            @Valid @RequestBody SenhaUpdateRequest request) {
         if (!request.senha().equals(request.confirmacaoSenha())) {
             throw new BusinessException("As senhas nao coincidem");
         }
-        Usuario usuario = principal.getUsuario();
+        Usuario usuario = usuarioAtual(principal);
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         return toResponse(usuarioRepository.save(usuario));
+    }
+
+    /**
+     * O Usuario do UsuarioPrincipal foi carregado pelo filtro JWT fora do escopo
+     * transacional deste metodo, entao seus relacionamentos LAZY (ex: estado) nao
+     * podem ser acessados. Recarrega o usuario dentro da transacao atual.
+     */
+    private Usuario usuarioAtual(UsuarioPrincipal principal) {
+        return usuarioRepository.findById(principal.getUsuario().getId())
+                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
     }
 
     private UsuarioResponse toResponse(Usuario usuario) {

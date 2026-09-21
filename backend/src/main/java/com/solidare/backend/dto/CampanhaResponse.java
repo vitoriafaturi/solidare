@@ -1,6 +1,7 @@
 package com.solidare.backend.dto;
 
 import com.solidare.backend.model.Campanha;
+import com.solidare.backend.model.StatusCampanha;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,31 +22,38 @@ public record CampanhaResponse(
         Long ongId,
         String ongNome,
         String ongCidade,
+        String ongCnpj,
+        String ongFotoUrl,
         boolean ongVerificada,
         int totalDoadores,
         LocalDateTime criadaEm,
         List<AtualizacaoResponse> atualizacoes,
-        List<DocumentoResponse> documentos
+        List<DocumentoResponse> documentos,
+        boolean prestacaoContasPendente
 ) {
     public static CampanhaResponse resumo(Campanha c, int totalDoadores) {
+        boolean pendente = StatusCampanha.ENCERRADA.equals(c.getStatus().getNome())
+                && c.getAtualizacoes().isEmpty() && c.getDocumentos().isEmpty();
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
                 c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
-                c.getOng().getUsuario().isVerificado(),
-                totalDoadores, c.getCriadaEm(), null, null
+                c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
+                totalDoadores, c.getCriadaEm(), null, null, pendente
         );
     }
 
     public static CampanhaResponse detalhe(Campanha c, int totalDoadores,
                                             List<AtualizacaoResponse> atualizacoes,
                                             List<DocumentoResponse> documentos) {
+        boolean pendente = StatusCampanha.ENCERRADA.equals(c.getStatus().getNome())
+                && atualizacoes.isEmpty() && documentos.isEmpty();
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
                 c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
-                c.getOng().getUsuario().isVerificado(),
-                totalDoadores, c.getCriadaEm(), atualizacoes, documentos
+                c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
+                totalDoadores, c.getCriadaEm(), atualizacoes, documentos, pendente
         );
     }
 }

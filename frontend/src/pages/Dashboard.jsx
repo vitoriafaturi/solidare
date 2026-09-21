@@ -11,6 +11,8 @@ import { doacoesPorCampanha } from '../api/doacaoApi';
 import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
 import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
+import AtualizacoesCard from '../components/AtualizacoesCard';
+import PrestacaoContasCard from '../components/PrestacaoContasCard';
 
 const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
 
@@ -177,7 +179,16 @@ function CampanhasAba({ ongId }) {
                     </div>
                   </td>
                   <td className="muted">{c.prazo ? `Encerra em ${formatarDataCompleta(c.prazo)}` : 'Sem prazo definido'}</td>
-                  <td><span className={`status ${finalizada ? 'finalizada' : 'em-andamento'}`}>{finalizada ? 'Finalizada' : 'Em andamento'}</span></td>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, alignItems: 'flex-start' }}>
+                      <span className={`status ${finalizada ? 'finalizada' : 'em-andamento'}`}>{finalizada ? 'Finalizada' : 'Em andamento'}</span>
+                      {c.prestacaoContasPendente && (
+                        <span className="status pend" title="Adicione uma atualização e a prestação de contas para os doadores">
+                          Pendente prestação de contas
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td><button className="btn btn-line btn-sm" onClick={() => setCampanhaSelecionadaId(c.id)}>Ver detalhes</button></td>
                 </tr>
               );
@@ -217,6 +228,12 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
         ← Voltar
       </button>
 
+      {finalizada && campanha.atualizacoes?.length === 0 && campanha.documentos?.length === 0 && (
+        <div className="alert alert-success">
+          Esta campanha foi encerrada. Registre uma atualização e a prestação de contas para mostrar aos doadores como as doações foram utilizadas.
+        </div>
+      )}
+
       <div className="card" style={{ padding: 22, marginBottom: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
           <div>
@@ -244,33 +261,10 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
         </div>
       </div>
 
-      {campanha.atualizacoes?.length > 0 && (
-        <div className="card" style={{ padding: 22, marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 4 }}>Atualizações</h3>
-          <div className="timeline">
-            {campanha.atualizacoes.map((a) => (
-              <div key={a.id} className="tl-item">
-                <div className="tl-date">{formatarData(a.data)}</div>
-                <div className="tl-body">{a.texto}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <AtualizacoesCard campanha={campanha} onAtualizado={carregar} />
+      <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} />
 
-      {campanha.documentos?.length > 0 && (
-        <div className="card" style={{ padding: 22, marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 14 }}>Prestação de contas</h3>
-          {campanha.documentos.map((d) => (
-            <div key={d.id} className="doc-row">
-              <span>🧾 {d.descricao} ({formatarMoeda(d.valor)})</span>
-              <span className="muted">{formatarData(d.data)}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="card" style={{ padding: 22 }}>
+      <div className="card" style={{ padding: 22, marginTop: 20 }}>
         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Doações</h3>
         {doacoes.length === 0 && <p className="muted">Nenhuma doação recebida ainda.</p>}
         {doacoes.map((d) => {

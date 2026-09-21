@@ -10,5 +10,6 @@ import java.time.LocalDate;
 public record DocumentoRequest(
         @NotBlank String descricao,
         @NotNull @DecimalMin(value = "0.01") BigDecimal valor,
-        @NotNull LocalDate data
+        @NotNull LocalDate data,
+        String imagemUrl
 ) {}

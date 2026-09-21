@@ -31,4 +31,8 @@ public class AtualizacaoCampanha {
 
     @Column(nullable = false, length = 1000)
     private String texto;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String imagemUrl;
 }

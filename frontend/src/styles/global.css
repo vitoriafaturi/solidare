@@ -474,6 +474,8 @@ td{border-top:1px solid var(--line);}
 .crumb-row{display:flex;align-items:center;gap:14px;padding:20px 40px 0;}
 .crumb{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
 .campaign-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;padding:16px 40px 0;}
+.campaign-side{display:flex;flex-direction:column;}
+.campaign-side > * + *{margin-top:20px;}
 .gallery{height:230px;border-radius:22px;background:var(--tea-light);position:relative;
   overflow:hidden;margin-bottom:22px;display:flex;align-items:center;justify-content:center;}
 .gallery .ring{position:absolute;border-radius:50%;border:12px solid var(--fern);opacity:.15;}
@@ -531,6 +533,38 @@ td{border-top:1px solid var(--line);}
 .doc-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
   border-radius:14px;background:#fff;margin-bottom:8px;font-size:13px;box-shadow:0 6px 16px -14px rgba(41,17,0,.2);
   flex-wrap:wrap;gap:6px;}
+
+.content-card{padding:22px;margin-top:20px;}
+.content-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.content-card-head .count{font-size:12px;color:var(--ink-soft);font-weight:600;}
+.media-list{margin-top:14px;}
+.media-row{display:flex;align-items:center;gap:14px;padding:14px 0;}
+.media-row + .media-row{border-top:1px solid var(--line);}
+.media-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0;}
+.media-thumb-empty{width:56px;height:56px;border-radius:12px;flex-shrink:0;border:1.5px dashed var(--line);
+  background:var(--bg);color:var(--ink-soft);font-size:10.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;text-align:center;}
+.media-row-body{flex:1;min-width:0;}
+.media-row-date{font-size:11.5px;color:var(--ink-soft);font-weight:700;margin-bottom:2px;}
+.media-row-text{font-size:13.5px;}
+.media-row-doc-title{font-size:13.5px;font-weight:700;}
+.media-row-doc-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.media-row-actions{flex-shrink:0;}
+
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;
+  margin:16px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.mini-stats .num{font-family:var(--font-display);font-size:18px;font-weight:800;}
+.mini-stats .lbl{font-size:10.5px;color:var(--ink-soft);margin-top:3px;}
+
+.side-card{padding:22px;}
+.side-card .eyebrow{margin-bottom:14px;display:block;}
+
+.org-mini-card{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.org-mini-avatar{width:44px;height:44px;border-radius:50%;background:var(--blush-dark);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;overflow:hidden;}
+.org-mini-avatar img{width:100%;height:100%;object-fit:cover;}
+.org-mini-name{font-size:14px;font-weight:700;}
+.org-mini-cnpj{font-size:11.5px;color:var(--ink-soft);}
 
 /* ============ VOLUNTEER ============ */
 .vol-head{padding:28px 40px 0;}
