@@ -72,7 +72,7 @@ export default function NewCampaign() {
   return (
     <div>
       <Header active="campanhas" />
-      <div className="section" style={{ maxWidth: 640, margin: '0 auto', paddingBottom: 60 }}>
+      <div className="section" style={{ maxWidth: 820, margin: '0 auto', paddingBottom: 60 }}>
         <div className="section-head">
           <h2>Nova campanha</h2>
         </div>
@@ -102,21 +102,23 @@ export default function NewCampaign() {
               <label>Prazo para encerramento (opcional)</label>
               <input type="date" value={form.prazo} onChange={(e) => atualizarCampo('prazo', e.target.value)} />
             </div>
-            <CampoImagem
-              label="Imagem da campanha (opcional)"
-              dica="Aparece no card da campanha."
-              valor={form.imagemUrl}
-              onSelecionar={(dataUrl) => atualizarCampo('imagemUrl', dataUrl)}
-              onErro={aoErroImagem}
-            />
-            <CampoImagem
-              label="QR Code Pix da instituição"
-              dica="QR Code fixo usado para receber as doações desta campanha."
-              valor={form.qrCodePixUrl}
-              onSelecionar={(dataUrl) => atualizarCampo('qrCodePixUrl', dataUrl)}
-              onErro={aoErroImagem}
-              required
-            />
+            <div className="field-row">
+              <CampoImagem
+                label="Imagem da campanha (opcional)"
+                dica="Aparece no card da campanha."
+                valor={form.imagemUrl}
+                onSelecionar={(dataUrl) => atualizarCampo('imagemUrl', dataUrl)}
+                onErro={aoErroImagem}
+              />
+              <CampoImagem
+                label="QR Code Pix da instituição"
+                dica="QR Code fixo usado para receber as doações desta campanha."
+                valor={form.qrCodePixUrl}
+                onSelecionar={(dataUrl) => atualizarCampo('qrCodePixUrl', dataUrl)}
+                onErro={aoErroImagem}
+                required
+              />
+            </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
               <button className="btn btn-fill" type="submit" disabled={enviando}>
                 {enviando ? 'Publicando...' : 'Publicar campanha'}
