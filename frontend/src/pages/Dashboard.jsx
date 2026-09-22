@@ -8,9 +8,10 @@ import { useAuth } from '../context/AuthContext';
 import { buscarEstatisticas } from '../api/dashboardApi';
 import { listarCampanhasDaOng, buscarCampanha } from '../api/campanhaApi';
 import { doacoesPorCampanha } from '../api/doacaoApi';
-import { inscricoesDaOng, atualizarStatusInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
+import { listarVagasDaOng, buscarVaga, inscricoesPorVaga } from '../api/voluntariadoApi';
+import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora, formatarPeriodo, formatarEndereco, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
+import InscricaoDetalheInline from '../components/InscricaoDetalheInline';
 import AtualizacoesCard from '../components/AtualizacoesCard';
 import PrestacaoContasCard from '../components/PrestacaoContasCard';
 
@@ -19,31 +20,57 @@ const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(
 export default function Dashboard() {
   const { usuario } = useAuth();
   const [aba, setAba] = useState('painel');
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  function selecionarAba(valor) {
+    setAba(valor);
+    setMenuAberto(false);
+  }
 
   return (
     <div>
       <Header active="painel" />
       <div className="dash">
-        <aside className="dash-side">
+        {menuAberto && <div className="dash-side-backdrop" onClick={() => setMenuAberto(false)} />}
+        <aside className={`dash-side${menuAberto ? ' open' : ''}`}>
+          <button
+            type="button"
+            className="dash-side-close"
+            aria-label="Fechar menu"
+            onClick={() => setMenuAberto(false)}
+          >
+            ✕
+          </button>
           <ProfilePhotoUpload />
           <div className="dash-profile-nome">{usuario.nome}</div>
           {usuario.cnpj && <div className="dash-profile-doc">{usuario.cnpj}</div>}
-          <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}> Painel</a>
-          <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => setAba('campanhas')}> Campanhas</a>
-          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => setAba('voluntarios')}> Voluntários</a>
-          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens</a>
-          <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
+          <a className={aba === 'painel' ? 'active' : ''} onClick={() => selecionarAba('painel')}> Painel</a>
+          <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => selecionarAba('campanhas')}> Campanhas</a>
+          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => selecionarAba('voluntarios')}> Voluntários</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => selecionarAba('mensagens')}> Mensagens</a>
+          <a className={aba === 'dados' ? 'active' : ''} onClick={() => selecionarAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
           <div className="dash-top">
-            <h2>Olá, {usuario.nome}</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                type="button"
+                className="dash-menu-btn"
+                aria-label="Abrir menu"
+                aria-expanded={menuAberto}
+                onClick={() => setMenuAberto(true)}
+              >
+                ☰
+              </button>
+              <h2>Olá, {usuario.nome}</h2>
+            </div>
             {aba !== 'dados' && (
               <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
             )}
           </div>
           {aba === 'painel' && <PainelAba />}
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
-          {aba === 'voluntarios' && <VoluntariosAba />}
+          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} />}
           {aba === 'mensagens' && <ConversasAba />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} isInstituicao />}
         </div>
@@ -115,15 +142,16 @@ function PainelAba() {
         <table>
           <thead><tr><th>Doador</th><th>Campanha</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
           <tbody>
-            {stats.doacoesRecentes.map((d) => (
-              <tr key={d.id}>
-                <td>{d.doadorNome}</td><td>{d.campanhaTitulo}</td><td>{formatarMoeda(d.valor)}</td>
-                <td>{formatarData(d.criadaEm)}</td>
-                <td><span className={`status ${d.status === 'CONFIRMADA' ? 'ok' : 'pend'}`}>
-                  {d.status === 'CONFIRMADA' ? 'Confirmado' : 'Processando'}
-                </span></td>
-              </tr>
-            ))}
+            {stats.doacoesRecentes.map((d) => {
+              const rotulo = rotuloStatusDoacao(d.status);
+              return (
+                <tr key={d.id}>
+                  <td>{d.doadorNome}</td><td>{d.campanhaTitulo}</td><td>{formatarMoeda(d.valor)}</td>
+                  <td>{formatarData(d.criadaEm)}</td>
+                  <td><span className={`status ${rotulo.classe}`}>{rotulo.texto}</span></td>
+                </tr>
+              );
+            })}
             {stats.doacoesRecentes.length === 0 && (
               <tr><td colSpan={5} className="muted">Nenhuma doação recebida ainda.</td></tr>
             )}
@@ -234,7 +262,16 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
         </div>
       )}
 
-      <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+      <div className="card" style={{ padding: 0, marginBottom: 20, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--ink)', padding: '16px 22px' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Detalhes</h3>
+        </div>
+        <div style={{ padding: 22 }}>
+        {campanha.imagemUrl && (
+          <img src={campanha.imagemUrl} alt={campanha.titulo}
+            style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 14, marginBottom: 16 }} />
+        )}
+
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
           <div>
             <span className="badge badge-fern" style={{ marginBottom: 10, display: 'inline-block' }}>{campanha.categoria}</span>
@@ -243,15 +280,6 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
           <span className={`status ${finalizada ? 'finalizada' : 'em-andamento'}`}>{finalizada ? 'Finalizada' : 'Em andamento'}</span>
         </div>
 
-        {campanha.imagemUrl && (
-          <img src={campanha.imagemUrl} alt={campanha.titulo}
-            style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 14, margin: '16px 0' }} />
-        )}
-
-        <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: campanha.imagemUrl ? 0 : 16 }}>
-          {campanha.descricao}
-        </p>
-
         <div className="progress-wrap" style={{ marginTop: 16 }}><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 12.5, marginTop: 8, color: 'var(--ink-soft)' }}>
           <span>{formatarMoeda(campanha.valorArrecadado)} arrecadado</span>
@@ -259,13 +287,24 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
           <span>{campanha.totalDoadores} doadores</span>
           <span>{campanha.prazo ? `Encerra em ${formatarDataCompleta(campanha.prazo)}` : 'Sem prazo definido'}</span>
         </div>
+
+        <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: 16 }}>
+          {campanha.descricao}
+        </p>
+
+        <hr className="form-divider" />
+        <AtualizacoesCard campanha={campanha} onAtualizado={carregar} embutido />
+
+        <hr className="form-divider" />
+        <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} embutido />
+        </div>
       </div>
 
-      <AtualizacoesCard campanha={campanha} onAtualizado={carregar} />
-      <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} />
-
-      <div className="card" style={{ padding: 22, marginTop: 20 }}>
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Doações</h3>
+      <div className="card" style={{ padding: 0, marginTop: 20, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Doações</h3>
+        </div>
+        <div style={{ padding: 22 }}>
         {doacoes.length === 0 && <p className="muted">Nenhuma doação recebida ainda.</p>}
         {doacoes.map((d) => {
           const rotulo = rotuloStatusDoacao(d.status);
@@ -286,51 +325,166 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );
 }
 
-function VoluntariosAba() {
-  const [inscricoes, setInscricoes] = useState([]);
+function VagasAba({ ongId }) {
+  const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [vagaSelecionadaId, setVagaSelecionadaId] = useState(null);
 
   function carregar() {
     setCarregando(true);
-    inscricoesDaOng().then(setInscricoes).catch(() => setInscricoes([])).finally(() => setCarregando(false));
+    listarVagasDaOng(ongId).then(setVagas).catch(() => setVagas([])).finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => { carregar(); }, [ongId]);
 
-  async function mudarStatus(id, status) {
-    await atualizarStatusInscricao(id, status);
-    carregar();
+  if (vagaSelecionadaId) {
+    return <VagaDetalheAba vagaId={vagaSelecionadaId} onVoltar={() => setVagaSelecionadaId(null)} />;
   }
 
   return (
-    <div className="card" style={{ padding: 22 }}>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Inscrições de voluntariado</h3>
+    <div className="table-card card">
       {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && inscricoes.length === 0 && <p className="muted">Nenhuma inscrição recebida ainda.</p>}
-      {!carregando && inscricoes.map((i) => (
-        <div key={i.id} className="my-item">
-          <span>{i.voluntarioNome}<br /><span className="muted" style={{ fontSize: 11 }}>{i.vagaTitulo} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
-          {i.status === 'PENDENTE' && (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-fill btn-sm" onClick={() => mudarStatus(i.id, 'CONFIRMADA')}>Confirmar</button>
-              <button className="btn btn-line btn-sm" onClick={() => mudarStatus(i.id, 'CANCELADA')}>Recusar</button>
-            </div>
-          )}
-          {i.status === 'CONFIRMADA' && (
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span className="status ok">Confirmado</span>
-              <button className="btn btn-gold btn-sm" onClick={() => mudarStatus(i.id, 'CONCLUIDA')}>Concluir</button>
-            </div>
-          )}
-          {i.status === 'CONCLUIDA' && <span className="status ok">Concluído</span>}
-          {i.status === 'CANCELADA' && <span className="status pend">Recusado</span>}
+      {!carregando && vagas.length === 0 && <p className="muted" style={{ padding: 22 }}>Nenhuma vaga publicada ainda.</p>}
+      {!carregando && vagas.length > 0 && (
+        <table>
+          <thead>
+            <tr><th>Vaga</th><th>Vagas preenchidas</th><th>Período</th><th>Inscrições até</th><th /></tr>
+          </thead>
+          <tbody>
+            {vagas.map((v) => {
+              const total = v.totalVagas ?? 0;
+              const preenchidas = v.vagasPreenchidas ?? 0;
+              const percentual = total > 0 ? Math.min(100, Math.round((preenchidas / total) * 100)) : 0;
+              return (
+                <tr key={v.id}>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <span style={{ fontWeight: 700 }}>{v.titulo}</span>
+                      <span className="badge badge-fern" style={{ width: 'fit-content' }}>{v.categoria}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="progress-wrap" style={{ width: 70 }}><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
+                      <span className="muted" style={{ fontSize: 11.5 }}>{preenchidas} de {total}</span>
+                    </div>
+                  </td>
+                  <td className="muted">{formatarPeriodo(v.periodoInicio, v.periodoFim)}</td>
+                  <td className="muted">{v.inscricoesAte ? formatarDataCompleta(v.inscricoesAte) : 'Sem prazo'}</td>
+                  <td><button className="btn btn-line btn-sm" onClick={() => setVagaSelecionadaId(v.id)}>Ver detalhes</button></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function VagaDetalheAba({ vagaId, onVoltar }) {
+  const [vaga, setVaga] = useState(null);
+  const [inscricoes, setInscricoes] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [expandidaId, setExpandidaId] = useState(null);
+
+  function carregar() {
+    setCarregando(true);
+    Promise.all([buscarVaga(vagaId), inscricoesPorVaga(vagaId)])
+      .then(([v, i]) => { setVaga(v); setInscricoes(i); })
+      .catch(() => { setVaga(null); setInscricoes([]); })
+      .finally(() => setCarregando(false));
+  }
+
+  useEffect(() => { carregar(); }, [vagaId]);
+
+  if (carregando) return <div className="page-loading">Carregando vaga...</div>;
+  if (!vaga) return <div className="page-empty">Vaga não encontrada.</div>;
+
+  const total = vaga.totalVagas ?? 0;
+  const preenchidas = vaga.vagasPreenchidas ?? 0;
+  const percentual = total > 0 ? Math.min(100, Math.round((preenchidas / total) * 100)) : 0;
+
+  return (
+    <div>
+      <button type="button" className="back-btn" style={{ border: 'none', cursor: 'pointer', marginBottom: 16 }} onClick={onVoltar}>
+        ← Voltar
+      </button>
+
+      <div className="card" style={{ padding: 0, marginBottom: 20, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--ink)', padding: '16px 22px' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Detalhes</h3>
         </div>
-      ))}
+        <div style={{ padding: 22 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: vaga.imagens?.length > 0 ? '1.6fr 1fr' : '1fr', gap: 24, alignItems: 'start' }}>
+          <div>
+            <span className="badge badge-fern" style={{ marginBottom: 10, display: 'inline-block' }}>{vaga.categoria}</span>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19 }}>{vaga.titulo}</h3>
+
+            <div className="progress-wrap" style={{ marginTop: 16 }}><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 12.5, marginTop: 8, color: 'var(--ink-soft)' }}>
+              <span>{preenchidas} de {total} vagas preenchidas</span>
+              <span>{formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
+              <span>{vaga.inscricoesAte ? `Inscrições até ${formatarDataCompleta(vaga.inscricoesAte)}` : 'Sem prazo de inscrição'}</span>
+            </div>
+
+            <hr className="form-divider" style={{ margin: '18px 0' }} />
+
+            <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.6 }}>
+              {vaga.descricao}
+            </p>
+            {vaga.requisitos && (
+              <p className="muted" style={{ fontSize: 13.5 }}><b>Requisitos:</b> {vaga.requisitos}</p>
+            )}
+            {formatarEndereco(vaga) && (
+              <p className="muted" style={{ fontSize: 13.5 }}>{formatarEndereco(vaga)}</p>
+            )}
+          </div>
+
+          {vaga.imagens?.length > 0 && (
+            <div className="vol-gallery" style={{ margin: 0, gridTemplateColumns: 'repeat(2, 1fr)' }}>
+              {vaga.imagens.map((url, i) => (
+                <img key={i} src={url} alt={`${vaga.titulo} — foto ${i + 1}`} />
+              ))}
+            </div>
+          )}
+        </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ padding: 0, marginTop: 20, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Inscrições</h3>
+        </div>
+        <div style={{ padding: 22 }}>
+        {inscricoes.length === 0 && <p className="muted">Nenhuma inscrição recebida ainda.</p>}
+        {inscricoes.map((i) => {
+          const rotulo = rotuloStatusInscricao(i.status);
+          const expandida = expandidaId === i.id;
+          return (
+            <div key={i.id} className="my-item-row">
+              <div className="my-item">
+                <span><span style={{ fontSize: 13, fontWeight: 700 }}>{i.voluntarioNome}</span><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+                  <button type="button" className="chevron-toggle-btn" aria-label={expandida ? 'Recolher detalhes' : 'Ver detalhes'}
+                    onClick={() => setExpandidaId(expandida ? null : i.id)}>
+                    {expandida ? '▼' : '▲'}
+                  </button>
+                </div>
+              </div>
+              {expandida && <InscricaoDetalheInline inscricao={i} ehInstituicao={true} onAtualizado={carregar} />}
+            </div>
+          );
+        })}
+        </div>
+      </div>
     </div>
   );
 }

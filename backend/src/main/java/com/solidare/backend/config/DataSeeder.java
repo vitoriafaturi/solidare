@@ -36,7 +36,6 @@ public class DataSeeder implements CommandLineRunner {
     private final StatusCampanhaRepository statusCampanhaRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final StatusInscricaoRepository statusInscricaoRepository;
-    private final ModalidadeVagaRepository modalidadeVagaRepository;
     private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
 
     private final Map<String, Estado> estados = new LinkedHashMap<>();
@@ -45,7 +44,6 @@ public class DataSeeder implements CommandLineRunner {
     private final Map<String, StatusCampanha> statusCampanhas = new LinkedHashMap<>();
     private final Map<String, StatusDoacao> statusDoacoes = new LinkedHashMap<>();
     private final Map<String, StatusInscricao> statusInscricoes = new LinkedHashMap<>();
-    private final Map<String, ModalidadeVaga> modalidadesVaga = new LinkedHashMap<>();
     private final Map<String, FrequenciaDoacao> frequenciasDoacao = new LinkedHashMap<>();
     private TipoUsuario tipoOng;
     private TipoUsuario tipoDoador;
@@ -60,7 +58,6 @@ public class DataSeeder implements CommandLineRunner {
                        StatusCampanhaRepository statusCampanhaRepository,
                        StatusDoacaoRepository statusDoacaoRepository,
                        StatusInscricaoRepository statusInscricaoRepository,
-                       ModalidadeVagaRepository modalidadeVagaRepository,
                        FrequenciaDoacaoRepository frequenciaDoacaoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
@@ -77,7 +74,6 @@ public class DataSeeder implements CommandLineRunner {
         this.statusCampanhaRepository = statusCampanhaRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
         this.statusInscricaoRepository = statusInscricaoRepository;
-        this.modalidadeVagaRepository = modalidadeVagaRepository;
         this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
     }
 
@@ -169,7 +165,7 @@ public class DataSeeder implements CommandLineRunner {
 
         VagaVoluntariado reforcoEscolar = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Reforço escolar de fim de semana")
-                .categoria(categoriasVaga.get("Educação")).modalidade(modalidadesVaga.get(ModalidadeVaga.PRESENCIAL))
+                .categoria(categoriasVaga.get("Educação"))
                 .cep("13010-001").rua("Rua Doutor Quirino").numero("500").bairro("Centro")
                 .cidade("Campinas").estado(estados.get("SP"))
                 .periodoInicio(LocalDateTime.of(2026, 9, 5, 9, 0))
@@ -180,7 +176,7 @@ public class DataSeeder implements CommandLineRunner {
 
         VagaVoluntariado triagemVeterinaria = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Triagem em mutirão veterinário")
-                .categoria(categoriasVaga.get("Saúde")).modalidade(modalidadesVaga.get(ModalidadeVaga.PRESENCIAL))
+                .categoria(categoriasVaga.get("Saúde"))
                 .cep("01310-100").rua("Avenida Paulista").numero("1000").bairro("Bela Vista")
                 .cidade("São Paulo").estado(estados.get("SP"))
                 .periodoInicio(LocalDateTime.of(2026, 9, 12, 14, 0))
@@ -191,7 +187,7 @@ public class DataSeeder implements CommandLineRunner {
 
         VagaVoluntariado plantioArvores = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Mutirão de plantio de árvores")
-                .categoria(categoriasVaga.get("Meio ambiente")).modalidade(modalidadesVaga.get(ModalidadeVaga.PRESENCIAL))
+                .categoria(categoriasVaga.get("Meio ambiente"))
                 .cep("30130-010").rua("Avenida Afonso Pena").numero("1500").bairro("Centro")
                 .cidade("Belo Horizonte").estado(estados.get("MG"))
                 .periodoInicio(LocalDateTime.of(2026, 9, 13, 7, 0))
@@ -202,7 +198,7 @@ public class DataSeeder implements CommandLineRunner {
 
         VagaVoluntariado oficinaInformatica = vagaRepository.save(VagaVoluntariado.builder()
                 .titulo("Oficina de informática básica")
-                .categoria(categoriasVaga.get("Educação")).modalidade(modalidadesVaga.get(ModalidadeVaga.REMOTO))
+                .categoria(categoriasVaga.get("Educação"))
                 .periodoInicio(LocalDateTime.of(2026, 9, 1, 19, 0))
                 .periodoFim(LocalDateTime.of(2026, 9, 3, 20, 0))
                 .descricao("Aulas remotas de informática básica para iniciantes.")
@@ -251,10 +247,6 @@ public class DataSeeder implements CommandLineRunner {
         for (String nome : new String[]{StatusInscricao.PENDENTE, StatusInscricao.CONFIRMADA, StatusInscricao.CONCLUIDA, StatusInscricao.CANCELADA}) {
             statusInscricoes.put(nome, statusInscricaoRepository.findByNome(nome)
                     .orElseGet(() -> statusInscricaoRepository.save(StatusInscricao.builder().nome(nome).build())));
-        }
-        for (String nome : new String[]{ModalidadeVaga.PRESENCIAL, ModalidadeVaga.REMOTO}) {
-            modalidadesVaga.put(nome, modalidadeVagaRepository.findByNome(nome)
-                    .orElseGet(() -> modalidadeVagaRepository.save(ModalidadeVaga.builder().nome(nome).build())));
         }
         for (String nome : new String[]{FrequenciaDoacao.UNICA, FrequenciaDoacao.MENSAL}) {
             frequenciasDoacao.put(nome, frequenciaDoacaoRepository.findByNome(nome)

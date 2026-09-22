@@ -3,7 +3,7 @@ import { adicionarAtualizacao } from '../api/campanhaApi';
 import { formatarData } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
-export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = true }) {
+export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = true, embutido = false }) {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [data, setData] = useState(() => new Date().toISOString().slice(0, 10));
   const [texto, setTexto] = useState('');
@@ -45,11 +45,11 @@ export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = 
   }
 
   return (
-    <div className="card content-card">
+    <div className={embutido ? undefined : 'card content-card'}>
       <div className="content-card-head">
         <div className="eyebrow">Atualizações</div>
         {podeEditar && !mostrarForm && (
-          <button type="button" className="btn btn-line btn-sm" onClick={() => setMostrarForm(true)}>
+          <button type="button" className="btn btn-fill btn-sm" onClick={() => setMostrarForm(true)}>
             Adicionar atualização
           </button>
         )}

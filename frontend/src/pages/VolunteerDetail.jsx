@@ -4,7 +4,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo } from '../utils/format';
+import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo, iniciais } from '../utils/format';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
 
@@ -31,6 +31,7 @@ export default function VolunteerDetail() {
   const [carregando, setCarregando] = useState(true);
   const [horarioInicio, setHorarioInicio] = useState('');
   const [horarioFim, setHorarioFim] = useState('');
+  const [observacoes, setObservacoes] = useState('');
   const [popup, setPopup] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [chatAberto, setChatAberto] = useState(false);
@@ -60,7 +61,7 @@ export default function VolunteerDetail() {
     }
     setEnviando(true);
     try {
-      await inscrever(vaga.id, horarioInicio, horarioFim);
+      await inscrever(vaga.id, horarioInicio, horarioFim, observacoes.trim() || null);
       setPopup({ tipo: 'sucesso', mensagem: 'Inscrição enviada! Aguarde a confirmação da instituição.' });
     } catch (e) {
       setPopup({ tipo: 'erro', mensagem: e.message });
@@ -97,16 +98,11 @@ export default function VolunteerDetail() {
           <span className="badge badge-fern">{vaga.categoria}</span>
           <h1>{vaga.titulo}</h1>
           <div className="org-line">por <b>{vaga.ongNome}</b></div>
-          {usuario?.tipo !== 'ONG' && (
-            <button type="button" className="btn btn-line btn-sm" style={{ marginBottom: 14 }} onClick={aoTirarDuvida}>
-              Tirar dúvidas com a instituição
-            </button>
-          )}
           <div className="muted vol-meta">
             <ClockIcon />
-            <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
+            <span>{formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
           </div>
-          {vaga.modalidade === 'PRESENCIAL' && endereco && (
+          {endereco && (
             <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>{endereco}</p>
           )}
 
@@ -130,6 +126,31 @@ export default function VolunteerDetail() {
           {vaga.inscricoesAte && (
             <p className="muted" style={{ fontSize: 13.5 }}>Inscrições até {formatarDataCompleta(vaga.inscricoesAte)}</p>
           )}
+          {usuario?.tipo !== 'ONG' && (
+            <button type="button" className="btn btn-line btn-sm" style={{ marginTop: 14 }} onClick={aoTirarDuvida}>
+              Tirar dúvidas com a instituição
+            </button>
+          )}
+        </div>
+
+        <div className="campaign-side">
+        <div className="card side-card">
+          <div className="eyebrow">Instituição</div>
+          <div className="org-mini-card">
+            <div className="org-mini-avatar">
+              {vaga.ongFotoUrl
+                ? <img src={vaga.ongFotoUrl} alt={vaga.ongNome} />
+                : iniciais(vaga.ongNome)}
+            </div>
+            <div>
+              <div className="org-mini-name">{vaga.ongNome}</div>
+              {vaga.ongCnpj && <div className="org-mini-cnpj">{vaga.ongCnpj}</div>}
+            </div>
+          </div>
+          <button type="button" className="btn btn-line btn-sm" style={{ width: '100%' }}
+            onClick={() => navigate(`/instituicoes/${vaga.ongId}`)}>
+            Ver instituição
+          </button>
         </div>
 
         <div className="donate-card card">
@@ -164,6 +185,17 @@ export default function VolunteerDetail() {
               </div>
             </div>
 
+            <div className="field">
+              <label>Observações (opcional)</label>
+              <textarea
+                rows={3}
+                placeholder="Conte um pouco sobre você, experiência prévia ou outro detalhe relevante"
+                value={observacoes}
+                disabled={ehInstituicao}
+                onChange={(e) => setObservacoes(e.target.value)}
+              />
+            </div>
+
             {ehInstituicao && (
               <div className="alert alert-error">Perfis de instituição não podem se inscrever em vagas de voluntariado.</div>
             )}
@@ -172,6 +204,7 @@ export default function VolunteerDetail() {
               {enviando ? 'Enviando...' : 'Quero ajudar'}
             </button>
           </form>
+        </div>
         </div>
       </div>
       <Footer />

@@ -1,6 +1,7 @@
 package com.solidare.backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
@@ -10,7 +11,6 @@ import java.util.List;
 public record VagaCreateRequest(
         @NotBlank String titulo,
         @NotBlank String categoria,
-        @NotBlank String modalidade,
         @NotNull LocalDateTime periodoInicio,
         @NotNull LocalDateTime periodoFim,
         String cep,
@@ -21,8 +21,8 @@ public record VagaCreateRequest(
         String cidade,
         String estado,
         @NotBlank String descricao,
-        String requisitos,
+        @NotBlank String requisitos,
         LocalDate inscricoesAte,
         Integer totalVagas,
-        List<String> imagens
+        @NotEmpty List<String> imagens
 ) {}

@@ -90,10 +90,6 @@ export default function InstitutionDetail() {
               </div>
             )}
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>{fotosComplementares.length}</div>
-              <div className="muted" style={{ fontSize: 12 }}>fotos</div>
-            </div>
-            <div>
               <div style={{ fontSize: 16, fontWeight: 700 }}>{campanhas.length}</div>
               <div className="muted" style={{ fontSize: 12 }}>campanhas</div>
             </div>

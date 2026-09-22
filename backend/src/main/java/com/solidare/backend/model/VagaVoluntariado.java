@@ -32,10 +32,6 @@ public class VagaVoluntariado {
     @JoinColumn(name = "categoria_id", nullable = false)
     private CategoriaVaga categoria;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "modalidade_id", nullable = false)
-    private ModalidadeVaga modalidade;
-
     private LocalDateTime periodoInicio;
 
     private LocalDateTime periodoFim;

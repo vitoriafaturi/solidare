@@ -36,6 +36,7 @@ export default function ConversasAba() {
   const [carregando, setCarregando] = useState(true);
   const [conversaSelecionadaId, setConversaSelecionadaId] = useState(null);
   const [busca, setBusca] = useState('');
+  const [mostrarConversaMobile, setMostrarConversaMobile] = useState(false);
 
   useEffect(() => {
     listarConversas()
@@ -71,7 +72,7 @@ export default function ConversasAba() {
   }
 
   return (
-    <div className="chat-page">
+    <div className={`chat-page${mostrarConversaMobile ? ' mobile-thread' : ''}`}>
       <div className="chat-list-card">
         <div className="chat-list-head">
           <h3>Conversas</h3>
@@ -95,7 +96,7 @@ export default function ConversasAba() {
                   <div
                     key={c.id}
                     className={`chat-conversa-item${c.id === conversaSelecionadaId ? ' sel' : ''}`}
-                    onClick={() => setConversaSelecionadaId(c.id)}
+                    onClick={() => { setConversaSelecionadaId(c.id); setMostrarConversaMobile(true); }}
                   >
                     <ChatAvatar nome={nome} fotoUrl={foto} />
                     <div className="chat-conversa-info">
@@ -120,6 +121,14 @@ export default function ConversasAba() {
         <div className="chat-floating-card">
           <div className="chat-floating-header">
             <div className="chat-floating-header-left">
+              <button
+                type="button"
+                className="chat-back-btn"
+                aria-label="Voltar para conversas"
+                onClick={() => setMostrarConversaMobile(false)}
+              >
+                ‹
+              </button>
               <ChatAvatar nome={nomeSelecionada} fotoUrl={fotoSelecionada} />
               <span className="chat-floating-nome">{nomeSelecionada}</span>
             </div>

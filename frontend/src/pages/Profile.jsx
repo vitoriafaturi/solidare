@@ -7,7 +7,7 @@ import ConversasAba from '../components/ConversasAba';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
 import { minhasInscricoes, avaliarInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataHora, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
 
 export default function Profile() {
@@ -176,19 +176,28 @@ function VoluntariadoAba() {
       <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas inscrições</h3>
       {carregando && <div className="page-loading">Carregando...</div>}
       {!carregando && inscricoes.length === 0 && <p className="muted">Você ainda não se inscreveu em nenhuma vaga.</p>}
-      {!carregando && inscricoes.map((i) => (
-        <div key={i.id} className="my-item">
-          <span>{i.vagaTitulo}<br /><span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
-          {i.status === 'PENDENTE' && <span className="status pend">Aguardando confirmação</span>}
-          {i.status === 'CONFIRMADA' && <span className="status ok">Confirmado</span>}
-          {i.status === 'CANCELADA' && <span className="status pend">Recusado</span>}
-          {i.status === 'CONCLUIDA' && (
-            i.avaliacao
-              ? <EstrelasAvaliacao valor={i.avaliacao} editavel={false} />
-              : <EstrelasAvaliacao valor={0} editavel onAvaliar={(nota) => aoAvaliar(i.id, nota)} />
-          )}
-        </div>
-      ))}
+      {!carregando && inscricoes.map((i) => {
+        const rotulo = rotuloStatusInscricao(i.status);
+        return (
+          <div key={i.id} className="my-item-row">
+            <div className="my-item">
+              <span>{i.vagaTitulo}<br /><span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
+              {i.status === 'CONCLUIDA' ? (
+                i.avaliacao
+                  ? <EstrelasAvaliacao valor={i.avaliacao} editavel={false} />
+                  : <EstrelasAvaliacao valor={0} editavel onAvaliar={(nota) => aoAvaliar(i.id, nota)} />
+              ) : (
+                <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+              )}
+            </div>
+            {i.status === 'CANCELADA' && i.motivoRecusa && (
+              <p className="muted" style={{ fontSize: 12, padding: '0 16px 14px' }}>
+                <b>Motivo da recusa:</b> {i.motivoRecusa}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

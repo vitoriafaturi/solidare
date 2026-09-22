@@ -3,7 +3,7 @@ import { adicionarDocumento } from '../api/campanhaApi';
 import { formatarData, formatarMoeda } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
-export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar = true }) {
+export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar = true, embutido = false }) {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
@@ -49,11 +49,11 @@ export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar
   }
 
   return (
-    <div className="card content-card">
+    <div className={embutido ? undefined : 'card content-card'}>
       <div className="content-card-head">
         <div className="eyebrow">Prestação de contas</div>
         {podeEditar && !mostrarForm && (
-          <button type="button" className="btn btn-line btn-sm" onClick={() => setMostrarForm(true)}>
+          <button type="button" className="btn btn-fill btn-sm" onClick={() => setMostrarForm(true)}>
             Adicionar comprovante
           </button>
         )}

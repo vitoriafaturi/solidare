@@ -47,8 +47,14 @@ public class VoluntariadoController {
     public ResponseEntity<InscricaoResponse> inscrever(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                           @PathVariable Long vagaId,
                                                           @Valid @RequestBody InscricaoCreateRequest request) {
-        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId, request.horarioInicio(), request.horarioFim());
+        InscricaoResponse response = voluntariadoService.inscrever(principal.getUsuario(), vagaId,
+                request.horarioInicio(), request.horarioFim(), request.observacoes());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/vagas/{vagaId}/inscricoes")
+    public List<InscricaoResponse> inscricoesPorVaga(@PathVariable Long vagaId) {
+        return voluntariadoService.inscricoesPorVaga(vagaId);
     }
 
     @GetMapping("/inscricoes/minhas")
@@ -66,6 +72,14 @@ public class VoluntariadoController {
                                               @PathVariable Long id,
                                               @Valid @RequestBody InscricaoStatusRequest request) {
         return voluntariadoService.atualizarStatus(principal.getUsuario(), id, request.status());
+    }
+
+    @PatchMapping("/inscricoes/{id}/analise")
+    public InscricaoResponse analisar(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                       @PathVariable Long id,
+                                       @Valid @RequestBody InscricaoAnaliseRequest request) {
+        boolean aprovar = "APROVAR".equalsIgnoreCase(request.decisao());
+        return voluntariadoService.analisar(principal.getUsuario(), id, aprovar, request.motivo());
     }
 
     @PatchMapping("/inscricoes/{id}/avaliacao")

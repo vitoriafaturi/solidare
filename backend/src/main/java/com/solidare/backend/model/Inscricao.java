@@ -40,6 +40,12 @@ public class Inscricao {
 
     private LocalDateTime horarioFim;
 
+    @Column(length = 1000)
+    private String observacoes;
+
+    @Column(length = 1000)
+    private String motivoRecusa;
+
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();

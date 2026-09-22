@@ -78,6 +78,17 @@ export function rotuloStatusDoacao(status) {
   return ROTULOS_STATUS_DOACAO[status] ?? { texto: status, classe: 'pend' };
 }
 
+const ROTULOS_STATUS_INSCRICAO = {
+  PENDENTE: { texto: 'Aguardando confirmação', classe: 'pend' },
+  CONFIRMADA: { texto: 'Confirmada', classe: 'ok' },
+  CONCLUIDA: { texto: 'Concluída', classe: 'ok' },
+  CANCELADA: { texto: 'Recusada', classe: 'rec' },
+};
+
+export function rotuloStatusInscricao(status) {
+  return ROTULOS_STATUS_INSCRICAO[status] ?? { texto: status, classe: 'pend' };
+}
+
 export function iniciais(nome) {
   if (!nome) return '?';
   const partes = nome.trim().split(/\s+/).filter(Boolean);

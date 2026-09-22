@@ -16,8 +16,12 @@ export function criarVaga(payload) {
   return apiClient.post('/vagas', payload).then((res) => res.data);
 }
 
-export function inscrever(vagaId, horarioInicio, horarioFim) {
-  return apiClient.post(`/vagas/${vagaId}/inscricoes`, { horarioInicio, horarioFim }).then((res) => res.data);
+export function inscrever(vagaId, horarioInicio, horarioFim, observacoes) {
+  return apiClient.post(`/vagas/${vagaId}/inscricoes`, { horarioInicio, horarioFim, observacoes }).then((res) => res.data);
+}
+
+export function inscricoesPorVaga(vagaId) {
+  return apiClient.get(`/vagas/${vagaId}/inscricoes`).then((res) => res.data);
 }
 
 export function minhasInscricoes() {
@@ -30,6 +34,10 @@ export function inscricoesDaOng() {
 
 export function atualizarStatusInscricao(id, status) {
   return apiClient.patch(`/inscricoes/${id}/status`, { status }).then((res) => res.data);
+}
+
+export function analisarInscricao(id, decisao, motivo) {
+  return apiClient.patch(`/inscricoes/${id}/analise`, { decisao, motivo }).then((res) => res.data);
 }
 
 export function avaliarInscricao(id, avaliacao) {

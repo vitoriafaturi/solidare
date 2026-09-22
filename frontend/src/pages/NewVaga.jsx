@@ -92,7 +92,7 @@ function DropzoneImagens({ imagens, onAdicionar, onRemover, erro }) {
 
   return (
     <div className="field">
-      <label>Imagens do local (opcional)</label>
+      <label>Imagens do local</label>
       <label
         className={`dropzone${arrastando ? ' drag' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setArrastando(true); }}
@@ -130,10 +130,26 @@ function DropzoneImagens({ imagens, onAdicionar, onRemover, erro }) {
   );
 }
 
+function adicionarDias(dataHoraStr, dias) {
+  if (!dataHoraStr) return undefined;
+  const [dataParte, horaParte] = dataHoraStr.split('T');
+  const [ano, mes, dia] = dataParte.split('-').map(Number);
+  const data = new Date(ano, mes - 1, dia);
+  data.setDate(data.getDate() + dias);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${horaParte}`;
+}
+
+function menorData(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return a < b ? a : b;
+}
+
 export default function NewVaga() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    titulo: '', categoria: CATEGORIAS[0], modalidade: 'PRESENCIAL', totalVagas: '10', inscricoesAte: '',
+    titulo: '', categoria: CATEGORIAS[0], totalVagas: '10', inscricoesAte: '',
     periodoInicio: '', periodoFim: '',
     cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', estado: '',
     requisitos: '', descricao: '',
@@ -189,20 +205,24 @@ export default function NewVaga() {
       setPopup({ tipo: 'erro', mensagem: 'O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.' });
       return;
     }
+    if (form.inscricoesAte && (form.periodoInicio.slice(0, 10) > form.inscricoesAte || form.periodoFim.slice(0, 10) > form.inscricoesAte)) {
+      setPopup({ tipo: 'erro', mensagem: 'O período da vaga não pode ser posterior à data limite de inscrições.' });
+      return;
+    }
+    if (imagens.length === 0) {
+      setPopup({ tipo: 'erro', mensagem: 'Adicione ao menos uma imagem do local.' });
+      return;
+    }
+    if (!form.requisitos.trim()) {
+      setPopup({ tipo: 'erro', mensagem: 'Informe os requisitos para participar.' });
+      return;
+    }
     setEnviando(true);
     try {
-      const ehRemoto = form.modalidade === 'REMOTO';
       await criarVaga({
         ...form,
         totalVagas: form.totalVagas ? Number(form.totalVagas) : null,
         inscricoesAte: form.inscricoesAte || null,
-        cep: ehRemoto ? '' : form.cep,
-        rua: ehRemoto ? '' : form.rua,
-        numero: ehRemoto ? '' : form.numero,
-        complemento: ehRemoto ? '' : form.complemento,
-        bairro: ehRemoto ? '' : form.bairro,
-        cidade: ehRemoto ? '' : form.cidade,
-        estado: ehRemoto ? '' : form.estado,
         imagens,
       });
       setPopup({ tipo: 'sucesso', mensagem: 'Vaga publicada com sucesso!' });
@@ -219,7 +239,8 @@ export default function NewVaga() {
     if (eraSucesso) navigate('/voluntariado');
   }
 
-  const ehPresencial = form.modalidade === 'PRESENCIAL';
+  const maxPorInscricao = form.inscricoesAte ? `${form.inscricoesAte}T23:59` : undefined;
+  const maxPeriodoFim = menorData(adicionarDias(form.periodoInicio, 7), maxPorInscricao);
 
   return (
     <div>
@@ -244,18 +265,11 @@ export default function NewVaga() {
               <hr className="form-divider" />
 
               <SecaoTitulo icon={<UsersIcon />}>Vagas e inscrições</SecaoTitulo>
-              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 1fr 1fr' }}>
+              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
                 <div className="field">
                   <label>Categoria</label>
                   <select value={form.categoria} onChange={(e) => atualizarCampo('categoria', e.target.value)}>
                     {CATEGORIAS.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Modalidade</label>
-                  <select value={form.modalidade} onChange={(e) => atualizarCampo('modalidade', e.target.value)}>
-                    <option value="PRESENCIAL">Presencial</option>
-                    <option value="REMOTO">Remoto</option>
                   </select>
                 </div>
                 <div className="field">
@@ -284,6 +298,7 @@ export default function NewVaga() {
                     required
                     type="datetime-local"
                     value={form.periodoInicio}
+                    max={maxPorInscricao}
                     onChange={(e) => atualizarCampo('periodoInicio', e.target.value)}
                   />
                 </div>
@@ -293,51 +308,49 @@ export default function NewVaga() {
                     required
                     type="datetime-local"
                     value={form.periodoFim}
+                    min={form.periodoInicio || undefined}
+                    max={maxPeriodoFim}
                     onChange={(e) => atualizarCampo('periodoFim', e.target.value)}
                   />
                   <span className="field-hint" style={{ textAlign: 'right' }}>Máximo de 7 dias após o início</span>
                 </div>
               </div>
 
-              {ehPresencial && (
-                <>
-                  <hr className="form-divider" />
+              <hr className="form-divider" />
 
-                  <SecaoTitulo icon={<MapPinIcon />}>Localização</SecaoTitulo>
-                  <div className="field-row" style={{ gridTemplateColumns: '140px 1fr 90px 1fr' }}>
-                    <div className="field">
-                      <label>CEP {buscandoCep && <span className="muted">(buscando...)</span>}</label>
-                      <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
-                    </div>
-                    <div className="field">
-                      <label>Rua</label>
-                      <input value={form.rua} onChange={(e) => atualizarCampo('rua', e.target.value)} placeholder="Rua, avenida..." />
-                    </div>
-                    <div className="field">
-                      <label>Número</label>
-                      <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" />
-                    </div>
-                    <div className="field">
-                      <label>Complemento</label>
-                      <input value={form.complemento} onChange={(e) => atualizarCampo('complemento', e.target.value)} placeholder="Opcional" />
-                    </div>
-                  </div>
-                  <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 90px' }}>
-                    <div className="field">
-                      <label>Bairro</label>
-                      <input value={form.bairro} onChange={(e) => atualizarCampo('bairro', e.target.value)} placeholder="Bairro" />
-                    </div>
-                    <div className="field">
-                      <label>Cidade</label>
-                      <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Cidade" />
-                    </div>
-                    <div className="field">
-                      <label>Estado</label>
-                      <input value={form.estado} onChange={(e) => atualizarCampo('estado', e.target.value)} placeholder="UF" maxLength={2} />
-                    </div>
-                  </div>
-                </>
-              )}
+              <SecaoTitulo icon={<MapPinIcon />}>Localização</SecaoTitulo>
+              <div className="field-row" style={{ gridTemplateColumns: '140px 1fr 90px 1fr' }}>
+                <div className="field">
+                  <label>CEP {buscandoCep && <span className="muted">(buscando...)</span>}</label>
+                  <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
+                </div>
+                <div className="field">
+                  <label>Rua</label>
+                  <input value={form.rua} onChange={(e) => atualizarCampo('rua', e.target.value)} placeholder="Rua, avenida..." />
+                </div>
+                <div className="field">
+                  <label>Número</label>
+                  <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" />
+                </div>
+                <div className="field">
+                  <label>Complemento</label>
+                  <input value={form.complemento} onChange={(e) => atualizarCampo('complemento', e.target.value)} placeholder="Opcional" />
+                </div>
+              </div>
+              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 90px' }}>
+                <div className="field">
+                  <label>Bairro</label>
+                  <input value={form.bairro} onChange={(e) => atualizarCampo('bairro', e.target.value)} placeholder="Bairro" />
+                </div>
+                <div className="field">
+                  <label>Cidade</label>
+                  <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Cidade" />
+                </div>
+                <div className="field">
+                  <label>Estado</label>
+                  <input value={form.estado} onChange={(e) => atualizarCampo('estado', e.target.value)} placeholder="UF" maxLength={2} />
+                </div>
+              </div>
             </div>
 
             <div className="card" style={{ padding: 28, display: 'flex', flexDirection: 'column' }}>
@@ -349,8 +362,8 @@ export default function NewVaga() {
                 erro={(mensagem) => setPopup({ tipo: 'erro', mensagem })}
               />
               <div className="field">
-                <label>Requisitos (opcional)</label>
-                <input placeholder="Ex.: idade mínima 18 anos" value={form.requisitos}
+                <label>Requisitos</label>
+                <input required placeholder="Ex.: idade mínima 18 anos" value={form.requisitos}
                   onChange={(e) => atualizarCampo('requisitos', e.target.value)} />
               </div>
               <div className="field" style={{ marginBottom: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>

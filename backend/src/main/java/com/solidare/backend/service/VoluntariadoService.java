@@ -8,7 +8,6 @@ import com.solidare.backend.repository.CategoriaVagaRepository;
 import com.solidare.backend.repository.DoadorRepository;
 import com.solidare.backend.repository.EstadoRepository;
 import com.solidare.backend.repository.InscricaoRepository;
-import com.solidare.backend.repository.ModalidadeVagaRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.StatusInscricaoRepository;
 import com.solidare.backend.repository.VagaVoluntariadoRepository;
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,14 +30,12 @@ public class VoluntariadoService {
     private final OngRepository ongRepository;
     private final DoadorRepository doadorRepository;
     private final CategoriaVagaRepository categoriaVagaRepository;
-    private final ModalidadeVagaRepository modalidadeVagaRepository;
     private final EstadoRepository estadoRepository;
     private final StatusInscricaoRepository statusInscricaoRepository;
 
     public VoluntariadoService(VagaVoluntariadoRepository vagaRepository, InscricaoRepository inscricaoRepository,
                                 OngRepository ongRepository, DoadorRepository doadorRepository,
                                 CategoriaVagaRepository categoriaVagaRepository,
-                                ModalidadeVagaRepository modalidadeVagaRepository,
                                 EstadoRepository estadoRepository,
                                 StatusInscricaoRepository statusInscricaoRepository) {
         this.vagaRepository = vagaRepository;
@@ -45,7 +43,6 @@ public class VoluntariadoService {
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
         this.categoriaVagaRepository = categoriaVagaRepository;
-        this.modalidadeVagaRepository = modalidadeVagaRepository;
         this.estadoRepository = estadoRepository;
         this.statusInscricaoRepository = statusInscricaoRepository;
     }
@@ -99,17 +96,21 @@ public class VoluntariadoService {
         if (Duration.between(request.periodoInicio(), request.periodoFim()).toDays() > PERIODO_MAXIMO_DIAS) {
             throw new BusinessException("O periodo da vaga deve ser de no maximo " + PERIODO_MAXIMO_DIAS + " dias");
         }
+        if (request.inscricoesAte() != null) {
+            LocalDate inicioData = request.periodoInicio().toLocalDate();
+            LocalDate fimData = request.periodoFim().toLocalDate();
+            if (inicioData.isAfter(request.inscricoesAte()) || fimData.isAfter(request.inscricoesAte())) {
+                throw new BusinessException("O periodo da vaga nao pode ser posterior a data limite de inscricoes");
+            }
+        }
 
         CategoriaVaga categoria = categoriaVagaRepository.findByNomeIgnoreCase(request.categoria())
                 .orElseThrow(() -> new BusinessException("Categoria invalida: " + request.categoria()));
-        ModalidadeVaga modalidade = modalidadeVagaRepository.findByNome(request.modalidade())
-                .orElseThrow(() -> new BusinessException("Modalidade invalida: " + request.modalidade()));
         Estado estado = resolverEstado(request.estado());
 
         VagaVoluntariado vaga = VagaVoluntariado.builder()
                 .titulo(request.titulo())
                 .categoria(categoria)
-                .modalidade(modalidade)
                 .periodoInicio(request.periodoInicio())
                 .periodoFim(request.periodoFim())
                 .cep(request.cep())
@@ -136,7 +137,7 @@ public class VoluntariadoService {
     }
 
     @Transactional
-    public InscricaoResponse inscrever(Usuario usuario, Long vagaId, LocalDateTime horarioInicio, LocalDateTime horarioFim) {
+    public InscricaoResponse inscrever(Usuario usuario, Long vagaId, LocalDateTime horarioInicio, LocalDateTime horarioFim, String observacoes) {
         Doador voluntario = doadorRepository.findById(usuario.getId())
                 .orElseThrow(() -> new BusinessException("Perfis de instituicao nao podem se inscrever em vagas de voluntariado"));
 
@@ -165,6 +166,7 @@ public class VoluntariadoService {
                 .status(pendente)
                 .horarioInicio(horarioInicio)
                 .horarioFim(horarioFim)
+                .observacoes(observacoes)
                 .build();
         return InscricaoResponse.from(inscricaoRepository.save(inscricao));
     }
@@ -179,6 +181,39 @@ public class VoluntariadoService {
         return inscricaoRepository.findByVagaOngId(ongId).stream()
                 .map(InscricaoResponse::from)
                 .collect(Collectors.toList());
+    }
+
+    public List<InscricaoResponse> inscricoesPorVaga(Long vagaId) {
+        return inscricaoRepository.findByVagaId(vagaId).stream()
+                .map(InscricaoResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public InscricaoResponse analisar(Usuario usuario, Long inscricaoId, boolean aprovar, String motivo) {
+        Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Inscricao nao encontrada: " + inscricaoId));
+        if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
+            throw new BusinessException("Esta vaga nao pertence a sua instituicao");
+        }
+        if (!StatusInscricao.PENDENTE.equals(inscricao.getStatus().getNome())) {
+            throw new BusinessException("Esta inscricao ja foi analisada");
+        }
+
+        if (aprovar) {
+            StatusInscricao confirmada = statusInscricaoRepository.findByNome(StatusInscricao.CONFIRMADA)
+                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA nao cadastrado"));
+            inscricao.setStatus(confirmada);
+        } else {
+            if (motivo == null || motivo.isBlank()) {
+                throw new BusinessException("Informe o motivo da recusa");
+            }
+            StatusInscricao cancelada = statusInscricaoRepository.findByNome(StatusInscricao.CANCELADA)
+                    .orElseThrow(() -> new IllegalStateException("Status CANCELADA nao cadastrado"));
+            inscricao.setStatus(cancelada);
+            inscricao.setMotivoRecusa(motivo);
+        }
+        return InscricaoResponse.from(inscricaoRepository.save(inscricao));
     }
 
     @Transactional

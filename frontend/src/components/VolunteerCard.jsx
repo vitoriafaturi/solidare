@@ -63,7 +63,7 @@ export default function VolunteerCard({ vaga }) {
         <div className="muted" style={{ fontSize: 11, fontWeight: 600 }}>{vaga.ongNome}</div>
         <div className="muted vol-meta">
           <ClockIcon />
-          <span>{vaga.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Remoto'} · {formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
+          <span>{formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
         </div>
         <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
         <div className="muted" style={{ fontSize: 12, margin: '8px 0 16px' }}>
