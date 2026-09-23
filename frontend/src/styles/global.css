@@ -154,6 +154,25 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .institution-card-link{background:none;border:none;padding:0;font-size:13px;font-weight:700;
   color:var(--fern-dark);white-space:nowrap;}
 .institution-card-link:hover{color:var(--fern);}
+.institution-marquee{overflow:hidden;position:relative;
+  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);}
+.institution-marquee-track{display:flex;gap:44px;width:max-content;
+  animation:institution-marquee-scroll 50s linear infinite;}
+.institution-marquee:hover .institution-marquee-track{animation-play-state:paused;}
+.institution-marquee-static{mask-image:none;-webkit-mask-image:none;}
+.institution-marquee-static .institution-marquee-track{animation:none;width:100%;
+  justify-content:center;flex-wrap:wrap;}
+.institution-marquee-item{display:flex;flex-direction:column;align-items:center;gap:10px;
+  width:108px;flex-shrink:0;text-align:center;}
+.institution-marquee-item .institution-photo{width:72px;height:72px;}
+.institution-marquee-item .institution-photo span{font-size:22px;}
+.institution-marquee-name{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+@keyframes institution-marquee-scroll{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);}
+}
 .pagination{display:flex;justify-content:flex-end;gap:8px;margin-top:28px;}
 .pagination button{width:34px;height:34px;border-radius:10px;background:var(--white);border:none;
   font-size:13px;font-weight:700;color:var(--ink-soft);box-shadow:0 6px 16px -14px rgba(41,17,0,.2);}

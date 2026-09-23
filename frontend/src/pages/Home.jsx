@@ -4,12 +4,16 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import CampaignCard from '../components/CampaignCard';
 import VolunteerCard from '../components/VolunteerCard';
+import InstitutionAvatarItem from '../components/InstitutionAvatarItem';
 import LogoMark from '../components/Logo';
 import { DonationIcon, ParticipateIcon, TransformIcon } from '../components/FeatureIcons';
 import { listarDestaques } from '../api/campanhaApi';
 import { listarVagas } from '../api/voluntariadoApi';
+import { listarInstituicoes } from '../api/instituicaoApi';
 import { buscarEstatisticasPublicas } from '../api/dashboardApi';
 import { formatarMoedaCompacta } from '../utils/format';
+
+const INSTITUICOES_MIN_PARA_GIRAR = 8;
 
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
@@ -23,6 +27,7 @@ export default function Home() {
   const [carregando, setCarregando] = useState(true);
   const [vagas, setVagas] = useState([]);
   const [carregandoVagas, setCarregandoVagas] = useState(true);
+  const [instituicoes, setInstituicoes] = useState([]);
   const [slide, setSlide] = useState(0);
   const [estatisticas, setEstatisticas] = useState(null);
   const campanhasRowRef = useRef(null);
@@ -47,6 +52,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    listarInstituicoes()
+      .then(setInstituicoes)
+      .catch(() => setInstituicoes([]));
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setSlide((s) => (s + 1) % FEATURES.length);
     }, 7000);
@@ -55,6 +66,8 @@ export default function Home() {
 
   const prevSlide = () => setSlide((s) => (s - 1 + FEATURES.length) % FEATURES.length);
   const nextSlide = () => setSlide((s) => (s + 1) % FEATURES.length);
+
+  const girarCarrossel = instituicoes.length > INSTITUICOES_MIN_PARA_GIRAR;
 
   function rolarCarrossel(ref, direcao) {
     const el = ref.current;
@@ -150,6 +163,22 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {instituicoes.length > 0 && (
+        <div className="section" style={{ paddingBottom: 40 }}>
+          <div className="section-head">
+            <h2>Instituições Cadastradas</h2>
+            <Link className="see-all-link" style={{ fontSize: 13, fontWeight: 700 }} to="/instituicoes">Ver todas →</Link>
+          </div>
+          <div className={`institution-marquee${girarCarrossel ? '' : ' institution-marquee-static'}`}>
+            <div className="institution-marquee-track">
+              {(girarCarrossel ? [...instituicoes, ...instituicoes] : instituicoes).map((inst, i) => (
+                <InstitutionAvatarItem key={`${inst.id}-${i}`} instituicao={inst} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>
