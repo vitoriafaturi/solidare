@@ -16,6 +16,8 @@ public record DoacaoResponse(
         String status,
         String comprovanteUrl,
         String justificativaRecusa,
+        String verificacaoIaStatus,
+        String verificacaoIaMotivo,
         LocalDateTime analisadaEm,
         LocalDateTime criadaEm
 ) {
@@ -24,7 +26,8 @@ public record DoacaoResponse(
                 d.getId(), d.getCampanha().getId(), d.getCampanha().getTitulo(),
                 d.getDoador().getId(), d.getDoador().getUsuario().getNome(),
                 d.getValor(), d.getFrequencia().getNome(), d.getStatus().getNome(), d.getComprovanteUrl(),
-                d.getJustificativaRecusa(), d.getAnalisadaEm(), d.getCriadaEm()
+                d.getJustificativaRecusa(), d.getVerificacaoIaStatus(), d.getVerificacaoIaMotivo(),
+                d.getAnalisadaEm(), d.getCriadaEm()
         );
     }
 }

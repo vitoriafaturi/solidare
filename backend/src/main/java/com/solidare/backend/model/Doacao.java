@@ -49,6 +49,12 @@ public class Doacao {
     @Column(length = 500)
     private String justificativaRecusa;
 
+    @Column(length = 20)
+    private String verificacaoIaStatus;
+
+    @Column(length = 300)
+    private String verificacaoIaMotivo;
+
     private LocalDateTime analisadaEm;
 
     @Builder.Default

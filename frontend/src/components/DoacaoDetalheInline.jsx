@@ -106,6 +106,20 @@ export default function DoacaoDetalheInline({ doacao, ehInstituicao, onAtualizad
               <span className="icon-btn-tooltip">Baixar comprovante</span>
             </a>
           </div>
+
+          {doacao.verificacaoIaStatus === 'PARECE_VALIDO' && (
+            <div className="alert alert-success" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>
+              <strong>Análise automática:</strong> a imagem parece um comprovante de pagamento.
+              {doacao.verificacaoIaMotivo && ` ${doacao.verificacaoIaMotivo}`}
+              {' '}Ainda assim, confira os dados antes de aprovar.
+            </div>
+          )}
+          {doacao.verificacaoIaStatus === 'SUSPEITO' && (
+            <div className="alert alert-error" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>
+              <strong>Análise automática:</strong> a imagem não parece um comprovante de pagamento típico, revise com atenção antes de decidir.
+              {doacao.verificacaoIaMotivo && ` ${doacao.verificacaoIaMotivo}`}
+            </div>
+          )}
         </div>
       )}
 

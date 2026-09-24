@@ -30,12 +30,14 @@ public class DoacaoService {
     private final StatusCampanhaRepository statusCampanhaRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
+    private final ComprovanteVerificacaoService comprovanteVerificacaoService;
 
     public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
                           StatusCampanhaRepository statusCampanhaRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
-                          FrequenciaDoacaoRepository frequenciaDoacaoRepository) {
+                          FrequenciaDoacaoRepository frequenciaDoacaoRepository,
+                          ComprovanteVerificacaoService comprovanteVerificacaoService) {
         this.doacaoRepository = doacaoRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.campanhaService = campanhaService;
@@ -43,6 +45,7 @@ public class DoacaoService {
         this.statusCampanhaRepository = statusCampanhaRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
         this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
+        this.comprovanteVerificacaoService = comprovanteVerificacaoService;
     }
 
     @Transactional
@@ -64,6 +67,9 @@ public class DoacaoService {
         StatusDoacao pendente = statusDoacaoRepository.findByNome(StatusDoacao.PENDENTE)
                 .orElseThrow(() -> new IllegalStateException("Status PENDENTE nao cadastrado"));
 
+        ComprovanteVerificacaoService.Resultado verificacao =
+                comprovanteVerificacaoService.verificar(request.comprovanteUrl());
+
         Doacao doacao = Doacao.builder()
                 .doador(doador)
                 .campanha(campanha)
@@ -71,6 +77,8 @@ public class DoacaoService {
                 .frequencia(frequencia)
                 .status(pendente)
                 .comprovanteUrl(request.comprovanteUrl())
+                .verificacaoIaStatus(verificacao.status())
+                .verificacaoIaMotivo(verificacao.motivo())
                 .build();
         doacao = doacaoRepository.save(doacao);
 
