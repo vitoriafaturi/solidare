@@ -615,6 +615,44 @@ td{border-top:1px solid var(--line);}
 .doacao-detalhe{background:var(--bg);border-radius:14px;padding:18px 18px 20px;margin:0 0 12px;}
 .stars{color:var(--gold-dark);font-size:12px;letter-spacing:1px;}
 
+/* ============ AVALIACOES DA INSTITUICAO ============ */
+.review-stars{position:relative;display:inline-block;line-height:1;letter-spacing:1px;white-space:nowrap;}
+.review-stars-bg{color:var(--line);}
+.review-stars-fill{position:absolute;top:0;left:0;overflow:hidden;color:var(--gold-dark);}
+.review-summary{display:flex;gap:32px;align-items:center;flex-wrap:wrap;padding-bottom:20px;
+  border-bottom:1px solid var(--line);}
+.review-summary-score{text-align:center;min-width:120px;}
+.review-summary-number{font-family:var(--font-display);font-size:44px;font-weight:800;line-height:1.1;}
+.review-bars{flex:1 1 240px;display:flex;flex-direction:column;gap:6px;}
+.review-bar-row{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+.review-bar-row span{width:10px;text-align:right;}
+.review-bar{flex:1;height:8px;border-radius:999px;background:var(--bg);overflow:hidden;}
+.review-bar div{height:100%;background:var(--gold);border-radius:999px;}
+.review-user-area{padding:20px 0;border-bottom:1px solid var(--line);}
+.review-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13.5px;}
+.review-form-wrap{background:var(--bg);border-radius:14px;padding:18px 18px 20px;}
+.review-form .field textarea,.review-form .field input{background:var(--white);}
+.review-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.review-picker-stars{display:flex;}
+.review-picker-stars button{background:none;border:none;padding:0 2px;font-size:28px;line-height:1;
+  color:var(--line);cursor:pointer;}
+.review-picker-stars button.on{color:var(--gold-dark);}
+.review-picker button:focus-visible{outline:2px solid var(--fern-dark);outline-offset:2px;border-radius:6px;}
+.review-photo-preview{display:flex;align-items:center;gap:14px;}
+.review-photo-preview img{width:90px;height:90px;object-fit:cover;border-radius:12px;}
+.review-list{display:flex;flex-direction:column;}
+.review-item{padding:18px 0;}
+.review-item + .review-item{border-top:1px solid var(--line);}
+.review-item-head{display:flex;align-items:center;gap:12px;}
+.review-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--tea);
+  display:flex;align-items:center;justify-content:center;}
+.review-avatar img{width:100%;height:100%;object-fit:cover;}
+.review-avatar span{font-family:var(--font-display);font-weight:800;font-size:13px;color:#fff;}
+.review-comment{margin:10px 0 0;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+.review-photo-thumb{display:block;margin-top:12px;padding:0;border:none;background:none;cursor:zoom-in;}
+.review-photo-thumb img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block;}
+.review-link-btn{background:none;border:none;padding:0;}
+
 /* ============ PROFILE ============ */
 .link{color:var(--fern-dark);font-weight:700;font-size:12px;cursor:pointer;text-decoration:none;}
 .link:hover{color:var(--fern);}

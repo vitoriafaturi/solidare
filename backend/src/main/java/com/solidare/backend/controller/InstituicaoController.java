@@ -1,11 +1,16 @@
 package com.solidare.backend.controller;
 
+import com.solidare.backend.dto.AvaliacaoInstituicaoRequest;
+import com.solidare.backend.dto.AvaliacaoInstituicaoResponse;
+import com.solidare.backend.dto.AvaliacoesInstituicaoResponse;
 import com.solidare.backend.dto.InstituicaoResponse;
+import com.solidare.backend.security.UsuarioPrincipal;
+import com.solidare.backend.service.AvaliacaoInstituicaoService;
 import com.solidare.backend.service.InstituicaoService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -14,9 +19,11 @@ import java.util.List;
 public class InstituicaoController {
 
     private final InstituicaoService instituicaoService;
+    private final AvaliacaoInstituicaoService avaliacaoService;
 
-    public InstituicaoController(InstituicaoService instituicaoService) {
+    public InstituicaoController(InstituicaoService instituicaoService, AvaliacaoInstituicaoService avaliacaoService) {
         this.instituicaoService = instituicaoService;
+        this.avaliacaoService = avaliacaoService;
     }
 
     @GetMapping
@@ -27,5 +34,24 @@ public class InstituicaoController {
     @GetMapping("/{id}")
     public InstituicaoResponse detalhe(@PathVariable Long id) {
         return instituicaoService.buscarDetalhe(id);
+    }
+
+    @GetMapping("/{id}/avaliacoes")
+    public AvaliacoesInstituicaoResponse avaliacoes(@PathVariable Long id) {
+        return avaliacaoService.listar(id);
+    }
+
+    @PutMapping("/{id}/avaliacoes/minha")
+    public AvaliacaoInstituicaoResponse avaliar(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                @PathVariable Long id,
+                                                @Valid @RequestBody AvaliacaoInstituicaoRequest request) {
+        return avaliacaoService.salvar(principal.getUsuario(), id, request);
+    }
+
+    @DeleteMapping("/{id}/avaliacoes/minha")
+    public ResponseEntity<Void> excluirAvaliacao(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                 @PathVariable Long id) {
+        avaliacaoService.excluir(principal.getUsuario(), id);
+        return ResponseEntity.noContent().build();
     }
 }

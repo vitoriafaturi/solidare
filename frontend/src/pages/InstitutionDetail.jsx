@@ -6,6 +6,7 @@ import { buscarInstituicao } from '../api/instituicaoApi';
 import { listarCampanhasDaOng } from '../api/campanhaApi';
 import { listarVagasDaOng } from '../api/voluntariadoApi';
 import { iniciais, formatarDataCompleta } from '../utils/format';
+import AvaliacoesInstituicao, { Estrelas } from '../components/AvaliacoesInstituicao';
 
 function ExpandIcon() {
   return (
@@ -26,6 +27,7 @@ export default function InstitutionDetail() {
   const [carregando, setCarregando] = useState(true);
   const [fotoComErro, setFotoComErro] = useState(false);
   const [fotoExpandida, setFotoExpandida] = useState(null);
+  const [resumoAvaliacoes, setResumoAvaliacoes] = useState(null);
   const fotosRowRef = useRef(null);
 
   useEffect(() => {
@@ -76,6 +78,13 @@ export default function InstitutionDetail() {
             <div>
               <h1 style={{ fontSize: 22, marginBottom: 4 }}>{instituicao.nome}</h1>
               <div className="muted" style={{ marginBottom: 10 }}>{instituicao.cnpj}</div>
+              {resumoAvaliacoes?.total > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, fontSize: 13 }}>
+                  <b>{resumoAvaliacoes.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+                  <Estrelas valor={resumoAvaliacoes.media} tamanho={14} />
+                  <span className="muted">({resumoAvaliacoes.total})</span>
+                </div>
+              )}
               <div className="chip-row" style={{ margin: 0 }}>
                 {instituicao.areaAtuacao && <span className="badge badge-tea">{instituicao.areaAtuacao}</span>}
               </div>
@@ -164,6 +173,11 @@ export default function InstitutionDetail() {
           )}
         </div>
 
+        <AvaliacoesInstituicao
+          instituicaoId={instituicao.id}
+          onExpandirFoto={setFotoExpandida}
+          onResumo={setResumoAvaliacoes}
+        />
       </div>
 
       {fotoExpandida && (
@@ -177,7 +191,7 @@ export default function InstitutionDetail() {
             >
               ✕
             </button>
-            <img src={fotoExpandida} alt="Foto da instituição ampliada" />
+            <img src={fotoExpandida} alt="Foto ampliada" />
           </div>
         </div>
       )}
