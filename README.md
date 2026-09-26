@@ -1,39 +1,32 @@
 # Solidare
 
-Plataforma web para conectar doadores, voluntarios e ONGs por meio de campanhas sociais e oportunidades de voluntariado.
+Plataforma web que aproxima doadores, voluntarios e instituicoes sociais por meio de campanhas, doacoes registradas com comprovante e oportunidades de voluntariado. O sistema tambem oferece perfis publicos de instituicoes, comunicacao direta e recursos de acompanhamento.
 
-O projeto esta em desenvolvimento. A aplicacao ja possui os principais fluxos de navegacao, autenticacao, campanhas, doacoes, voluntariado, perfil, dashboard e conversas, mas ainda precisa de testes, ajustes de infraestrutura e amadurecimento de algumas regras de negocio.
+O repositorio contem uma aplicacao funcional em desenvolvimento. O levantamento detalhado de escopo, regras, fluxos, arquitetura e limitacoes esta em [docs/levantamento-funcional-solidare.md](docs/levantamento-funcional-solidare.md). Esse documento tambem serve de base tecnica para a redacao do trabalho academico; nao substitui as normas e o modelo exigidos pela instituicao de ensino.
 
-## Estado atual
+## Funcionalidades implementadas
 
-### Implementado
+- Cadastro e login para doadores e instituicoes, com autenticacao stateless por JWT.
+- Consulta publica de campanhas, oportunidades de voluntariado e instituicoes, com filtros e busca.
+- Criacao de campanhas por instituicoes, com meta, categoria, prazo opcional, imagem e QR Code Pix.
+- Registro de doacao fora da plataforma: o doador paga pelo meio indicado pela instituicao e envia uma imagem do comprovante. A instituicao confirma ou recusa a solicitacao.
+- Triagem informativa opcional do comprovante por IA (Gemini), sem substituir a analise humana.
+- Atualizacoes e documentos de prestacao de contas associados a campanhas.
+- Publicacao de vagas, inscricoes, analise pela instituicao e registro de conclusao do voluntariado.
+- Perfil publico de instituicao, galeria, campanhas, vagas e avaliacoes feitas por doadores.
+- Conversas entre doadores e instituicoes, com mensagens de texto e imagem.
+- Painel da instituicao e area do doador com indicadores, historicos e dados de perfil.
+- Edicao de foto, endereco e senha; instituicoes tambem editam descricao, area, data de inicio, colaboradores e fotos complementares.
+- Consulta de CEP e verificacao de CNPJ via BrasilAPI durante o cadastro; consulta de CEP tambem esta disponivel no formulario de vagas.
 
-- Cadastro e login com autenticacao JWT.
-- Perfis de usuario comum/doador e ONG.
-- Listagem de campanhas, destaques, filtros por categoria e detalhes.
-- Criacao de campanhas por usuarios do tipo ONG.
-- Publicacao de atualizacoes e documentos de campanhas.
-- Registro de doacoes e consulta do historico do doador.
-- Indicadores de impacto do doador.
-- Listagem e detalhes de vagas de voluntariado.
-- Criacao de vagas por ONGs.
-- Inscricao em vagas e acompanhamento de status.
-- Avaliacao de participacoes em voluntariado.
-- Dashboard para ONG.
-- Conversas e envio de mensagens.
-- Edicao de foto, endereco e senha no perfil.
-- Consulta de CNPJ e CEP durante o cadastro.
+## Limites conhecidos
 
-### Em desenvolvimento ou planejado
-
-- Testes automatizados do backend e frontend.
-- Migrations versionadas do banco com Flyway.
-- Integracao com um gateway de pagamento para doacoes reais.
-- Fluxo de verificacao e aprovacao de ONGs.
-- Notificacoes de mensagens, atualizacoes e inscricoes.
-- Relatorios de impacto e transparencia financeira.
-- Melhorias de acessibilidade, tratamento de erros e estados de carregamento.
-- Pipeline de integracao continua e ambiente reproduzivel com Docker.
+- A Solidare nao processa pagamentos. QR Code Pix e comprovante apoiam um fluxo externo, e a confirmacao final e manual pela instituicao.
+- A frequencia mensal existe no modelo de dados, mas a interface envia frequencia unica e nao implementa cobrancas recorrentes.
+- O status de verificacao de instituicao existe no modelo, mas nao ha fluxo administrativo para validar/aprovar ONGs.
+- Notificacoes, recuperacao de senha e formulario funcional de contato ainda nao estao implementados.
+- O codigo-fonte nao contem testes automatizados dedicados. O schema e atualizado pelo Hibernate (`ddl-auto=update`); nao ha migrations Flyway.
+- A rota de consulta de inscricoes por vaga e publica e sua resposta inclui nome, e-mail e celular do voluntario. O historico de doacoes por campanha tambem precisa de revisao de autorizacao e privacidade.
 
 ## Tecnologias
 
@@ -61,7 +54,11 @@ O projeto esta em desenvolvimento. A aplicacao ja possui os principais fluxos de
 
 - MySQL 8
 
-O projeto ainda utiliza a criacao/atualizacao automatica do schema pelo Hibernate em desenvolvimento. O uso de migrations com Flyway esta planejado.
+### Integracoes
+
+- BrasilAPI para consultas de CEP e CNPJ.
+- Gemini opcional para triagem informativa de imagens de comprovantes.
+- Pix e realizado fora da plataforma; nao ha gateway de pagamento integrado.
 
 ## Estrutura do projeto
 
@@ -78,6 +75,7 @@ solidare/
 │       │   ├── security/     JWT e autenticacao
 │       │   └── service/      Regras de negocio
 │       └── resources/        Configuracoes da aplicacao
+├── docs/          levantamento funcional e base para trabalho academico
 └── frontend/      Interface React/Vite
 	└── src/
 		├── api/              Clientes da API
@@ -101,7 +99,7 @@ solidare/
 2. Copie `backend/src/main/resources/application-example.properties` para `backend/src/main/resources/application-local.properties`.
 3. Preencha a URL, o usuario e a senha do banco.
 
-O arquivo `application-local.properties` nao deve ser versionado. Ele ja esta previsto no `.gitignore` do backend.
+O arquivo `application-local.properties` nao deve ser versionado. Para habilitar a triagem de comprovantes por IA, configure `GEMINI_API_KEY` no ambiente; sem a chave, o fluxo de doacao segue sem analise automatica. O segredo JWT padrao e apenas para desenvolvimento e deve ser substituido antes de implantacao.
 
 ## Executando o backend
 
@@ -118,6 +116,8 @@ Para executar os testes:
 ```bash
 mvn test
 ```
+
+O comando esta disponivel, mas atualmente nao ha testes automatizados dedicados no repositorio.
 
 ## Executando o frontend
 
@@ -148,9 +148,10 @@ npm run preview
 - `/voluntariado` - listagem de vagas
 - `/voluntariado/:id` - detalhe da vaga
 - `/voluntariado/nova` - nova vaga para ONG
+- `/instituicoes` e `/instituicoes/:id` - diretorio, perfis e avaliacoes
 - `/painel` - dashboard da ONG
 - `/perfil` - perfil do doador
-- `/sobre` e `/contato` - paginas institucionais
+- `/sobre` e `/contato` - paginas institucionais; contato sem formulario funcional
 
 ## Principais endpoints
 
@@ -166,19 +167,14 @@ Todos os endpoints usam o prefixo `/api`.
 - `POST /vagas` para criar uma vaga
 - `POST /vagas/{vagaId}/inscricoes` para realizar uma inscricao
 - `GET /inscricoes/minhas` e `GET /inscricoes/ong`
+- `/instituicoes` e endpoints de avaliacoes
 - `GET /conversas` e endpoints de mensagens
+- `/usuarios/me` e endpoints de atualizacao de perfil
 - `GET /dashboard` e `GET /dashboard/publico`
 
-## Contribuindo
+## Proximas prioridades
 
-Antes de abrir uma alteracao:
-
-1. Crie uma branch descrevendo a tarefa.
-2. Execute `mvn test` no backend.
-3. Execute `npm run lint` e `npm run build` no frontend.
-4. Descreva no pull request o que foi alterado e como validar.
-
-Boas primeiras contribuicoes incluem testes para autenticacao e doacoes, melhorias no tratamento de erros da interface, documentacao do ambiente local e implementacao de migrations do banco.
+Testes automatizados, revisao do controle de acesso e privacidade, validacao de prazo e capacidade das vagas, migrations, verificacao institucional, notificacoes, recuperacao de senha e infraestrutura reproduzivel.
 
 ## Licenca
 
