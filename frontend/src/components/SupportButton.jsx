@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { enviarSuporte } from '../api/suporteApi';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,6 +21,7 @@ export default function SupportButton() {
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
   function fechar() {
     setAberto(false);
@@ -29,14 +31,22 @@ export default function SupportButton() {
     setMensagem('');
   }
 
-  function aoEnviar(e) {
+  async function aoEnviar(e) {
     e.preventDefault();
     if (!EMAIL_RE.test(email)) {
       setErro('Informe um e-mail válido.');
       return;
     }
     setErro('');
-    setEnviado(true);
+    setEnviando(true);
+    try {
+      await enviarSuporte(email.trim(), mensagem.trim() || null);
+      setEnviado(true);
+    } catch (err) {
+      setErro(err.message);
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -84,10 +94,11 @@ export default function SupportButton() {
                     value={mensagem}
                     onChange={(e) => setMensagem(e.target.value)}
                     placeholder="Descreva sua solicitação"
+                    maxLength={2000}
                   />
                 </div>
-                <button className="btn btn-fill" type="submit" style={{ width: '100%' }}>
-                  Solicitar suporte
+                <button className="btn btn-fill" type="submit" style={{ width: '100%' }} disabled={enviando}>
+                  {enviando ? 'Enviando...' : 'Solicitar suporte'}
                 </button>
               </form>
             )}

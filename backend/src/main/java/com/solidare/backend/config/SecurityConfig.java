@@ -81,6 +81,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/vagas/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/instituicoes/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/dashboard/publico").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/suporte").permitAll()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider())
