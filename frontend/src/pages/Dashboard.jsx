@@ -11,7 +11,7 @@ import { doacoesPorCampanha } from '../api/doacaoApi';
 import { listarVagasDaOng, buscarVaga, inscricoesPorVaga } from '../api/voluntariadoApi';
 import { formatarMoeda, formatarData, formatarDataCompleta, formatarDataHora, formatarPeriodo, formatarEndereco, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
-import InscricaoDetalheInline from '../components/InscricaoDetalheInline';
+import InscricaoDetalheInline, { ReputacaoVoluntario } from '../components/InscricaoDetalheInline';
 import AtualizacoesCard from '../components/AtualizacoesCard';
 import PrestacaoContasCard from '../components/PrestacaoContasCard';
 
@@ -470,7 +470,7 @@ function VagaDetalheAba({ vagaId, onVoltar }) {
           return (
             <div key={i.id} className="my-item-row">
               <div className="my-item">
-                <span><span style={{ fontSize: 13, fontWeight: 700 }}>{i.voluntarioNome}</span><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
+                <span><span style={{ fontSize: 13, fontWeight: 700, marginRight: 8 }}>{i.voluntarioNome}</span><ReputacaoVoluntario reputacao={i.reputacaoVoluntario} tamanho={11} /><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
                   <button type="button" className="chevron-toggle-btn" aria-label={expandida ? 'Recolher detalhes' : 'Ver detalhes'}

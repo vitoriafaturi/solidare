@@ -40,6 +40,18 @@ export function analisarInscricao(id, decisao, motivo) {
   return apiClient.patch(`/inscricoes/${id}/analise`, { decisao, motivo }).then((res) => res.data);
 }
 
-export function avaliarInscricao(id, avaliacao) {
-  return apiClient.patch(`/inscricoes/${id}/avaliacao`, { avaliacao }).then((res) => res.data);
+export function avaliarInscricao(id, payload) {
+  return apiClient.put(`/inscricoes/${id}/avaliacao`, payload).then((res) => res.data);
+}
+
+export function excluirAvaliacaoInscricao(id) {
+  return apiClient.delete(`/inscricoes/${id}/avaliacao`).then((res) => res.data);
+}
+
+export function listarAvaliacoesDaVaga(vagaId) {
+  return apiClient.get(`/vagas/${vagaId}/avaliacoes`).then((res) => res.data);
+}
+
+export function listarAvaliacoesDoVoluntario(voluntarioId) {
+  return apiClient.get(`/voluntarios/${voluntarioId}/avaliacoes`).then((res) => res.data);
 }

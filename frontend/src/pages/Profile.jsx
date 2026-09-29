@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
@@ -6,9 +7,10 @@ import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import ConversasAba from '../components/ConversasAba';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
-import { minhasInscricoes, avaliarInscricao } from '../api/voluntariadoApi';
-import { formatarMoeda, formatarData, formatarDataHora, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
+import { minhasInscricoes, listarAvaliacoesDoVoluntario } from '../api/voluntariadoApi';
+import { formatarMoeda, formatarData, formatarDataHora, formatarDataCompleta, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
+import { Estrelas, ResumoNotas } from '../components/AvaliacoesInstituicao';
 
 export default function Profile() {
   const { usuario } = useAuth();
@@ -139,65 +141,100 @@ function DoacoesAba() {
   );
 }
 
-function EstrelasAvaliacao({ valor, editavel, onAvaliar }) {
-  return (
-    <span className="stars">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <span
-          key={n}
-          style={{ cursor: editavel ? 'pointer' : 'default' }}
-          onClick={editavel ? () => onAvaliar(n) : undefined}
-        >
-          {n <= valor ? '★' : '☆'}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function VoluntariadoAba() {
+  const { usuario } = useAuth();
   const [inscricoes, setInscricoes] = useState([]);
+  const [reputacao, setReputacao] = useState({ media: null, total: 0, avaliacoes: [] });
   const [carregando, setCarregando] = useState(true);
 
-  function carregar() {
-    setCarregando(true);
-    minhasInscricoes().then(setInscricoes).catch(() => setInscricoes([])).finally(() => setCarregando(false));
-  }
+  useEffect(() => {
+    Promise.all([
+      minhasInscricoes().then(setInscricoes).catch(() => setInscricoes([])),
+      listarAvaliacoesDoVoluntario(usuario.id).then(setReputacao).catch(() => setReputacao({ media: null, total: 0, avaliacoes: [] })),
+    ]).finally(() => setCarregando(false));
+  }, [usuario.id]);
 
-  useEffect(() => { carregar(); }, []);
-
-  async function aoAvaliar(id, nota) {
-    await avaliarInscricao(id, nota);
-    carregar();
-  }
+  const notas = reputacao.avaliacoes.map((a) => ({ nota: a.nota }));
 
   return (
-    <div className="card" style={{ padding: 22 }}>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas inscrições</h3>
-      {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && inscricoes.length === 0 && <p className="muted">Você ainda não se inscreveu em nenhuma vaga.</p>}
-      {!carregando && inscricoes.map((i) => {
-        const rotulo = rotuloStatusInscricao(i.status);
-        return (
-          <div key={i.id} className="my-item-row">
-            <div className="my-item">
-              <span>{i.vagaTitulo}<br /><span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
-              {i.status === 'CONCLUIDA' ? (
-                i.avaliacao
-                  ? <EstrelasAvaliacao valor={i.avaliacao} editavel={false} />
-                  : <EstrelasAvaliacao valor={0} editavel onAvaliar={(nota) => aoAvaliar(i.id, nota)} />
-              ) : (
-                <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+    <>
+      <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 6 }}>Sua reputação como voluntário</h3>
+        <p className="muted" style={{ fontSize: 12.5, margin: '0 0 18px' }}>
+          Avaliações que as instituições deixaram após seus voluntariados. A média é disponibilizada para visualização das instituições.
+        </p>
+        {carregando && <div className="page-loading">Carregando...</div>}
+        {!carregando && (
+          <>
+            <ResumoNotas media={reputacao.media} total={reputacao.total} avaliacoes={notas} />
+            {reputacao.total === 0 && (
+              <p className="muted" style={{ fontSize: 13, margin: '18px 0 0' }}>Você ainda não recebeu avaliações de instituições.</p>
+            )}
+            {reputacao.avaliacoes.length > 0 && (
+              <div className="review-list">
+                {reputacao.avaliacoes.map((a) => (
+                  <div key={a.id} className="review-item">
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>{a.ongNome}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
+                      <Estrelas valor={a.nota} tamanho={13} />
+                      <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
+                      <span className="badge badge-fern review-origem">
+                        <Link to={`/voluntariado/${a.vagaId}`}>{a.vagaTitulo}</Link>
+                      </span>
+                    </div>
+                    {a.comentario && <p className="review-comment">{a.comentario}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="card" style={{ padding: 22 }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas inscrições</h3>
+        {carregando && <div className="page-loading">Carregando...</div>}
+        {!carregando && inscricoes.length === 0 && <p className="muted">Você ainda não se inscreveu em nenhuma vaga.</p>}
+        {!carregando && inscricoes.map((i) => {
+          const rotulo = rotuloStatusInscricao(i.status);
+          return (
+            <div key={i.id} className="my-item-row" style={{ paddingBottom: 12 }}>
+              <div className="my-item">
+                <span>
+                  <Link to={`/voluntariado/${i.vagaId}`} style={{ color: 'inherit' }}>{i.vagaTitulo}</Link><br />
+                  <span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span>
+                </span>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  {i.avaliacaoDoVoluntario && (
+                    <span className="rep-voluntario" title="Sua avaliação da instituição">
+                      <span className="muted">Você avaliou</span>
+                      <Estrelas valor={i.avaliacaoDoVoluntario.nota} tamanho={12} />
+                    </span>
+                  )}
+                  {i.avaliacaoLiberada && !i.avaliacaoDoVoluntario && (
+                    <Link to={`/voluntariado/${i.vagaId}#avaliacoes`} className="btn btn-fill btn-sm">Avaliar instituição</Link>
+                  )}
+                  <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+                </div>
+              </div>
+              {i.status === 'CANCELADA' && i.motivoRecusa && (
+                <p className="muted" style={{ fontSize: 12, padding: '0 16px 2px' }}>
+                  <b>Motivo da recusa:</b> {i.motivoRecusa}
+                </p>
+              )}
+              {i.avaliacaoDaInstituicao && (
+                <div className="inscricao-avaliacao">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <b>Avaliação de {i.ongNome}</b>
+                    <Estrelas valor={i.avaliacaoDaInstituicao.nota} tamanho={13} />
+                  </div>
+                  {i.avaliacaoDaInstituicao.comentario && <p className="review-comment">{i.avaliacaoDaInstituicao.comentario}</p>}
+                </div>
               )}
             </div>
-            {i.status === 'CANCELADA' && i.motivoRecusa && (
-              <p className="muted" style={{ fontSize: 12, padding: '0 16px 14px' }}>
-                <b>Motivo da recusa:</b> {i.motivoRecusa}
-              </p>
-            )}
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

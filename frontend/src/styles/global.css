@@ -145,7 +145,8 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .institution-card-header .institution-photo span{font-size:19px;}
 .institution-card-body{padding:44px 22px 20px;}
 .institution-card-body h3{font-size:16px;margin:0 0 2px;}
-.institution-card-cnpj{font-size:12px;margin-bottom:12px;}
+.institution-card-cnpj{font-size:12px;margin-bottom:8px;}
+.institution-card-rating{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:12px;}
 .institution-card-area{font-size:13px;color:var(--ink);line-height:1.5;margin:0 0 16px;
   display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .institution-card-divider{border-top:1px solid var(--line);margin-bottom:12px;}
@@ -502,6 +503,7 @@ td{border-top:1px solid var(--line);}
 .crumb{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
 .campaign-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;padding:16px 40px 0;}
 .campaign-side{display:flex;flex-direction:column;}
+.campaign-full{grid-column:1 / -1;}
 .campaign-side > * + *{margin-top:20px;}
 .gallery{height:230px;border-radius:22px;background:var(--tea-light);position:relative;
   overflow:hidden;margin-bottom:22px;display:flex;align-items:center;justify-content:center;}
@@ -644,11 +646,13 @@ td{border-top:1px solid var(--line);}
 .review-item{padding:18px 0;}
 .review-item + .review-item{border-top:1px solid var(--line);}
 .review-item-head{display:flex;align-items:center;gap:12px;}
+.review-item-head .chevron-toggle-btn{flex-shrink:0;}
 .review-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--tea);
   display:flex;align-items:center;justify-content:center;}
 .review-avatar img{width:100%;height:100%;object-fit:cover;}
 .review-avatar span{font-family:var(--font-display);font-weight:800;font-size:13px;color:#fff;}
 .review-comment{margin:10px 0 0;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+.review-comment-resumo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);}
 .review-photo-thumb{display:block;margin-top:12px;padding:0;border:none;background:none;cursor:zoom-in;}
 .review-photo-thumb img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block;}
 .review-link-btn{background:none;border:none;padding:0;}
@@ -700,3 +704,12 @@ td{border-top:1px solid var(--line);}
   .auth-brand-copy,.auth-watermark{display:none;}
   .auth-form-side{border-radius:0 0 14px 14px;padding:28px 20px;}
 }
+.review-origem{padding:3px 10px;font-size:11px;max-width:100%;}
+.review-origem a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.review-origem a:hover{text-decoration:underline;}
+.rep-voluntario{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
+.inscricao-avaliacao{margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:12.5px;}
+.inscricao-avaliacao .review-comment{margin-top:6px;font-size:13px;}
+.doacao-detalhe .review-form-wrap{background:var(--white);}
+.review-pagination{margin-top:12px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;}
+.review-pagination button:not(.active){background:var(--bg);}

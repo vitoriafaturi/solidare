@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { listarAvaliacoes, salvarAvaliacao, excluirAvaliacao } from '../api/instituicaoApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
@@ -7,6 +7,7 @@ import { iniciais, formatarDataCompleta } from '../utils/format';
 import ConfirmPopup from './ConfirmPopup';
 
 const NOTAS = [5, 4, 3, 2, 1];
+const AVALIACOES_POR_PAGINA = 5;
 
 export function Estrelas({ valor, tamanho = 14 }) {
   const percentual = Math.max(0, Math.min(5, valor ?? 0)) / 5 * 100;
@@ -18,7 +19,7 @@ export function Estrelas({ valor, tamanho = 14 }) {
   );
 }
 
-function SeletorNota({ valor, onChange }) {
+export function SeletorNota({ valor, onChange }) {
   const [hover, setHover] = useState(null);
   const exibido = hover ?? valor ?? 0;
   return (
@@ -44,7 +45,7 @@ function SeletorNota({ valor, onChange }) {
   );
 }
 
-function AvatarAutor({ nome, fotoUrl }) {
+export function AvatarAutor({ nome, fotoUrl }) {
   const [erro, setErro] = useState(false);
   return (
     <div className="review-avatar">
@@ -55,7 +56,13 @@ function AvatarAutor({ nome, fotoUrl }) {
   );
 }
 
-function FormularioAvaliacao({ inicial, onSalvar, onCancelar }) {
+export function FormularioAvaliacao({
+  inicial,
+  onSalvar,
+  onCancelar,
+  placeholder = 'Conte como foi sua experiência com esta instituição',
+  permitirFoto = true,
+}) {
   const [nota, setNota] = useState(inicial?.nota ?? null);
   const [comentario, setComentario] = useState(inicial?.comentario ?? '');
   const [foto, setFoto] = useState(inicial?.fotoUrl ?? null);
@@ -103,22 +110,24 @@ function FormularioAvaliacao({ inicial, onSalvar, onCancelar }) {
           id="review-comentario"
           rows={3}
           maxLength={1000}
-          placeholder="Conte como foi sua experiência com esta instituição"
+          placeholder={placeholder}
           value={comentario}
           onChange={(e) => setComentario(e.target.value)}
         />
       </div>
-      <div className="field">
-        <label>Foto (opcional)</label>
-        {foto ? (
-          <div className="review-photo-preview">
-            <img src={foto} alt="Pré-visualização da foto da avaliação" />
-            <button type="button" className="link" onClick={() => setFoto(null)}>Remover foto</button>
-          </div>
-        ) : (
-          <input type="file" accept="image/*" onChange={aoEscolherFoto} />
-        )}
-      </div>
+      {permitirFoto && (
+        <div className="field">
+          <label>Foto (opcional)</label>
+          {foto ? (
+            <div className="review-photo-preview">
+              <img src={foto} alt="Pré-visualização da foto da avaliação" />
+              <button type="button" className="link" onClick={() => setFoto(null)}>Remover foto</button>
+            </div>
+          ) : (
+            <input type="file" accept="image/*" onChange={aoEscolherFoto} />
+          )}
+        </div>
+      )}
       {erro && <p className="field-hint field-hint-erro" style={{ marginTop: 0, marginBottom: 12 }}>{erro}</p>}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <button type="submit" className="btn btn-fill btn-sm" disabled={enviando}>
@@ -129,6 +138,115 @@ function FormularioAvaliacao({ inicial, onSalvar, onCancelar }) {
         )}
       </div>
     </form>
+  );
+}
+
+export function ResumoNotas({ media, total, avaliacoes }) {
+  const contagem = Object.fromEntries(NOTAS.map((n) => [n, avaliacoes.filter((a) => a.nota === n).length]));
+  return (
+    <div className="review-summary">
+      <div className="review-summary-score">
+        <div className="review-summary-number">
+          {media != null ? media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–'}
+        </div>
+        <Estrelas valor={media ?? 0} tamanho={18} />
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>
+          {total === 1 ? '1 avaliação' : `${total} avaliações`}
+        </div>
+      </div>
+      <div className="review-bars">
+        {NOTAS.map((n) => (
+          <div key={n} className="review-bar-row">
+            <span>{n}</span>
+            <div className="review-bar">
+              <div style={{ width: total ? `${(contagem[n] / total) * 100}%` : 0 }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Item da lista de avaliações. Avaliações feitas ao fim de um voluntariado mostram a vaga de origem.
+// Começa recolhida (só autor, nota e uma linha do comentário); a seta mostra o comentário completo e a foto.
+export function ItemAvaliacao({ avaliacao: a, propria = false, acoes, mostrarOrigem = true, onExpandirFoto }) {
+  const [expandida, setExpandida] = useState(false);
+  const temConteudo = Boolean(a.comentario || a.fotoUrl);
+  return (
+    <div className="review-item">
+      <div className="review-item-head">
+        <AvatarAutor nome={a.autorNome} fotoUrl={a.autorFotoUrl} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>
+            {a.autorNome}
+            {propria && <span className="badge badge-tea" style={{ marginLeft: 8, padding: '3px 10px', fontSize: 11 }}>Sua avaliação</span>}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
+            <Estrelas valor={a.nota} tamanho={13} />
+            <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
+            {a.vagaId && mostrarOrigem && (
+              <span className="badge badge-fern review-origem">
+                Voluntário · <Link to={`/voluntariado/${a.vagaId}`}>{a.vagaTitulo}</Link>
+              </span>
+            )}
+          </div>
+        </div>
+        {acoes}
+        {temConteudo && (
+          <button type="button" className="chevron-toggle-btn" aria-expanded={expandida}
+            aria-label={expandida ? 'Recolher avaliação' : 'Ver avaliação completa'}
+            onClick={() => setExpandida(!expandida)}>
+            {expandida ? '▼' : '▲'}
+          </button>
+        )}
+      </div>
+      {a.comentario && (
+        <p className={`review-comment${expandida ? '' : ' review-comment-resumo'}`}>{a.comentario}</p>
+      )}
+      {expandida && a.fotoUrl && (
+        <button type="button" className="review-photo-thumb" onClick={() => onExpandirFoto?.(a.fotoUrl)} aria-label="Ampliar foto da avaliação">
+          <img src={a.fotoUrl} alt={`Foto enviada por ${a.autorNome}`} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Lista de avaliações dividida em páginas; a paginação só aparece quando há mais de uma página.
+export function ListaAvaliacoesPaginada({ avaliacoes, renderItem, porPagina = AVALIACOES_POR_PAGINA }) {
+  const [pagina, setPagina] = useState(1);
+  const topoRef = useRef(null);
+  const totalPaginas = Math.max(1, Math.ceil(avaliacoes.length / porPagina));
+
+  // Se a lista encolher (ex.: avaliação excluída), não deixa a página atual ficar vazia.
+  useEffect(() => {
+    if (pagina > totalPaginas) setPagina(totalPaginas);
+  }, [pagina, totalPaginas]);
+
+  function irPara(p) {
+    setPagina(p);
+    topoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const itens = avaliacoes.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
+
+  return (
+    <div ref={topoRef}>
+      <div className="review-list">{itens.map(renderItem)}</div>
+      {totalPaginas > 1 && (
+        <div className="pagination review-pagination">
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
+            <button key={p} type="button" className={p === paginaAtual ? 'active' : ''}
+              aria-label={`Página ${p}`} aria-current={p === paginaAtual ? 'page' : undefined}
+              onClick={() => irPara(p)}>
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -157,9 +275,9 @@ export default function AvaliacoesInstituicao({ instituicaoId, onExpandirFoto, o
   }, [instituicaoId]);
 
   const ehDoador = usuario?.tipo === 'DOADOR';
-  const minhaAvaliacao = ehDoador ? dados.avaliacoes.find((a) => a.autorId === usuario.id) : null;
+  // Avaliações de voluntariado são editadas na página da vaga; aqui só a avaliação direta é editável.
+  const minhaAvaliacao = ehDoador ? dados.avaliacoes.find((a) => a.autorId === usuario.id && !a.inscricaoId) : null;
   const outras = dados.avaliacoes.filter((a) => a !== minhaAvaliacao);
-  const contagem = Object.fromEntries(NOTAS.map((n) => [n, dados.avaliacoes.filter((a) => a.nota === n).length]));
 
   async function aoSalvar(payload) {
     await salvarAvaliacao(instituicaoId, payload);
@@ -181,33 +299,18 @@ export default function AvaliacoesInstituicao({ instituicaoId, onExpandirFoto, o
 
   function renderAvaliacao(a, propria = false) {
     return (
-      <div key={a.id} className="review-item">
-        <div className="review-item-head">
-          <AvatarAutor nome={a.autorNome} fotoUrl={a.autorFotoUrl} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>
-              {a.autorNome}
-              {propria && <span className="badge badge-tea" style={{ marginLeft: 8, padding: '3px 10px', fontSize: 11 }}>Sua avaliação</span>}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-              <Estrelas valor={a.nota} tamanho={13} />
-              <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
-            </div>
+      <ItemAvaliacao
+        key={`${a.inscricaoId ? 'voluntariado' : 'direta'}-${a.id}`}
+        avaliacao={a}
+        propria={propria || (ehDoador && a.autorId === usuario.id)}
+        onExpandirFoto={onExpandirFoto}
+        acoes={propria && (
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button type="button" className="link review-link-btn" onClick={() => setEditando(true)}>Editar</button>
+            <button type="button" className="link review-link-btn" onClick={aoExcluir}>Excluir</button>
           </div>
-          {propria && (
-            <div style={{ display: 'flex', gap: 12 }}>
-              <button type="button" className="link review-link-btn" onClick={() => setEditando(true)}>Editar</button>
-              <button type="button" className="link review-link-btn" onClick={aoExcluir}>Excluir</button>
-            </div>
-          )}
-        </div>
-        {a.comentario && <p className="review-comment">{a.comentario}</p>}
-        {a.fotoUrl && (
-          <button type="button" className="review-photo-thumb" onClick={() => onExpandirFoto?.(a.fotoUrl)} aria-label="Ampliar foto da avaliação">
-            <img src={a.fotoUrl} alt={`Foto enviada por ${a.autorNome}`} />
-          </button>
         )}
-      </div>
+      />
     );
   }
 
@@ -254,34 +357,14 @@ export default function AvaliacoesInstituicao({ instituicaoId, onExpandirFoto, o
         <div className="page-loading" style={{ padding: 30 }}>Carregando avaliações...</div>
       ) : (
         <>
-          <div className="review-summary">
-            <div className="review-summary-score">
-              <div className="review-summary-number">
-                {dados.media != null ? dados.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–'}
-              </div>
-              <Estrelas valor={dados.media ?? 0} tamanho={18} />
-              <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>
-                {dados.total === 1 ? '1 avaliação' : `${dados.total} avaliações`}
-              </div>
-            </div>
-            <div className="review-bars">
-              {NOTAS.map((n) => (
-                <div key={n} className="review-bar-row">
-                  <span>{n}</span>
-                  <div className="review-bar">
-                    <div style={{ width: dados.total ? `${(contagem[n] / dados.total) * 100}%` : 0 }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ResumoNotas media={dados.media} total={dados.total} avaliacoes={dados.avaliacoes} />
 
           <div className="review-user-area">{renderAreaDoUsuario()}</div>
 
           {outras.length === 0 && !minhaAvaliacao && (
             <p className="muted" style={{ fontSize: 13, margin: '18px 0 0' }}>Esta instituição ainda não recebeu avaliações.</p>
           )}
-          {outras.length > 0 && <div className="review-list">{outras.map((a) => renderAvaliacao(a))}</div>}
+          {outras.length > 0 && <ListaAvaliacoesPaginada avaliacoes={outras} renderItem={(a) => renderAvaliacao(a)} />}
         </>
       )}
     </div>

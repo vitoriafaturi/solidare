@@ -2,6 +2,7 @@ package com.solidare.backend.controller;
 
 import com.solidare.backend.dto.*;
 import com.solidare.backend.security.UsuarioPrincipal;
+import com.solidare.backend.service.AvaliacaoInscricaoService;
 import com.solidare.backend.service.VoluntariadoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,12 @@ import java.util.List;
 public class VoluntariadoController {
 
     private final VoluntariadoService voluntariadoService;
+    private final AvaliacaoInscricaoService avaliacaoInscricaoService;
 
-    public VoluntariadoController(VoluntariadoService voluntariadoService) {
+    public VoluntariadoController(VoluntariadoService voluntariadoService,
+                                  AvaliacaoInscricaoService avaliacaoInscricaoService) {
         this.voluntariadoService = voluntariadoService;
+        this.avaliacaoInscricaoService = avaliacaoInscricaoService;
     }
 
     @GetMapping("/vagas")
@@ -82,10 +86,26 @@ public class VoluntariadoController {
         return voluntariadoService.analisar(principal.getUsuario(), id, aprovar, request.motivo());
     }
 
-    @PatchMapping("/inscricoes/{id}/avaliacao")
+    @PutMapping("/inscricoes/{id}/avaliacao")
     public InscricaoResponse avaliar(@AuthenticationPrincipal UsuarioPrincipal principal,
                                       @PathVariable Long id,
-                                      @Valid @RequestBody AvaliacaoRequest request) {
-        return voluntariadoService.avaliar(principal.getUsuario(), id, request.avaliacao());
+                                      @Valid @RequestBody AvaliacaoInstituicaoRequest request) {
+        return avaliacaoInscricaoService.salvar(principal.getUsuario(), id, request);
+    }
+
+    @DeleteMapping("/inscricoes/{id}/avaliacao")
+    public InscricaoResponse excluirAvaliacao(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                               @PathVariable Long id) {
+        return avaliacaoInscricaoService.excluir(principal.getUsuario(), id);
+    }
+
+    @GetMapping("/vagas/{vagaId}/avaliacoes")
+    public AvaliacoesInstituicaoResponse avaliacoesDaVaga(@PathVariable Long vagaId) {
+        return avaliacaoInscricaoService.listarPorVaga(vagaId);
+    }
+
+    @GetMapping("/voluntarios/{voluntarioId}/avaliacoes")
+    public AvaliacoesVoluntarioResponse avaliacoesDoVoluntario(@PathVariable Long voluntarioId) {
+        return avaliacaoInscricaoService.listarPorVoluntario(voluntarioId);
     }
 }

@@ -32,12 +32,14 @@ public class VoluntariadoService {
     private final CategoriaVagaRepository categoriaVagaRepository;
     private final EstadoRepository estadoRepository;
     private final StatusInscricaoRepository statusInscricaoRepository;
+    private final AvaliacaoInscricaoService avaliacaoInscricaoService;
 
     public VoluntariadoService(VagaVoluntariadoRepository vagaRepository, InscricaoRepository inscricaoRepository,
                                 OngRepository ongRepository, DoadorRepository doadorRepository,
                                 CategoriaVagaRepository categoriaVagaRepository,
                                 EstadoRepository estadoRepository,
-                                StatusInscricaoRepository statusInscricaoRepository) {
+                                StatusInscricaoRepository statusInscricaoRepository,
+                                AvaliacaoInscricaoService avaliacaoInscricaoService) {
         this.vagaRepository = vagaRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.ongRepository = ongRepository;
@@ -45,6 +47,7 @@ public class VoluntariadoService {
         this.categoriaVagaRepository = categoriaVagaRepository;
         this.estadoRepository = estadoRepository;
         this.statusInscricaoRepository = statusInscricaoRepository;
+        this.avaliacaoInscricaoService = avaliacaoInscricaoService;
     }
 
     public List<VagaResponse> listarVagas(String categoria) {
@@ -168,25 +171,19 @@ public class VoluntariadoService {
                 .horarioFim(horarioFim)
                 .observacoes(observacoes)
                 .build();
-        return InscricaoResponse.from(inscricaoRepository.save(inscricao));
+        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
     }
 
     public List<InscricaoResponse> minhasInscricoes(Long voluntarioId) {
-        return inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(voluntarioId).stream()
-                .map(InscricaoResponse::from)
-                .collect(Collectors.toList());
+        return avaliacaoInscricaoService.montar(inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(voluntarioId));
     }
 
     public List<InscricaoResponse> inscricoesPorOng(Long ongId) {
-        return inscricaoRepository.findByVagaOngId(ongId).stream()
-                .map(InscricaoResponse::from)
-                .collect(Collectors.toList());
+        return avaliacaoInscricaoService.montar(inscricaoRepository.findByVagaOngId(ongId));
     }
 
     public List<InscricaoResponse> inscricoesPorVaga(Long vagaId) {
-        return inscricaoRepository.findByVagaId(vagaId).stream()
-                .map(InscricaoResponse::from)
-                .collect(Collectors.toList());
+        return avaliacaoInscricaoService.montar(inscricaoRepository.findByVagaId(vagaId));
     }
 
     @Transactional
@@ -213,7 +210,7 @@ public class VoluntariadoService {
             inscricao.setStatus(cancelada);
             inscricao.setMotivoRecusa(motivo);
         }
-        return InscricaoResponse.from(inscricaoRepository.save(inscricao));
+        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
     }
 
     @Transactional
@@ -226,21 +223,7 @@ public class VoluntariadoService {
         StatusInscricao novoStatus = statusInscricaoRepository.findByNome(novoStatusNome)
                 .orElseThrow(() -> new BusinessException("Status invalido: " + novoStatusNome));
         inscricao.setStatus(novoStatus);
-        return InscricaoResponse.from(inscricaoRepository.save(inscricao));
-    }
-
-    @Transactional
-    public InscricaoResponse avaliar(Usuario usuario, Long inscricaoId, Integer nota) {
-        Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inscricao nao encontrada: " + inscricaoId));
-        if (!inscricao.getVoluntario().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta inscricao nao pertence a voce");
-        }
-        if (!StatusInscricao.CONCLUIDA.equals(inscricao.getStatus().getNome())) {
-            throw new BusinessException("Somente voluntariados concluidos podem ser avaliados");
-        }
-        inscricao.setAvaliacao(nota);
-        return InscricaoResponse.from(inscricaoRepository.save(inscricao));
+        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
     }
 
     private Estado resolverEstado(String sigla) {

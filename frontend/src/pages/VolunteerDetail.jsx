@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo, iniciais } from '../utils/format';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
+import AvaliacoesVaga from '../components/AvaliacoesVaga';
 
 function ClockIcon() {
   return (
@@ -43,11 +44,19 @@ export default function VolunteerDetail() {
   const [popup, setPopup] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [chatAberto, setChatAberto] = useState(false);
+  const [fotoExpandida, setFotoExpandida] = useState(null);
 
   useEffect(() => {
     setCarregando(true);
     buscarVaga(id).then(setVaga).catch(() => setVaga(null)).finally(() => setCarregando(false));
   }, [id]);
+
+  // Links do perfil ("Avaliar instituição") abrem a página já na seção de avaliações.
+  useEffect(() => {
+    if (!carregando && vaga && location.hash === '#avaliacoes') {
+      document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [carregando, vaga, location.hash]);
 
   const ehInstituicao = usuario?.tipo === 'ONG';
   const minHorario = paraInputDataHora(vaga?.periodoInicio);
@@ -168,6 +177,13 @@ export default function VolunteerDetail() {
             <span>{vagasPreenchidas} de {totalVagas} vagas preenchidas</span>
           </div>
 
+          {ehInstituicao ? (
+            <p className="muted" style={{ fontSize: 13, margin: '18px 0 0' }}>
+              {vaga.ongId === usuario.id
+                ? 'Esta é uma vaga da sua instituição. As inscrições são gerenciadas no seu painel.'
+                : 'Perfis de instituição podem apenas visualizar detalhes da vaga.'}
+            </p>
+          ) : (
           <form onSubmit={aoInscrever}>
             <div className="field-row" style={{ marginTop: 18 }}>
               <div className="field">
@@ -177,7 +193,6 @@ export default function VolunteerDetail() {
                   value={horarioInicio}
                   min={minHorario}
                   max={maxHorario}
-                  disabled={ehInstituicao}
                   onChange={(e) => setHorarioInicio(e.target.value)}
                 />
               </div>
@@ -188,7 +203,6 @@ export default function VolunteerDetail() {
                   value={horarioFim}
                   min={horarioInicio || minHorario}
                   max={maxHorario}
-                  disabled={ehInstituicao}
                   onChange={(e) => setHorarioFim(e.target.value)}
                 />
               </div>
@@ -200,20 +214,20 @@ export default function VolunteerDetail() {
                 rows={3}
                 placeholder="Conte um pouco sobre você, experiência prévia ou outro detalhe relevante"
                 value={observacoes}
-                disabled={ehInstituicao}
                 onChange={(e) => setObservacoes(e.target.value)}
               />
             </div>
 
-            {ehInstituicao && (
-              <div className="alert alert-error">Perfis de instituição não podem se inscrever em vagas de voluntariado.</div>
-            )}
-
-            <button className="btn btn-blush" style={{ width: '100%' }} type="submit" disabled={enviando || ehInstituicao}>
+            <button className="btn btn-blush" style={{ width: '100%' }} type="submit" disabled={enviando}>
               {enviando ? 'Enviando...' : 'Quero ajudar'}
             </button>
           </form>
+          )}
         </div>
+        </div>
+
+        <div className="campaign-full">
+          <AvaliacoesVaga vagaId={vaga.id} onExpandirFoto={setFotoExpandida} />
         </div>
       </div>
       <Footer />
@@ -226,6 +240,17 @@ export default function VolunteerDetail() {
       />
 
       {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
+
+      {fotoExpandida && (
+        <div className="image-lightbox" onClick={() => setFotoExpandida(null)}>
+          <div className="image-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="image-lightbox-close" aria-label="Fechar" onClick={() => setFotoExpandida(null)}>
+              ✕
+            </button>
+            <img src={fotoExpandida} alt="Foto ampliada" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

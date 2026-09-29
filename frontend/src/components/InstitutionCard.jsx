@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { iniciais } from '../utils/format';
+import { Estrelas } from './AvaliacoesInstituicao';
 
 export default function InstitutionCard({ instituicao }) {
   const navigate = useNavigate();
@@ -20,6 +21,17 @@ export default function InstitutionCard({ instituicao }) {
       <div className="institution-card-body">
         <h3>{instituicao.nome}</h3>
         <div className="muted institution-card-cnpj">{instituicao.cnpj}</div>
+        <div className="institution-card-rating">
+          {instituicao.totalAvaliacoes > 0 ? (
+            <>
+              <b>{instituicao.mediaAvaliacoes.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+              <Estrelas valor={instituicao.mediaAvaliacoes} tamanho={13} />
+              <span className="muted">({instituicao.totalAvaliacoes})</span>
+            </>
+          ) : (
+            <span className="muted">Sem avaliações</span>
+          )}
+        </div>
         {instituicao.areaAtuacao && <p className="institution-card-area">{instituicao.areaAtuacao}</p>}
         <div className="institution-card-divider" />
         <div className="institution-card-footer">

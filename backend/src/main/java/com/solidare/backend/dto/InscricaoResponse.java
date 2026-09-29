@@ -1,5 +1,6 @@
 package com.solidare.backend.dto;
 
+import com.solidare.backend.model.AvaliacaoInscricao;
 import com.solidare.backend.model.Inscricao;
 
 import java.time.LocalDateTime;
@@ -16,21 +17,34 @@ public record InscricaoResponse(
         String voluntarioEmail,
         String voluntarioCelular,
         String status,
-        Integer avaliacao,
         LocalDateTime horarioInicio,
         LocalDateTime horarioFim,
         String observacoes,
         String motivoRecusa,
-        LocalDateTime criadaEm
+        LocalDateTime criadaEm,
+        boolean avaliacaoLiberada,
+        AvaliacaoResumo avaliacaoDoVoluntario,
+        AvaliacaoResumo avaliacaoDaInstituicao,
+        ResumoAvaliacoes reputacaoVoluntario
 ) {
-    public static InscricaoResponse from(Inscricao i) {
+    /** Nota/comentario que uma das partes deixou sobre a outra ao fim do voluntariado. */
+    public record AvaliacaoResumo(Integer nota, String comentario, String fotoUrl, LocalDateTime criadaEm) {
+        static AvaliacaoResumo de(AvaliacaoInscricao a) {
+            return a == null ? null : new AvaliacaoResumo(a.getNota(), a.getComentario(), a.getFotoUrl(), a.getCriadaEm());
+        }
+    }
+
+    public static InscricaoResponse from(Inscricao i, boolean avaliacaoLiberada, AvaliacaoInscricao doVoluntario,
+                                         AvaliacaoInscricao daInstituicao, ResumoAvaliacoes reputacaoVoluntario) {
         return new InscricaoResponse(
                 i.getId(), i.getVaga().getId(), i.getVaga().getTitulo(),
                 i.getVaga().getOng().getId(), i.getVaga().getOng().getUsuario().getNome(),
                 i.getVoluntario().getId(), i.getVoluntario().getUsuario().getNome(), i.getVoluntario().getUsuario().getFotoUrl(),
                 i.getVoluntario().getUsuario().getEmail(), i.getVoluntario().getUsuario().getCelular(),
-                i.getStatus().getNome(), i.getAvaliacao(), i.getHorarioInicio(), i.getHorarioFim(),
-                i.getObservacoes(), i.getMotivoRecusa(), i.getCriadaEm()
+                i.getStatus().getNome(), i.getHorarioInicio(), i.getHorarioFim(),
+                i.getObservacoes(), i.getMotivoRecusa(), i.getCriadaEm(),
+                avaliacaoLiberada, AvaliacaoResumo.de(doVoluntario), AvaliacaoResumo.de(daInstituicao),
+                reputacaoVoluntario
         );
     }
 }

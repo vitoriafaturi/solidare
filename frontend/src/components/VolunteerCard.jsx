@@ -69,8 +69,9 @@ export default function VolunteerCard({ vaga }) {
         <div className="muted" style={{ fontSize: 12, margin: '8px 0 16px' }}>
           {vagasPreenchidas} de {totalVagas} vagas preenchidas
         </div>
-        <button className="btn btn-fill" onClick={aoQuererAjudar} disabled={ehInstituicao} title={ehInstituicao ? 'Perfis de instituição não podem se inscrever em vagas de voluntariado' : undefined}>
-          {ehInstituicao ? 'Somente doadores' : 'Quero ajudar'}
+        {/* Instituições não se inscrevem, mas podem abrir a vaga para ver detalhes e avaliações. */}
+        <button className={`btn ${ehInstituicao ? 'btn-line' : 'btn-fill'}`} onClick={aoQuererAjudar}>
+          {ehInstituicao ? 'Ver detalhes' : 'Quero ajudar'}
         </button>
       </div>
     </div>

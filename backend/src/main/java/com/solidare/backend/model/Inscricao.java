@@ -34,8 +34,6 @@ public class Inscricao {
     @JoinColumn(name = "status_id", nullable = false)
     private StatusInscricao status;
 
-    private Integer avaliacao;
-
     private LocalDateTime horarioInicio;
 
     private LocalDateTime horarioFim;
