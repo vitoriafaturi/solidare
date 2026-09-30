@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import { buscarInstituicao } from '../api/instituicaoApi';
 import { listarCampanhasDaOng } from '../api/campanhaApi';
 import { listarVagasDaOng } from '../api/voluntariadoApi';
-import { iniciais, formatarDataCompleta } from '../utils/format';
+import { iniciais, formatarDataCompleta, formatarMoeda, formatarData } from '../utils/format';
 import AvaliacoesInstituicao, { Estrelas } from '../components/AvaliacoesInstituicao';
 
 function ExpandIcon() {
@@ -110,8 +110,11 @@ export default function InstitutionDetail() {
         </div>
 
         <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flexWrap: 'wrap', marginBottom: 20 }}>
-          <div className="card" style={{ flex: '1 1 420px', padding: 26 }}>
-            <h3 style={{ fontSize: 15, margin: '0 0 16px' }}>Dados da instituição</h3>
+          <div className="card" style={{ flex: '1 1 420px', padding: 0, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--ink)', padding: '16px 22px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Dados da instituição</h3>
+            </div>
+            <div style={{ padding: 22 }}>
             {instituicao.responsavelNome && (
               <div className="field">
                 <label>Nome do responsável</label>
@@ -140,12 +143,13 @@ export default function InstitutionDetail() {
                 </div>
               </div>
             )}
+            </div>
           </div>
 
           {fotosComplementares.length > 0 && (
-            <div className="card" style={{ flex: '3 1 480px', padding: 26, display: 'flex', flexDirection: 'column' }}>
+            <div className="card" style={{ flex: '2 1 400px', padding: 26, display: 'flex', flexDirection: 'column', alignSelf: 'flex-start' }}>
               <h3 style={{ fontSize: 15, margin: '0 0 16px' }}>Fotos</h3>
-              <div className="carousel" style={{ flex: 1 }}>
+              <div className="carousel" style={{ height: 220 }}>
                 <button className="carousel-arrow carousel-arrow-left" aria-label="Anterior" onClick={() => rolarFotos(-1)}>‹</button>
                 <div className="photo-row" ref={fotosRowRef} style={{ height: '100%' }}>
                   {fotosComplementares.map((fotoComplementar, indice) => (
@@ -154,7 +158,7 @@ export default function InstitutionDetail() {
                         src={fotoComplementar}
                         alt={`Foto complementar ${indice + 1} da instituição`}
                         className="qr-image"
-                        style={{ width: '100%', maxWidth: 'none', height: '100%', minHeight: 200, objectFit: 'cover' }}
+                        style={{ width: '100%', maxWidth: 'none', height: '100%', objectFit: 'cover' }}
                       />
                       <button
                         type="button"
@@ -171,6 +175,62 @@ export default function InstitutionDetail() {
               </div>
             </div>
           )}
+        </div>
+
+        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
+          <div className="card" style={{ flex: '1 1 380px', padding: 0, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Campanhas</h3>
+            </div>
+            <div style={{ padding: 22 }}>
+            {campanhas.length === 0 ? (
+              <div className="muted" style={{ fontSize: 13 }}>Nenhuma campanha cadastrada.</div>
+            ) : (
+              <ul className="institution-activity-list">
+                {campanhas.map((c) => (
+                  <li key={c.id}>
+                    <Link to={`/campanhas/${c.id}`}>
+                      <span className="institution-activity-title">{c.titulo}</span>
+                      <span className="muted">
+                        {formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}
+                      </span>
+                    </Link>
+                    <span className={`badge ${c.status === 'ATIVA' ? 'badge-fern' : 'badge-tea'}`}>
+                      {c.status === 'ATIVA' ? 'Ativa' : 'Encerrada'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            </div>
+          </div>
+
+          <div className="card" style={{ flex: '1 1 380px', padding: 0, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Voluntariados</h3>
+            </div>
+            <div style={{ padding: 22 }}>
+            {vagas.length === 0 ? (
+              <div className="muted" style={{ fontSize: 13 }}>Nenhum voluntariado cadastrado.</div>
+            ) : (
+              <ul className="institution-activity-list">
+                {vagas.map((v) => (
+                  <li key={v.id}>
+                    <Link to={`/voluntariado/${v.id}`}>
+                      <span className="institution-activity-title">{v.titulo}</span>
+                      <span className="muted">
+                        {[v.cidade, v.periodoInicio && formatarData(v.periodoInicio)].filter(Boolean).join(' · ')}
+                      </span>
+                    </Link>
+                    {v.totalVagas != null && (
+                      <span className="badge badge-tea">{v.vagasPreenchidas ?? 0}/{v.totalVagas} vagas</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            </div>
+          </div>
         </div>
 
         <AvaliacoesInstituicao

@@ -155,6 +155,15 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .institution-card-link{background:none;border:none;padding:0;font-size:13px;font-weight:700;
   color:var(--fern-dark);white-space:nowrap;}
 .institution-card-link:hover{color:var(--fern);}
+.institution-activity-list{list-style:none;margin:0;padding:0 6px 0 0;max-height:150px;overflow-y:auto;}
+.institution-activity-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 0;border-top:1px solid var(--line);}
+.institution-activity-list li:first-child{border-top:none;padding-top:0;}
+.institution-activity-list a{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;}
+.institution-activity-title{font-size:13.5px;font-weight:700;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.institution-activity-list a:hover .institution-activity-title{color:var(--fern-dark);}
+.institution-activity-list .badge{flex-shrink:0;}
 .institution-marquee{overflow:hidden;position:relative;
   mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);
   -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);}
