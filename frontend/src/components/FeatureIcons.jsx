@@ -11,22 +11,29 @@ export function DonationIcon() {
   );
 }
 
-export function ParticipateIcon() {
-  return (
-    <svg viewBox="0 0 70 70">
-      <circle cx="26" cy="24" r="9" fill="none" stroke="#8B7355" strokeWidth="7" />
-      <circle cx="46" cy="24" r="9" fill="none" stroke="#452715" strokeWidth="7" />
-      <path d="M10 58c0-10 8-17 16-17s16 7 16 17" fill="none" stroke="#8B7355" strokeWidth="7" strokeLinecap="round" />
-      <path d="M30 58c0-10 8-17 16-17s16 7 16 17" fill="none" stroke="#452715" strokeWidth="7" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function TransformIcon() {
   return (
     <svg viewBox="0 0 70 70">
       <path d="M10 50L28 32L40 44L60 20" fill="none" stroke="#5C3821" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M46 20H60V34" fill="none" stroke="#6E5A42" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function HandshakeIcon() {
+  return (
+    <svg viewBox="0 0 70 70">
+      <g transform="translate(6.2,6) scale(2.4)" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke="#8B7355">
+          <path d="M3 3 2 14l6.47 6.47a1 1 0 1 0 3-3" />
+          <path d="M3 4h8" />
+        </g>
+        <g stroke="#452715">
+          <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+          <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+          <path d="m21 3 1 11h-2" />
+        </g>
+      </g>
     </svg>
   );
 }

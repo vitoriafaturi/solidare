@@ -6,7 +6,7 @@ import CampaignCard from '../components/CampaignCard';
 import VolunteerCard from '../components/VolunteerCard';
 import InstitutionAvatarItem from '../components/InstitutionAvatarItem';
 import LogoMark from '../components/Logo';
-import { DonationIcon, ParticipateIcon, TransformIcon } from '../components/FeatureIcons';
+import { DonationIcon, HandshakeIcon, TransformIcon } from '../components/FeatureIcons';
 import { listarDestaques } from '../api/campanhaApi';
 import { listarVagas } from '../api/voluntariadoApi';
 import { listarInstituicoes } from '../api/instituicaoApi';
@@ -18,7 +18,7 @@ const INSTITUICOES_MIN_PARA_GIRAR = 8;
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
   { title: 'Doe', text: 'Escolha campanhas de doação em diversas áreas, como saúde, educação, proteção animal e muito mais. Contribua de forma prática e segura via PIX e acompanhe o impacto da sua doação com total transparência. ', Icon: DonationIcon },
-  { title: 'Participe', text: 'Acompanhe as oportunidades de voluntariado disponíveis e escolha aquela que melhor se adequa às suas preferências e disponibilidade. Após sua participação, deixe uma avaliação para contribuir com a experiência de outros interessados.', Icon: ParticipateIcon },
+  { title: 'Participe', text: 'Acompanhe as oportunidades de voluntariado disponíveis e escolha aquela que melhor se adequa às suas preferências e disponibilidade. Após sua participação, deixe uma avaliação para contribuir com a experiência de outros interessados.', Icon: HandshakeIcon },
   { title: 'Transforme', text: 'Acompanhe o impacto real gerado pelas suas doações e horas de voluntariado na vida de pessoas e comunidades. Veja relatórios de resultados das ONGs parceiras e inspire outras pessoas a também fazerem parte dessa transformação.', Icon: TransformIcon },
 ];
 
