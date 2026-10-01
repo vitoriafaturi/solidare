@@ -10,7 +10,6 @@ import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DoadorRepository;
 import com.solidare.backend.repository.FrequenciaDoacaoRepository;
 import com.solidare.backend.repository.InscricaoRepository;
-import com.solidare.backend.repository.StatusCampanhaRepository;
 import com.solidare.backend.repository.StatusDoacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,14 +26,12 @@ public class DoacaoService {
     private final InscricaoRepository inscricaoRepository;
     private final CampanhaService campanhaService;
     private final DoadorRepository doadorRepository;
-    private final StatusCampanhaRepository statusCampanhaRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
     private final ComprovanteVerificacaoService comprovanteVerificacaoService;
 
     public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
-                          StatusCampanhaRepository statusCampanhaRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
                           FrequenciaDoacaoRepository frequenciaDoacaoRepository,
                           ComprovanteVerificacaoService comprovanteVerificacaoService) {
@@ -42,7 +39,6 @@ public class DoacaoService {
         this.inscricaoRepository = inscricaoRepository;
         this.campanhaService = campanhaService;
         this.doadorRepository = doadorRepository;
-        this.statusCampanhaRepository = statusCampanhaRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
         this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
         this.comprovanteVerificacaoService = comprovanteVerificacaoService;
@@ -51,21 +47,21 @@ public class DoacaoService {
     @Transactional
     public DoacaoResponse doar(Usuario usuario, DoacaoCreateRequest request) {
         Doador doador = doadorRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Apenas doadores podem realizar doacoes"));
+                .orElseThrow(() -> new BusinessException("Apenas doadores podem realizar doações"));
 
         Campanha campanha = campanhaService.buscarEntidade(request.campanhaId());
-        if (!StatusCampanha.ATIVA.equals(campanha.getStatus().getNome())) {
-            throw new BusinessException("Esta campanha nao esta mais aceitando doacoes");
+        if (!StatusCampanha.ATIVA.equals(campanha.getStatus().getNome()) || CampanhaService.prazoVencido(campanha)) {
+            throw new BusinessException("Esta campanha não está mais aceitando doações");
         }
         if (campanha.getOng().getId().equals(doador.getId())) {
-            throw new BusinessException("Uma instituicao nao pode doar para a propria campanha");
+            throw new BusinessException("Uma instituição não pode doar para a própria campanha");
         }
 
         String nomeFrequencia = request.frequencia() != null ? request.frequencia() : FrequenciaDoacao.UNICA;
         FrequenciaDoacao frequencia = frequenciaDoacaoRepository.findByNome(nomeFrequencia)
-                .orElseThrow(() -> new BusinessException("Frequencia invalida: " + nomeFrequencia));
+                .orElseThrow(() -> new BusinessException("Frequência inválida: " + nomeFrequencia));
         StatusDoacao pendente = statusDoacaoRepository.findByNome(StatusDoacao.PENDENTE)
-                .orElseThrow(() -> new IllegalStateException("Status PENDENTE nao cadastrado"));
+                .orElseThrow(() -> new IllegalStateException("Status PENDENTE não cadastrado"));
 
         ComprovanteVerificacaoService.Resultado verificacao =
                 comprovanteVerificacaoService.verificar(request.comprovanteUrl());
@@ -88,33 +84,32 @@ public class DoacaoService {
     @Transactional
     public DoacaoResponse analisar(Usuario usuario, Long doacaoId, boolean aprovar, String justificativa) {
         Doacao doacao = doacaoRepository.findById(doacaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Doacao nao encontrada: " + doacaoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Doação não encontrada: " + doacaoId));
         if (!doacao.getCampanha().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta doacao nao pertence a sua instituicao");
+            throw new BusinessException("Esta doação não pertence à sua instituição");
         }
         if (!StatusDoacao.PENDENTE.equals(doacao.getStatus().getNome())) {
-            throw new BusinessException("Esta doacao ja foi analisada");
+            throw new BusinessException("Esta doação já foi analisada");
         }
 
         if (aprovar) {
             StatusDoacao confirmada = statusDoacaoRepository.findByNome(StatusDoacao.CONFIRMADA)
-                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA nao cadastrado"));
+                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA não cadastrado"));
             doacao.setStatus(confirmada);
             doacao.setAnalisadaEm(LocalDateTime.now());
 
             Campanha campanha = doacao.getCampanha();
             campanha.setValorArrecadado(campanha.getValorArrecadado().add(doacao.getValor()));
-            if (campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
-                StatusCampanha encerrada = statusCampanhaRepository.findByNome(StatusCampanha.ENCERRADA)
-                        .orElseThrow(() -> new IllegalStateException("Status ENCERRADA nao cadastrado"));
-                campanha.setStatus(encerrada);
+            if (StatusCampanha.ATIVA.equals(campanha.getStatus().getNome())
+                    && campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
+                campanhaService.encerrar(campanha);
             }
         } else {
             if (justificativa == null || justificativa.isBlank()) {
                 throw new BusinessException("Informe a justificativa da recusa");
             }
             StatusDoacao recusada = statusDoacaoRepository.findByNome(StatusDoacao.RECUSADA)
-                    .orElseThrow(() -> new IllegalStateException("Status RECUSADA nao cadastrado"));
+                    .orElseThrow(() -> new IllegalStateException("Status RECUSADA não cadastrado"));
             doacao.setStatus(recusada);
             doacao.setJustificativaRecusa(justificativa);
             doacao.setAnalisadaEm(LocalDateTime.now());

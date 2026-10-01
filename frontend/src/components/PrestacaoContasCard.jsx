@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { adicionarDocumento } from '../api/campanhaApi';
-import { formatarData, formatarMoeda } from '../utils/format';
+import { formatarData, formatarMoeda, dataLocalIso } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import { mascaraMoeda, moedaParaNumero } from '../utils/mascaras';
 
 export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar = true, embutido = false }) {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
-  const [data, setData] = useState(() => new Date().toISOString().slice(0, 10));
+  const [data, setData] = useState(() => dataLocalIso());
   const [imagemUrl, setImagemUrl] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -27,9 +28,13 @@ export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar
   }
 
   async function enviar() {
-    const valorNumerico = Number(valor);
-    if (!descricao.trim() || !valor || valorNumerico <= 0 || !data) {
+    const valorNumerico = moedaParaNumero(valor);
+    if (!descricao.trim() || valorNumerico <= 0 || !data) {
       setErro('Preencha a descrição, o valor e a data do documento.');
+      return;
+    }
+    if (data > dataLocalIso()) {
+      setErro('A data do documento não pode ser futura.');
       return;
     }
     setEnviando(true);
@@ -93,9 +98,9 @@ export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar
           <input value={descricao} onChange={(e) => setDescricao(e.target.value)}
             placeholder="Ex: Nota fiscal — telhas e estrutura" />
           <label style={{ marginTop: 10 }}>Valor (R$)</label>
-          <input type="number" min="0.01" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} />
+          <input inputMode="numeric" placeholder="R$ 0,00" value={valor} onChange={(e) => setValor(mascaraMoeda(e.target.value))} />
           <label style={{ marginTop: 10 }}>Data</label>
-          <input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          <input type="date" value={data} max={dataLocalIso()} onChange={(e) => setData(e.target.value)} />
           <label style={{ marginTop: 10 }}>Anexar imagem (opcional)</label>
           <input type="file" accept="image/*" onChange={aoSelecionarImagem} />
           {imagemUrl && <img src={imagemUrl} alt="Prévia do anexo" className="image-field-preview" />}

@@ -114,7 +114,7 @@ public class AvaliacaoInscricaoService {
     @Transactional(readOnly = true)
     public AvaliacoesInstituicaoResponse listarPorVaga(Long vagaId) {
         if (!vagaRepository.existsById(vagaId)) {
-            throw new ResourceNotFoundException("Vaga nao encontrada: " + vagaId);
+            throw new ResourceNotFoundException("Vaga não encontrada: " + vagaId);
         }
         List<AvaliacaoInstituicaoResponse> avaliacoes =
                 avaliacaoRepository.findByInscricaoVagaIdAndAutorTipoOrderByCriadaEmDesc(vagaId, TipoUsuario.DOADOR).stream()
@@ -129,7 +129,7 @@ public class AvaliacaoInscricaoService {
     @Transactional(readOnly = true)
     public AvaliacoesVoluntarioResponse listarPorVoluntario(Long voluntarioId) {
         if (!doadorRepository.existsById(voluntarioId)) {
-            throw new ResourceNotFoundException("Voluntario nao encontrado: " + voluntarioId);
+            throw new ResourceNotFoundException("Voluntário não encontrado: " + voluntarioId);
         }
         List<AvaliacaoVoluntarioResponse> avaliacoes =
                 avaliacaoRepository.findByInscricaoVoluntarioIdAndAutorTipoOrderByCriadaEmDesc(voluntarioId, TipoUsuario.ONG).stream()
@@ -147,7 +147,7 @@ public class AvaliacaoInscricaoService {
         Inscricao inscricao = buscarInscricao(inscricaoId);
         String autorTipo = validarAutor(usuario, inscricao);
         if (!avaliacaoLiberada(inscricao)) {
-            throw new BusinessException("A avaliacao fica disponivel apos o termino do voluntariado");
+            throw new BusinessException("A avaliação fica disponível após o término do voluntariado");
         }
 
         AvaliacaoInscricao avaliacao = avaliacaoRepository.findByInscricaoIdAndAutorTipo(inscricaoId, autorTipo)
@@ -168,7 +168,7 @@ public class AvaliacaoInscricaoService {
         Inscricao inscricao = buscarInscricao(inscricaoId);
         String autorTipo = validarAutor(usuario, inscricao);
         AvaliacaoInscricao avaliacao = avaliacaoRepository.findByInscricaoIdAndAutorTipo(inscricaoId, autorTipo)
-                .orElseThrow(() -> new ResourceNotFoundException("Avaliacao nao encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Avaliação não encontrada"));
         avaliacaoRepository.delete(avaliacao);
         avaliacaoRepository.flush();
         return montar(inscricao);
@@ -176,7 +176,7 @@ public class AvaliacaoInscricaoService {
 
     private Inscricao buscarInscricao(Long inscricaoId) {
         return inscricaoRepository.findById(inscricaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inscricao nao encontrada: " + inscricaoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Inscrição não encontrada: " + inscricaoId));
     }
 
     private String validarAutor(Usuario usuario, Inscricao inscricao) {
@@ -187,7 +187,7 @@ public class AvaliacaoInscricaoService {
         if (TipoUsuario.ONG.equals(tipo) && inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
             return TipoUsuario.ONG;
         }
-        throw new BusinessException("Esta inscricao nao pertence a voce");
+        throw new BusinessException("Esta inscrição não pertence a você");
     }
 
     private Map<Long, ResumoAvaliacoes> agrupar(List<Object[]> linhas) {

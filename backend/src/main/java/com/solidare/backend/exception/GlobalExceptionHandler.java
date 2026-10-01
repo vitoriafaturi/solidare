@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex) {
-        return build(HttpStatus.UNAUTHORIZED, "E-mail ou senha invalidos", null);
+        return build(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos", null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
             campos.put(erro.getField(), erro.getDefaultMessage());
         }
-        return build(HttpStatus.BAD_REQUEST, "Dados invalidos", campos);
+        return build(HttpStatus.BAD_REQUEST, "Dados inválidos", campos);
     }
 
     @ExceptionHandler(Exception.class)

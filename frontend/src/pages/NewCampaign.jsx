@@ -5,6 +5,8 @@ import Footer from '../components/Footer';
 import ConfirmPopup from '../components/ConfirmPopup';
 import { criarCampanha } from '../api/campanhaApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import { hojeMaisDias } from '../utils/format';
+import { mascaraMoeda, moedaParaNumero } from '../utils/mascaras';
 
 const CATEGORIAS = ['Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação'];
 
@@ -52,9 +54,18 @@ export default function NewCampaign() {
       setPopup({ tipo: 'erro', mensagem: 'Anexe o QR Code Pix da instituição.' });
       return;
     }
+    const meta = moedaParaNumero(form.metaValor);
+    if (meta < 1) {
+      setPopup({ tipo: 'erro', mensagem: 'Informe uma meta a partir de R$ 1,00.' });
+      return;
+    }
+    if (form.prazo && form.prazo < hojeMaisDias(1)) {
+      setPopup({ tipo: 'erro', mensagem: 'O prazo da campanha deve ser uma data futura.' });
+      return;
+    }
     setEnviando(true);
     try {
-      await criarCampanha({ ...form, metaValor: Number(form.metaValor), prazo: form.prazo || null });
+      await criarCampanha({ ...form, metaValor: meta, prazo: form.prazo || null });
       setPopup({ tipo: 'sucesso', mensagem: 'Campanha publicada com sucesso!' });
     } catch (e) {
       setPopup({ tipo: 'erro', mensagem: e.message });
@@ -95,12 +106,12 @@ export default function NewCampaign() {
               </div>
               <div className="field">
                 <label>Meta (R$)</label>
-                <input required type="number" min="1" value={form.metaValor} onChange={(e) => atualizarCampo('metaValor', e.target.value)} />
+                <input required inputMode="numeric" placeholder="R$ 0,00" value={form.metaValor} onChange={(e) => atualizarCampo('metaValor', mascaraMoeda(e.target.value))} />
               </div>
             </div>
             <div className="field">
               <label>Prazo para encerramento (opcional)</label>
-              <input type="date" value={form.prazo} onChange={(e) => atualizarCampo('prazo', e.target.value)} />
+              <input type="date" min={hojeMaisDias(1)} value={form.prazo} onChange={(e) => atualizarCampo('prazo', e.target.value)} />
             </div>
             <div className="field-row">
               <CampoImagem

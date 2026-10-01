@@ -46,7 +46,7 @@ public class AvaliacaoInstituicaoService {
     @Transactional(readOnly = true)
     public AvaliacoesInstituicaoResponse listar(Long ongId) {
         if (!ongRepository.existsById(ongId)) {
-            throw new ResourceNotFoundException("Instituicao nao encontrada: " + ongId);
+            throw new ResourceNotFoundException("Instituição não encontrada: " + ongId);
         }
         List<AvaliacaoInstituicaoResponse> avaliacoes = Stream.concat(
                         avaliacaoRepository.findByOngIdOrderByCriadaEmDesc(ongId).stream().map(AvaliacaoInstituicaoResponse::from),
@@ -73,12 +73,12 @@ public class AvaliacaoInstituicaoService {
     @Transactional
     public AvaliacaoInstituicaoResponse salvar(Usuario usuario, Long ongId, AvaliacaoInstituicaoRequest request) {
         if (!TipoUsuario.DOADOR.equals(usuario.getTipo().getNome())) {
-            throw new BusinessException("Somente doadores podem avaliar instituicoes");
+            throw new BusinessException("Somente doadores podem avaliar instituições");
         }
         Ong ong = ongRepository.findById(ongId)
-                .orElseThrow(() -> new ResourceNotFoundException("Instituicao nao encontrada: " + ongId));
+                .orElseThrow(() -> new ResourceNotFoundException("Instituição não encontrada: " + ongId));
         Doador doador = doadorRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Doador nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Doador não encontrado"));
 
         AvaliacaoInstituicao avaliacao = avaliacaoRepository.findByOngIdAndAutorId(ongId, doador.getId())
                 .orElseGet(() -> AvaliacaoInstituicao.builder().ong(ong).autor(doador).build());
@@ -93,7 +93,7 @@ public class AvaliacaoInstituicaoService {
     @Transactional
     public void excluir(Usuario usuario, Long ongId) {
         AvaliacaoInstituicao avaliacao = avaliacaoRepository.findByOngIdAndAutorId(ongId, usuario.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Avaliacao nao encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Avaliação não encontrada"));
         avaliacaoRepository.delete(avaliacao);
     }
 }

@@ -63,25 +63,25 @@ export default function InstitutionDetail() {
   return (
     <div>
       <Header active="instituicoes" />
-      <div className="crumb-row">
+      <div className="crumb-row institution-detail-crumb">
         <Link to="/instituicoes" className="back-btn">← Voltar</Link>
         <div className="crumb">Instituições &nbsp;›&nbsp; {instituicao.nome}</div>
       </div>
-      <div className="section" style={{ paddingBottom: 40 }}>
-        <div className="card" style={{ padding: 26, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
-          <div style={{ display: 'flex', gap: 18, alignItems: 'center', flex: '1 1 320px' }}>
-            <div className="institution-photo" style={{ width: 88, height: 88, flexShrink: 0 }}>
+      <div className="section institution-detail" style={{ paddingBottom: 36 }}>
+        <div className="card inst-header">
+          <div className="inst-header-id">
+            <div className="institution-photo inst-header-photo">
               {foto && !fotoComErro
                 ? <img src={foto} alt={instituicao.nome} onError={() => setFotoComErro(true)} />
-                : <span style={{ fontSize: 26 }}>{iniciais(instituicao.nome)}</span>}
+                : <span>{iniciais(instituicao.nome)}</span>}
             </div>
-            <div>
-              <h1 style={{ fontSize: 22, marginBottom: 4 }}>{instituicao.nome}</h1>
-              <div className="muted" style={{ marginBottom: 10 }}>{instituicao.cnpj}</div>
+            <div style={{ minWidth: 0 }}>
+              <h1 className="inst-header-name">{instituicao.nome}</h1>
+              <div className="muted" style={{ marginBottom: 8, fontSize: 13 }}>{instituicao.cnpj}</div>
               {resumoAvaliacoes?.total > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, fontSize: 13 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, fontSize: 12.5 }}>
                   <b>{resumoAvaliacoes.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
-                  <Estrelas valor={resumoAvaliacoes.media} tamanho={14} />
+                  <Estrelas valor={resumoAvaliacoes.media} tamanho={13} />
                   <span className="muted">({resumoAvaliacoes.total})</span>
                 </div>
               )}
@@ -91,30 +91,30 @@ export default function InstitutionDetail() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+          <div className="inst-header-stats">
             {instituicao.dataFundacao && (
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700 }}>{formatarDataCompleta(instituicao.dataFundacao)}</div>
-                <div className="muted" style={{ fontSize: 12 }}>data de início</div>
+                <div style={{ fontSize: 15, fontWeight: 700 }}>{formatarDataCompleta(instituicao.dataFundacao)}</div>
+                <div className="muted" style={{ fontSize: 11.5 }}>data de início</div>
               </div>
             )}
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>{campanhas.length}</div>
-              <div className="muted" style={{ fontSize: 12 }}>campanhas</div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{campanhas.length}</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>campanhas</div>
             </div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>{vagas.length}</div>
-              <div className="muted" style={{ fontSize: 12 }}>vagas</div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{vagas.length}</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>vagas</div>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flexWrap: 'wrap', marginBottom: 20 }}>
-          <div className="card" style={{ flex: '1 1 420px', padding: 0, overflow: 'hidden' }}>
-            <div style={{ background: 'var(--ink)', padding: '16px 22px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Dados da instituição</h3>
+        <div className="inst-row">
+          <div className="card inst-card" style={{ flex: '1 1 420px' }}>
+            <div style={{ background: 'var(--ink)', padding: '12px 18px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Dados da instituição</h3>
             </div>
-            <div style={{ padding: 22 }}>
+            <div style={{ padding: 18 }}>
             {instituicao.responsavelNome && (
               <div className="field">
                 <label>Nome do responsável</label>
@@ -147,9 +147,9 @@ export default function InstitutionDetail() {
           </div>
 
           {fotosComplementares.length > 0 && (
-            <div className="card" style={{ flex: '2 1 400px', padding: 26, display: 'flex', flexDirection: 'column', alignSelf: 'flex-start' }}>
-              <h3 style={{ fontSize: 15, margin: '0 0 16px' }}>Fotos</h3>
-              <div className="carousel" style={{ height: 220 }}>
+            <div className="card inst-fotos" style={{ flex: '2 1 400px' }}>
+              <h3 style={{ fontSize: 14, margin: '0 0 14px' }}>Fotos</h3>
+              <div className="carousel inst-fotos-carousel">
                 <button className="carousel-arrow carousel-arrow-left" aria-label="Anterior" onClick={() => rolarFotos(-1)}>‹</button>
                 <div className="photo-row" ref={fotosRowRef} style={{ height: '100%' }}>
                   {fotosComplementares.map((fotoComplementar, indice) => (
@@ -177,12 +177,12 @@ export default function InstitutionDetail() {
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
-          <div className="card" style={{ flex: '1 1 380px', padding: 0, overflow: 'hidden' }}>
-            <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Campanhas</h3>
+        <div className="inst-row">
+          <div className="card inst-card" style={{ flex: '1 1 380px' }}>
+            <div style={{ background: 'var(--blush-dark)', padding: '12px 18px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Campanhas</h3>
             </div>
-            <div style={{ padding: 22 }}>
+            <div style={{ padding: 18 }}>
             {campanhas.length === 0 ? (
               <div className="muted" style={{ fontSize: 13 }}>Nenhuma campanha cadastrada.</div>
             ) : (
@@ -205,11 +205,11 @@ export default function InstitutionDetail() {
             </div>
           </div>
 
-          <div className="card" style={{ flex: '1 1 380px', padding: 0, overflow: 'hidden' }}>
-            <div style={{ background: 'var(--blush-dark)', padding: '16px 22px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Voluntariados</h3>
+          <div className="card inst-card" style={{ flex: '1 1 380px' }}>
+            <div style={{ background: 'var(--blush-dark)', padding: '12px 18px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Voluntariados</h3>
             </div>
-            <div style={{ padding: 22 }}>
+            <div style={{ padding: 18 }}>
             {vagas.length === 0 ? (
               <div className="muted" style={{ fontSize: 13 }}>Nenhum voluntariado cadastrado.</div>
             ) : (

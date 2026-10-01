@@ -53,7 +53,7 @@ public class SuporteService {
     public void enviar(SuporteRequest request, Usuario usuario, String ip) {
         if (senha == null || senha.isBlank()) {
             log.warn("Formulario de suporte recebido, mas spring.mail.password nao esta configurado");
-            throw new BusinessException("O suporte por e-mail esta indisponivel no momento. Tente novamente mais tarde.");
+            throw new BusinessException("O suporte por e-mail está indisponível no momento. Tente novamente mais tarde.");
         }
         registrarEnvio(ip);
 

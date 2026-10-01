@@ -52,11 +52,11 @@ public class AuthService {
     @Transactional
     public AuthResponse cadastrar(CadastroRequest request) {
         if (usuarioRepository.existsByEmail(request.email())) {
-            throw new BusinessException("Ja existe uma conta com este e-mail");
+            throw new BusinessException("Já existe uma conta com este e-mail");
         }
 
         TipoUsuario tipo = tipoUsuarioRepository.findByNome(request.tipo())
-                .orElseThrow(() -> new BusinessException("Tipo de usuario invalido: " + request.tipo()));
+                .orElseThrow(() -> new BusinessException("Tipo de usuário inválido: " + request.tipo()));
         Estado estado = resolverEstado(request.estado());
 
         Usuario usuario = Usuario.builder()
@@ -103,7 +103,7 @@ public class AuthService {
         );
 
         Usuario usuario = usuarioRepository.findByEmail(request.email())
-                .orElseThrow(() -> new BusinessException("E-mail ou senha invalidos"));
+                .orElseThrow(() -> new BusinessException("E-mail ou senha inválidos"));
 
         Ong ong = ongRepository.findById(usuario.getId()).orElse(null);
         Doador doador = doadorRepository.findById(usuario.getId()).orElse(null);
@@ -117,6 +117,6 @@ public class AuthService {
             return null;
         }
         return estadoRepository.findBySigla(sigla)
-                .orElseThrow(() -> new BusinessException("Estado invalido: " + sigla));
+                .orElseThrow(() -> new BusinessException("Estado inválido: " + sigla));
     }
 }

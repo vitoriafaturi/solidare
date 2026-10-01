@@ -5,8 +5,9 @@ import Footer from '../components/Footer';
 import { buscarCampanha } from '../api/campanhaApi';
 import { doar } from '../api/doacaoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarMoeda, formatarData, iniciais } from '../utils/format';
+import { formatarMoeda, formatarData, formatarDataCompleta, iniciais, dataLocalIso } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import { mascaraMoeda, moedaParaNumero } from '../utils/mascaras';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
 import AtualizacoesCard from '../components/AtualizacoesCard';
@@ -84,9 +85,9 @@ export default function CampaignDetail() {
       setPopup({ tipo: 'erro', mensagem: 'Sua instituição não pode doar para a própria campanha.' });
       return;
     }
-    const valor = valorCustom ? Number(valorCustom) : valorSel;
-    if (!valor || valor <= 0) {
-      setPopup({ tipo: 'erro', mensagem: 'Informe um valor válido.' });
+    const valor = valorCustom ? moedaParaNumero(valorCustom) : valorSel;
+    if (!valor || valor < 1) {
+      setPopup({ tipo: 'erro', mensagem: 'O valor mínimo de doação é R$ 1,00.' });
       return;
     }
     if (!comprovanteUrl) {
@@ -118,9 +119,11 @@ export default function CampaignDetail() {
   if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
 
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
-  const valorAtual = valorCustom ? Number(valorCustom) : valorSel;
+  const valorAtual = valorCustom ? moedaParaNumero(valorCustom) : valorSel;
   const ehPropriaCampanha = usuario?.id === campanha.ongId;
-  const encerrada = campanha.status === 'ENCERRADA';
+  const prazoVencido = Boolean(campanha.prazo) && campanha.prazo < dataLocalIso();
+  const encerrada = campanha.status === 'ENCERRADA' || prazoVencido;
+  const metaAtingida = Number(campanha.valorArrecadado) >= Number(campanha.metaValor);
 
   return (
     <div>
@@ -197,17 +200,28 @@ export default function CampaignDetail() {
                 <div className="num">{campanha.documentos?.length ?? 0}</div>
                 <div className="lbl">nota{(campanha.documentos?.length ?? 0) === 1 ? '' : 's'}</div>
               </div>
-              <div>
-                <div className="num">{formatarData(campanha.prazo)}</div>
-                <div className="lbl">encerrada</div>
-              </div>
+              {(campanha.encerradaEm || prazoVencido) && (
+                <div>
+                  <div className="num">{formatarDataCompleta(campanha.encerradaEm || campanha.prazo).slice(0, 5)}</div>
+                  <div className="lbl">encerrada</div>
+                </div>
+              )}
             </div>
           )}
 
           {encerrada ? (
             <div className="alert alert-success" style={{ marginTop: 4 }}>
-              <strong>Meta atingida</strong><br />
-              Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!
+              {metaAtingida ? (
+                <>
+                  <strong>Meta atingida</strong><br />
+                  Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!
+                </>
+              ) : (
+                <>
+                  <strong>Prazo encerrado</strong><br />
+                  O prazo desta campanha terminou e ela não recebe mais doações. Obrigado a todos que contribuíram!
+                </>
+              )}
             </div>
           ) : (
             <>
@@ -219,10 +233,11 @@ export default function CampaignDetail() {
                 ))}
                 <input
                   className="chip"
-                  style={{ width: 90 }}
+                  style={{ width: 120 }}
                   placeholder="Outro"
                   value={valorCustom}
-                  onChange={(e) => setValorCustom(e.target.value.replace(/[^0-9]/g, ''))}
+                  inputMode="numeric"
+                  onChange={(e) => setValorCustom(mascaraMoeda(e.target.value))}
                 />
               </div>
 

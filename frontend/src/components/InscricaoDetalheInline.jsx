@@ -104,6 +104,7 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
   }
 
   const avaliacao = inscricao.avaliacaoDaInstituicao;
+  const horarioTerminou = !inscricao.horarioFim || new Date(inscricao.horarioFim) <= new Date();
 
   return (
     <div className="doacao-detalhe">
@@ -200,9 +201,15 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
       )}
 
       {ehInstituicao && inscricao.status === 'CONFIRMADA' && (
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button className="btn btn-gold btn-sm" disabled={enviando} onClick={concluir}>Concluir</button>
-        </div>
+        horarioTerminou ? (
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button className="btn btn-gold btn-sm" disabled={enviando} onClick={concluir}>Concluir</button>
+          </div>
+        ) : (
+          <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
+            Será possível concluir após {formatarDataHora(inscricao.horarioFim)}.
+          </p>
+        )
       )}
 
       {ehInstituicao && inscricao.avaliacaoLiberada && avaliacao && !editandoAvaliacao && (

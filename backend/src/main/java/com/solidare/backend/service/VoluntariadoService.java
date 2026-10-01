@@ -63,7 +63,7 @@ public class VoluntariadoService {
 
     public VagaResponse buscarVaga(Long id) {
         VagaVoluntariado vaga = vagaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada: " + id));
         return montarResposta(vaga);
     }
 
@@ -92,23 +92,27 @@ public class VoluntariadoService {
     @Transactional
     public VagaResponse criarVaga(Usuario usuario, VagaCreateRequest request) {
         Ong ong = ongRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Apenas instituicoes podem publicar vagas de voluntariado"));
+                .orElseThrow(() -> new BusinessException("Apenas instituições podem publicar vagas de voluntariado"));
+        if (!request.periodoInicio().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("O início do período deve ser uma data futura");
+        }
         if (!request.periodoFim().isAfter(request.periodoInicio())) {
-            throw new BusinessException("O fim do periodo deve ser posterior ao inicio");
+            throw new BusinessException("O fim do período deve ser posterior ao início");
         }
         if (Duration.between(request.periodoInicio(), request.periodoFim()).toDays() > PERIODO_MAXIMO_DIAS) {
-            throw new BusinessException("O periodo da vaga deve ser de no maximo " + PERIODO_MAXIMO_DIAS + " dias");
+            throw new BusinessException("O período da vaga deve ser de no máximo " + PERIODO_MAXIMO_DIAS + " dias");
         }
         if (request.inscricoesAte() != null) {
-            LocalDate inicioData = request.periodoInicio().toLocalDate();
-            LocalDate fimData = request.periodoFim().toLocalDate();
-            if (inicioData.isAfter(request.inscricoesAte()) || fimData.isAfter(request.inscricoesAte())) {
-                throw new BusinessException("O periodo da vaga nao pode ser posterior a data limite de inscricoes");
+            if (request.inscricoesAte().isBefore(LocalDate.now())) {
+                throw new BusinessException("A data limite de inscrições não pode estar no passado");
+            }
+            if (request.inscricoesAte().isAfter(request.periodoFim().toLocalDate())) {
+                throw new BusinessException("A data limite de inscrições não pode ser posterior ao fim do voluntariado");
             }
         }
 
         CategoriaVaga categoria = categoriaVagaRepository.findByNomeIgnoreCase(request.categoria())
-                .orElseThrow(() -> new BusinessException("Categoria invalida: " + request.categoria()));
+                .orElseThrow(() -> new BusinessException("Categoria inválida: " + request.categoria()));
         Estado estado = resolverEstado(request.estado());
 
         VagaVoluntariado vaga = VagaVoluntariado.builder()
@@ -142,26 +146,35 @@ public class VoluntariadoService {
     @Transactional
     public InscricaoResponse inscrever(Usuario usuario, Long vagaId, LocalDateTime horarioInicio, LocalDateTime horarioFim, String observacoes) {
         Doador voluntario = doadorRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Perfis de instituicao nao podem se inscrever em vagas de voluntariado"));
+                .orElseThrow(() -> new BusinessException("Perfis de instituição não podem se inscrever em vagas de voluntariado"));
 
         if (!horarioFim.isAfter(horarioInicio)) {
-            throw new BusinessException("O horario final deve ser posterior ao horario inicial");
+            throw new BusinessException("O horário final deve ser posterior ao horário inicial");
+        }
+        if (!horarioInicio.isAfter(LocalDateTime.now())) {
+            throw new BusinessException("Escolha um horário futuro para participar");
         }
 
         VagaVoluntariado vaga = vagaRepository.findById(vagaId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vaga nao encontrada: " + vagaId));
+                .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada: " + vagaId));
 
+        if (vaga.getInscricoesAte() != null && LocalDate.now().isAfter(vaga.getInscricoesAte())) {
+            throw new BusinessException("As inscrições para esta vaga já foram encerradas");
+        }
         if (vaga.getPeriodoInicio() != null && vaga.getPeriodoFim() != null
                 && (horarioInicio.isBefore(vaga.getPeriodoInicio()) || horarioFim.isAfter(vaga.getPeriodoFim()))) {
-            throw new BusinessException("O horario escolhido esta fora do periodo disponivel para esta vaga");
+            throw new BusinessException("O horário escolhido está fora do período disponível para esta vaga");
         }
 
         inscricaoRepository.findByVoluntarioIdAndVagaId(voluntario.getId(), vagaId).ifPresent(i -> {
-            throw new BusinessException("Voce ja esta inscrito nesta vaga");
+            throw new BusinessException("Você já está inscrito nesta vaga");
         });
+        if (inscricaoRepository.countByVagaIdAndStatus_NomeNot(vagaId, StatusInscricao.CANCELADA) >= vaga.getTotalVagas()) {
+            throw new BusinessException("Todas as vagas já foram preenchidas");
+        }
 
         StatusInscricao pendente = statusInscricaoRepository.findByNome(StatusInscricao.PENDENTE)
-                .orElseThrow(() -> new IllegalStateException("Status PENDENTE nao cadastrado"));
+                .orElseThrow(() -> new IllegalStateException("Status PENDENTE não cadastrado"));
 
         Inscricao inscricao = Inscricao.builder()
                 .voluntario(voluntario)
@@ -189,24 +202,24 @@ public class VoluntariadoService {
     @Transactional
     public InscricaoResponse analisar(Usuario usuario, Long inscricaoId, boolean aprovar, String motivo) {
         Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inscricao nao encontrada: " + inscricaoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Inscrição não encontrada: " + inscricaoId));
         if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta vaga nao pertence a sua instituicao");
+            throw new BusinessException("Esta vaga não pertence à sua instituição");
         }
         if (!StatusInscricao.PENDENTE.equals(inscricao.getStatus().getNome())) {
-            throw new BusinessException("Esta inscricao ja foi analisada");
+            throw new BusinessException("Esta inscrição já foi analisada");
         }
 
         if (aprovar) {
             StatusInscricao confirmada = statusInscricaoRepository.findByNome(StatusInscricao.CONFIRMADA)
-                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA nao cadastrado"));
+                    .orElseThrow(() -> new IllegalStateException("Status CONFIRMADA não cadastrado"));
             inscricao.setStatus(confirmada);
         } else {
             if (motivo == null || motivo.isBlank()) {
                 throw new BusinessException("Informe o motivo da recusa");
             }
             StatusInscricao cancelada = statusInscricaoRepository.findByNome(StatusInscricao.CANCELADA)
-                    .orElseThrow(() -> new IllegalStateException("Status CANCELADA nao cadastrado"));
+                    .orElseThrow(() -> new IllegalStateException("Status CANCELADA não cadastrado"));
             inscricao.setStatus(cancelada);
             inscricao.setMotivoRecusa(motivo);
         }
@@ -216,12 +229,22 @@ public class VoluntariadoService {
     @Transactional
     public InscricaoResponse atualizarStatus(Usuario usuario, Long inscricaoId, String novoStatusNome) {
         Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inscricao nao encontrada: " + inscricaoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Inscrição não encontrada: " + inscricaoId));
         if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta vaga nao pertence a sua instituicao");
+            throw new BusinessException("Esta vaga não pertence à sua instituição");
+        }
+        // A unica transicao manual permitida e CONFIRMADA -> CONCLUIDA, depois do horario do voluntario.
+        if (!StatusInscricao.CONCLUIDA.equals(novoStatusNome)) {
+            throw new BusinessException("Status inválido: " + novoStatusNome);
+        }
+        if (!StatusInscricao.CONFIRMADA.equals(inscricao.getStatus().getNome())) {
+            throw new BusinessException("Somente inscrições aprovadas podem ser concluídas");
+        }
+        if (inscricao.getHorarioFim() != null && inscricao.getHorarioFim().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("A inscrição só pode ser concluída após o horário final do voluntário");
         }
         StatusInscricao novoStatus = statusInscricaoRepository.findByNome(novoStatusNome)
-                .orElseThrow(() -> new BusinessException("Status invalido: " + novoStatusNome));
+                .orElseThrow(() -> new BusinessException("Status inválido: " + novoStatusNome));
         inscricao.setStatus(novoStatus);
         return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
     }
@@ -231,6 +254,6 @@ public class VoluntariadoService {
             return null;
         }
         return estadoRepository.findBySigla(sigla)
-                .orElseThrow(() -> new BusinessException("Estado invalido: " + sigla));
+                .orElseThrow(() -> new BusinessException("Estado inválido: " + sigla));
     }
 }

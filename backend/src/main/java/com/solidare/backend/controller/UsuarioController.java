@@ -21,6 +21,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
@@ -77,7 +79,10 @@ public class UsuarioController {
                                                  @RequestBody InstituicaoInfoUpdateRequest request) {
         Usuario usuario = usuarioAtual(principal);
         Ong ong = ongRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Somente instituicoes podem cadastrar esses dados"));
+                .orElseThrow(() -> new BusinessException("Somente instituições podem cadastrar esses dados"));
+        if (request.dataFundacao() != null && request.dataFundacao().isAfter(LocalDate.now())) {
+            throw new BusinessException("A data de fundação não pode ser futura");
+        }
         usuario.setDescricao(request.descricao());
         usuario = usuarioRepository.save(usuario);
         ong.setAreaAtuacao(request.areaAtuacao());
@@ -93,7 +98,7 @@ public class UsuarioController {
     public UsuarioResponse atualizarSenha(@AuthenticationPrincipal UsuarioPrincipal principal,
                                            @Valid @RequestBody SenhaUpdateRequest request) {
         if (!request.senha().equals(request.confirmacaoSenha())) {
-            throw new BusinessException("As senhas nao coincidem");
+            throw new BusinessException("As senhas não coincidem");
         }
         Usuario usuario = usuarioAtual(principal);
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
@@ -107,7 +112,7 @@ public class UsuarioController {
      */
     private Usuario usuarioAtual(UsuarioPrincipal principal) {
         return usuarioRepository.findById(principal.getUsuario().getId())
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private UsuarioResponse toResponse(Usuario usuario) {
@@ -121,6 +126,6 @@ public class UsuarioController {
             return null;
         }
         return estadoRepository.findBySigla(sigla)
-                .orElseThrow(() -> new BusinessException("Estado invalido: " + sigla));
+                .orElseThrow(() -> new BusinessException("Estado inválido: " + sigla));
     }
 }

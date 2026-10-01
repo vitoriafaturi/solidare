@@ -349,9 +349,9 @@ export default function AvaliacoesInstituicao({ instituicaoId, onExpandirFoto, o
   }
 
   return (
-    <div className="card" style={{ padding: 26 }}>
+    <div className="card" style={{ padding: 22 }}>
       {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
-      <h3 style={{ fontSize: 15, margin: '0 0 18px' }}>Avaliações</h3>
+      <h3 style={{ fontSize: 14, margin: '0 0 14px' }}>Avaliações</h3>
 
       {carregando ? (
         <div className="page-loading" style={{ padding: 30 }}>Carregando avaliações...</div>

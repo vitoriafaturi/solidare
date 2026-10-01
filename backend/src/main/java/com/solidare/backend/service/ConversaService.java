@@ -51,11 +51,11 @@ public class ConversaService {
     @Transactional
     public ConversaResponse obterOuCriarConversa(Usuario usuario, Long ongId) {
         Doador doador = doadorRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Apenas doadores podem iniciar uma conversa com uma instituicao"));
+                .orElseThrow(() -> new BusinessException("Apenas doadores podem iniciar uma conversa com uma instituição"));
         usuarioRepository.findById(ongId)
-                .orElseThrow(() -> new ResourceNotFoundException("Instituicao nao encontrada: " + ongId));
+                .orElseThrow(() -> new ResourceNotFoundException("Instituição não encontrada: " + ongId));
         Ong ong = ongRepository.findById(ongId)
-                .orElseThrow(() -> new BusinessException("O destinatario informado nao e uma instituicao"));
+                .orElseThrow(() -> new BusinessException("O destinatário informado não é uma instituição"));
         Conversa conversa = conversaRepository.findByDoadorIdAndOngId(doador.getId(), ongId)
                 .orElseGet(() -> conversaRepository.save(Conversa.builder().doador(doador).ong(ong).build()));
         return ConversaResponse.from(conversa, mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(conversa.getId()).orElse(null));
@@ -87,11 +87,11 @@ public class ConversaService {
 
     private Conversa buscarConversaParticipante(Usuario usuario, Long conversaId) {
         Conversa conversa = conversaRepository.findById(conversaId)
-                .orElseThrow(() -> new ResourceNotFoundException("Conversa nao encontrada: " + conversaId));
+                .orElseThrow(() -> new ResourceNotFoundException("Conversa não encontrada: " + conversaId));
         boolean participante = conversa.getDoador().getId().equals(usuario.getId())
                 || conversa.getOng().getId().equals(usuario.getId());
         if (!participante) {
-            throw new BusinessException("Esta conversa nao pertence a voce");
+            throw new BusinessException("Esta conversa não pertence a você");
         }
         return conversa;
     }

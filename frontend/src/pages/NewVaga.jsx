@@ -5,6 +5,8 @@ import Footer from '../components/Footer';
 import ConfirmPopup from '../components/ConfirmPopup';
 import { criarVaga } from '../api/voluntariadoApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import { dataHoraLocalIso, dataLocalIso } from '../utils/format';
+import { mascaraCep, mascaraInteiro, mascaraUf } from '../utils/mascaras';
 
 const CATEGORIAS = ['Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
 
@@ -140,12 +142,6 @@ function adicionarDias(dataHoraStr, dias) {
   return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${horaParte}`;
 }
 
-function menorData(a, b) {
-  if (!a) return b;
-  if (!b) return a;
-  return a < b ? a : b;
-}
-
 export default function NewVaga() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -166,8 +162,7 @@ export default function NewVaga() {
 
   async function atualizarCep(valor) {
     const digitos = valor.replace(/\D/g, '').slice(0, 8);
-    const formatado = digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
-    atualizarCampo('cep', formatado);
+    atualizarCampo('cep', mascaraCep(valor));
 
     if (digitos.length !== 8) return;
 
@@ -196,6 +191,10 @@ export default function NewVaga() {
       setPopup({ tipo: 'erro', mensagem: 'Informe o período em que a vaga estará disponível.' });
       return;
     }
+    if (new Date(form.periodoInicio) <= new Date()) {
+      setPopup({ tipo: 'erro', mensagem: 'O início do período deve ser uma data futura.' });
+      return;
+    }
     if (new Date(form.periodoFim) <= new Date(form.periodoInicio)) {
       setPopup({ tipo: 'erro', mensagem: 'O fim do período deve ser depois do início.' });
       return;
@@ -205,8 +204,17 @@ export default function NewVaga() {
       setPopup({ tipo: 'erro', mensagem: 'O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.' });
       return;
     }
-    if (form.inscricoesAte && (form.periodoInicio.slice(0, 10) > form.inscricoesAte || form.periodoFim.slice(0, 10) > form.inscricoesAte)) {
-      setPopup({ tipo: 'erro', mensagem: 'O período da vaga não pode ser posterior à data limite de inscrições.' });
+    if (form.inscricoesAte && form.inscricoesAte < dataLocalIso()) {
+      setPopup({ tipo: 'erro', mensagem: 'A data limite de inscrições não pode estar no passado.' });
+      return;
+    }
+    if (form.inscricoesAte && form.inscricoesAte > form.periodoFim.slice(0, 10)) {
+      setPopup({ tipo: 'erro', mensagem: 'A data limite de inscrições não pode ser posterior ao fim do voluntariado.' });
+      return;
+    }
+    const totalVagas = Number(form.totalVagas);
+    if (form.totalVagas && (!Number.isInteger(totalVagas) || totalVagas < 1 || totalVagas > 1000)) {
+      setPopup({ tipo: 'erro', mensagem: 'Informe entre 1 e 1000 vagas.' });
       return;
     }
     if (imagens.length === 0) {
@@ -239,8 +247,8 @@ export default function NewVaga() {
     if (eraSucesso) navigate('/voluntariado');
   }
 
-  const maxPorInscricao = form.inscricoesAte ? `${form.inscricoesAte}T23:59` : undefined;
-  const maxPeriodoFim = menorData(adicionarDias(form.periodoInicio, 7), maxPorInscricao);
+  const agora = dataHoraLocalIso();
+  const maxPeriodoFim = adicionarDias(form.periodoInicio, 7);
 
   return (
     <div>
@@ -274,12 +282,15 @@ export default function NewVaga() {
                 </div>
                 <div className="field">
                   <label>Vagas necessárias</label>
-                  <input type="number" min="1" placeholder="Ex.: 5" value={form.totalVagas}
-                    onChange={(e) => atualizarCampo('totalVagas', e.target.value)} />
+                  <input inputMode="numeric" placeholder="Ex.: 5" value={form.totalVagas}
+                    onChange={(e) => atualizarCampo('totalVagas', mascaraInteiro(e.target.value, 4))} />
                 </div>
                 <div className="field">
                   <label>Inscrições até</label>
-                  <input type="date" value={form.inscricoesAte} onChange={(e) => atualizarCampo('inscricoesAte', e.target.value)} />
+                  <input type="date" value={form.inscricoesAte}
+                    min={dataLocalIso()}
+                    max={form.periodoFim ? form.periodoFim.slice(0, 10) : undefined}
+                    onChange={(e) => atualizarCampo('inscricoesAte', e.target.value)} />
                 </div>
               </div>
 
@@ -298,7 +309,7 @@ export default function NewVaga() {
                     required
                     type="datetime-local"
                     value={form.periodoInicio}
-                    max={maxPorInscricao}
+                    min={agora}
                     onChange={(e) => atualizarCampo('periodoInicio', e.target.value)}
                   />
                 </div>
@@ -308,7 +319,7 @@ export default function NewVaga() {
                     required
                     type="datetime-local"
                     value={form.periodoFim}
-                    min={form.periodoInicio || undefined}
+                    min={form.periodoInicio || agora}
                     max={maxPeriodoFim}
                     onChange={(e) => atualizarCampo('periodoFim', e.target.value)}
                   />
@@ -348,7 +359,7 @@ export default function NewVaga() {
                 </div>
                 <div className="field">
                   <label>Estado</label>
-                  <input value={form.estado} onChange={(e) => atualizarCampo('estado', e.target.value)} placeholder="UF" maxLength={2} />
+                  <input value={form.estado} onChange={(e) => atualizarCampo('estado', mascaraUf(e.target.value))} placeholder="UF" maxLength={2} />
                 </div>
               </div>
             </div>

@@ -104,3 +104,21 @@ export function formatarDataCompleta(data) {
     : new Date(data);
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// Data local no formato aceito por <input type="date"> (toISOString usaria UTC).
+export function dataLocalIso(data = new Date()) {
+  return `${data.getFullYear()}-${pad2(data.getMonth() + 1)}-${pad2(data.getDate())}`;
+}
+
+// Data e hora local no formato aceito por <input type="datetime-local">.
+export function dataHoraLocalIso(data = new Date()) {
+  return `${dataLocalIso(data)}T${pad2(data.getHours())}:${pad2(data.getMinutes())}`;
+}
+
+export function hojeMaisDias(dias) {
+  const data = new Date();
+  data.setDate(data.getDate() + dias);
+  return dataLocalIso(data);
+}

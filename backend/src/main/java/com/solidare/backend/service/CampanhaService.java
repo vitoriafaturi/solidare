@@ -11,9 +11,13 @@ import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DocumentoPrestacaoContasRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.StatusCampanhaRepository;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -76,16 +80,19 @@ public class CampanhaService {
 
     Campanha buscarEntidade(Long id) {
         return campanhaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Campanha nao encontrada: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada: " + id));
     }
 
     @Transactional
     public CampanhaResponse criar(Usuario usuario, CampanhaCreateRequest request) {
         Ong ong = exigirOng(usuario);
+        if (request.prazo() != null && !request.prazo().isAfter(LocalDate.now())) {
+            throw new BusinessException("O prazo da campanha deve ser uma data futura");
+        }
         CategoriaCampanha categoria = categoriaCampanhaRepository.findByNomeIgnoreCase(request.categoria())
-                .orElseThrow(() -> new BusinessException("Categoria invalida: " + request.categoria()));
+                .orElseThrow(() -> new BusinessException("Categoria inválida: " + request.categoria()));
         StatusCampanha ativa = statusCampanhaRepository.findByNome(StatusCampanha.ATIVA)
-                .orElseThrow(() -> new IllegalStateException("Status ATIVA nao cadastrado"));
+                .orElseThrow(() -> new IllegalStateException("Status ATIVA não cadastrado"));
 
         Campanha campanha = Campanha.builder()
                 .titulo(request.titulo())
@@ -106,6 +113,10 @@ public class CampanhaService {
     public AtualizacaoResponse adicionarAtualizacao(Usuario usuario, Long campanhaId, AtualizacaoRequest request) {
         Campanha campanha = buscarEntidade(campanhaId);
         exigirDonaDaCampanha(usuario, campanha);
+        LocalDate criacao = campanha.getCriadaEm().toLocalDate();
+        if (request.data().isBefore(criacao) || request.data().isAfter(LocalDate.now())) {
+            throw new BusinessException("A data da atualização deve estar entre a criação da campanha e hoje");
+        }
         AtualizacaoCampanha atualizacao = AtualizacaoCampanha.builder()
                 .campanha(campanha)
                 .data(request.data())
@@ -119,6 +130,9 @@ public class CampanhaService {
     public DocumentoResponse adicionarDocumento(Usuario usuario, Long campanhaId, DocumentoRequest request) {
         Campanha campanha = buscarEntidade(campanhaId);
         exigirDonaDaCampanha(usuario, campanha);
+        if (request.data().isAfter(LocalDate.now())) {
+            throw new BusinessException("A data do documento não pode ser futura");
+        }
         DocumentoPrestacaoContas documento = DocumentoPrestacaoContas.builder()
                 .campanha(campanha)
                 .descricao(request.descricao())
@@ -127,6 +141,26 @@ public class CampanhaService {
                 .imagemUrl(request.imagemUrl())
                 .build();
         return DocumentoResponse.from(documentoRepository.save(documento));
+    }
+
+    // Roda ao subir a aplicacao e todo dia logo apos a meia-noite.
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(cron = "0 1 0 * * *")
+    @Transactional
+    public void encerrarCampanhasVencidas() {
+        campanhaRepository.findByStatus_NomeAndPrazoBefore(StatusCampanha.ATIVA, LocalDate.now())
+                .forEach(this::encerrar);
+    }
+
+    void encerrar(Campanha campanha) {
+        StatusCampanha encerrada = statusCampanhaRepository.findByNome(StatusCampanha.ENCERRADA)
+                .orElseThrow(() -> new IllegalStateException("Status ENCERRADA não cadastrado"));
+        campanha.setStatus(encerrada);
+        campanha.setEncerradaEm(LocalDate.now());
+    }
+
+    static boolean prazoVencido(Campanha campanha) {
+        return campanha.getPrazo() != null && campanha.getPrazo().isBefore(LocalDate.now());
     }
 
     private int contarDoadores(Campanha campanha) {
@@ -139,13 +173,13 @@ public class CampanhaService {
 
     private Ong exigirOng(Usuario usuario) {
         return ongRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Apenas contas de instituicao podem realizar esta acao"));
+                .orElseThrow(() -> new BusinessException("Apenas contas de instituição podem realizar esta ação"));
     }
 
     private void exigirDonaDaCampanha(Usuario usuario, Campanha campanha) {
         Ong ong = exigirOng(usuario);
         if (!campanha.getOng().getId().equals(ong.getId())) {
-            throw new BusinessException("Esta campanha nao pertence a sua instituicao");
+            throw new BusinessException("Esta campanha não pertence à sua instituição");
         }
     }
 }

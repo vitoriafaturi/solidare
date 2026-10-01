@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { adicionarAtualizacao } from '../api/campanhaApi';
-import { formatarData } from '../utils/format';
+import { formatarData, dataLocalIso } from '../utils/format';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 
 export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = true, embutido = false }) {
   const [mostrarForm, setMostrarForm] = useState(false);
-  const [data, setData] = useState(() => new Date().toISOString().slice(0, 10));
+  const [data, setData] = useState(() => dataLocalIso());
   const [texto, setTexto] = useState('');
   const [imagemUrl, setImagemUrl] = useState('');
   const [erro, setErro] = useState('');
@@ -24,9 +24,15 @@ export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = 
     }
   }
 
+  const dataCriacao = campanha.criadaEm ? campanha.criadaEm.slice(0, 10) : undefined;
+
   async function enviar() {
     if (!data || !texto.trim()) {
       setErro('Preencha a data e o texto da atualização.');
+      return;
+    }
+    if (data < dataCriacao || data > dataLocalIso()) {
+      setErro('A data da atualização deve estar entre a criação da campanha e hoje.');
       return;
     }
     setEnviando(true);
@@ -86,7 +92,7 @@ export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = 
         <div className="field" style={{ marginTop: 16 }}>
           {erro && <div className="alert alert-error">{erro}</div>}
           <label>Data</label>
-          <input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          <input type="date" value={data} min={dataCriacao} max={dataLocalIso()} onChange={(e) => setData(e.target.value)} />
           <label style={{ marginTop: 10 }}>Texto</label>
           <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)}
             placeholder="Conte aos doadores como as doações estão sendo utilizadas" />

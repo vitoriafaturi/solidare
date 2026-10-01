@@ -32,6 +32,6 @@ public class InstituicaoService {
         Map<Long, ResumoAvaliacoes> avaliacoes = avaliacaoService.resumoPorOng();
         return ongRepository.findById(id)
                 .map(ong -> InstituicaoResponse.detalhe(ong, avaliacoes.getOrDefault(ong.getId(), ResumoAvaliacoes.VAZIO)))
-                .orElseThrow(() -> new ResourceNotFoundException("Instituicao nao encontrada: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Instituição não encontrada: " + id));
     }
 }

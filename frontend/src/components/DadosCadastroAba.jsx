@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
+import { dataLocalIso } from '../utils/format';
+import { mascaraCep, mascaraUf } from '../utils/mascaras';
 import ConfirmPopup from './ConfirmPopup';
 
 function CardTitulo({ numero, children }) {
@@ -77,7 +79,7 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
       <div className="field-row">
         <div className="field">
           <label>CEP</label>
-          <input value={endereco.cep} onChange={(e) => atualizarCampoEndereco('cep', e.target.value)} placeholder="00000-000" />
+          <input value={endereco.cep} onChange={(e) => atualizarCampoEndereco('cep', mascaraCep(e.target.value))} placeholder="00000-000" inputMode="numeric" />
         </div>
         <div className="field">
           <label>Endereço</label>
@@ -105,7 +107,7 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
         </div>
         <div className="field">
           <label>Estado</label>
-          <input value={endereco.estado} onChange={(e) => atualizarCampoEndereco('estado', e.target.value)} placeholder="UF" maxLength={2} />
+          <input value={endereco.estado} onChange={(e) => atualizarCampoEndereco('estado', mascaraUf(e.target.value))} placeholder="UF" maxLength={2} />
         </div>
       </div>
       <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoEndereco}>
@@ -231,9 +233,13 @@ function SobreInstituicaoCard({ numero }) {
 
   async function aoSalvar(evento) {
     evento.preventDefault();
+    if (dados.dataFundacao && dados.dataFundacao > dataLocalIso()) {
+      setPopup({ tipo: 'erro', mensagem: 'A data de início não pode ser futura.' });
+      return;
+    }
     setSalvando(true);
     try {
-      await atualizarInstituicao(dados);
+      await atualizarInstituicao({ ...dados, dataFundacao: dados.dataFundacao || null });
       setPopup({ tipo: 'sucesso', mensagem: 'Dados da instituição atualizados com sucesso.' });
     } catch (e) {
       setPopup({ tipo: 'erro', mensagem: e.message });
@@ -270,6 +276,7 @@ function SobreInstituicaoCard({ numero }) {
           <input
             type="date"
             value={dados.dataFundacao}
+            max={dataLocalIso()}
             onChange={(e) => atualizarCampo('dataFundacao', e.target.value)}
           />
         </div>

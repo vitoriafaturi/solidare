@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import LogoMark from '../components/Logo';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
+import { mascaraCelular, mascaraCep, mascaraCnpj, mascaraCpf, mascaraUf } from '../utils/mascaras';
 
 export default function Auth() {
   const [modo, setModo] = useState('entrar');
@@ -41,40 +42,23 @@ export default function Auth() {
 
   function atualizarCpf(valor) {
     const digitos = valor.replace(/\D/g, '').slice(0, 11);
-    let formatado = digitos;
-    if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
-    else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
-    else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
-    atualizarCampo('cpf', formatado);
+    atualizarCampo('cpf', mascaraCpf(valor));
     setStatusCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
   }
 
   function atualizarCelular(valor) {
-    const digitos = valor.replace(/\D/g, '').slice(0, 11);
-    let formatado = digitos;
-    if (digitos.length > 7) formatado = `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-    else if (digitos.length > 2) formatado = `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-    atualizarCampo('celular', formatado);
+    atualizarCampo('celular', mascaraCelular(valor));
   }
 
   function atualizarResponsavelCpf(valor) {
     const digitos = valor.replace(/\D/g, '').slice(0, 11);
-    let formatado = digitos;
-    if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
-    else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
-    else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
-    atualizarCampo('responsavelCpf', formatado);
+    atualizarCampo('responsavelCpf', mascaraCpf(valor));
     setStatusResponsavelCpf(digitos.length === 11 ? (cpfValido(digitos) ? 'valido' : 'invalido') : '');
   }
 
   async function atualizarCnpj(valor) {
     const digitos = valor.replace(/\D/g, '').slice(0, 14);
-    let formatado = digitos;
-    if (digitos.length > 12) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12)}`;
-    else if (digitos.length > 8) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8)}`;
-    else if (digitos.length > 5) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5)}`;
-    else if (digitos.length > 2) formatado = `${digitos.slice(0, 2)}.${digitos.slice(2)}`;
-    atualizarCampo('cnpj', formatado);
+    atualizarCampo('cnpj', mascaraCnpj(valor));
     setStatusCnpj('');
 
     if (digitos.length !== 14) return;
@@ -96,8 +80,7 @@ export default function Auth() {
 
   async function atualizarCep(valor) {
     const digitos = valor.replace(/\D/g, '').slice(0, 8);
-    const formatado = digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
-    atualizarCampo('cep', formatado);
+    atualizarCampo('cep', mascaraCep(valor));
 
     if (digitos.length !== 8) return;
 
@@ -210,7 +193,7 @@ export default function Auth() {
                   {tipo === 'DOADOR' && (
                     <div className="field">
                       <label>CPF</label>
-                      <input value={form.cpf} onChange={(e) => atualizarCpf(e.target.value)} placeholder="000.000.000-00" />
+                      <input value={form.cpf} onChange={(e) => atualizarCpf(e.target.value)} placeholder="000.000.000-00" inputMode="numeric" />
                       {statusCpf === 'invalido' && <span className="field-hint field-hint-erro">CPF inválido</span>}
                       {statusCpf === 'valido' && <span className="field-hint field-hint-ok">CPF válido</span>}
                     </div>
@@ -218,7 +201,7 @@ export default function Auth() {
                   {tipo === 'ONG' && (
                     <div className="field">
                       <label>CNPJ {statusCnpj === 'verificando' && <span className="muted">(verificando...)</span>}</label>
-                      <input value={form.cnpj} onChange={(e) => atualizarCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
+                      <input value={form.cnpj} onChange={(e) => atualizarCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" />
                       {statusCnpj === 'invalido' && <span className="field-hint field-hint-erro">CNPJ não encontrado</span>}
                       {statusCnpj === 'valido' && <span className="field-hint field-hint-ok">CNPJ válido</span>}
                     </div>
@@ -233,7 +216,7 @@ export default function Auth() {
                     </div>
                     <div className="field">
                       <label>CPF do responsável</label>
-                      <input value={form.responsavelCpf} onChange={(e) => atualizarResponsavelCpf(e.target.value)} placeholder="000.000.000-00" required />
+                      <input value={form.responsavelCpf} onChange={(e) => atualizarResponsavelCpf(e.target.value)} placeholder="000.000.000-00" inputMode="numeric" required />
                       {statusResponsavelCpf === 'invalido' && <span className="field-hint field-hint-erro">CPF inválido</span>}
                       {statusResponsavelCpf === 'valido' && <span className="field-hint field-hint-ok">CPF válido</span>}
                     </div>
@@ -270,7 +253,7 @@ export default function Auth() {
                   </div>
                   <div className="field">
                     <label>Estado</label>
-                    <input value={form.estado} onChange={(e) => atualizarCampo('estado', e.target.value)} placeholder="UF" maxLength={2} />
+                    <input value={form.estado} onChange={(e) => atualizarCampo('estado', mascaraUf(e.target.value))} placeholder="UF" maxLength={2} />
                   </div>
                 </div>
               </>

@@ -19,6 +19,7 @@ public record CampanhaResponse(
         String qrCodePixUrl,
         String status,
         LocalDate prazo,
+        LocalDate encerradaEm,
         Long ongId,
         String ongNome,
         String ongCidade,
@@ -37,7 +38,7 @@ public record CampanhaResponse(
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
-                c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
                 c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), null, null, pendente
         );
@@ -51,7 +52,7 @@ public record CampanhaResponse(
         return new CampanhaResponse(
                 c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
-                c.getPrazo(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
                 c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), atualizacoes, documentos, pendente
         );

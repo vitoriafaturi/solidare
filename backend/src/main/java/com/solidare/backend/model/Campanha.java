@@ -58,6 +58,9 @@ public class Campanha {
     /** Prazo limite para encerramento da campanha. Opcional. */
     private LocalDate prazo;
 
+    /** Data em que a campanha foi encerrada (meta atingida ou prazo vencido). */
+    private LocalDate encerradaEm;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ong_id", nullable = false)
     private Ong ong;

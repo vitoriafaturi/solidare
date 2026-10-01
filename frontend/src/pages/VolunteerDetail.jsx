@@ -4,7 +4,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo, iniciais } from '../utils/format';
+import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo, iniciais, dataHoraLocalIso, dataLocalIso } from '../utils/format';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
 import AvaliacoesVaga from '../components/AvaliacoesVaga';
@@ -59,8 +59,20 @@ export default function VolunteerDetail() {
   }, [carregando, vaga, location.hash]);
 
   const ehInstituicao = usuario?.tipo === 'ONG';
-  const minHorario = paraInputDataHora(vaga?.periodoInicio);
+  const agora = dataHoraLocalIso();
+  const inicioVaga = paraInputDataHora(vaga?.periodoInicio);
+  const minHorario = inicioVaga && inicioVaga > agora ? inicioVaga : agora;
   const maxHorario = paraInputDataHora(vaga?.periodoFim);
+  const lotada = (vaga?.vagasPreenchidas ?? 0) >= (vaga?.totalVagas ?? 0);
+  const inscricoesEncerradas = Boolean(vaga?.inscricoesAte) && vaga.inscricoesAte < dataLocalIso();
+  const vagaTerminou = Boolean(maxHorario) && maxHorario <= agora;
+  const motivoBloqueio = vagaTerminou
+    ? 'Este voluntariado já foi realizado.'
+    : inscricoesEncerradas
+      ? 'As inscrições para esta vaga foram encerradas.'
+      : lotada
+        ? 'Todas as vagas já foram preenchidas.'
+        : null;
 
   async function aoInscrever(evento) {
     evento.preventDefault();
@@ -70,6 +82,10 @@ export default function VolunteerDetail() {
     }
     if (!horarioInicio || !horarioFim) {
       setPopup({ tipo: 'erro', mensagem: 'Escolha o horário inicial e final dentro do período disponível.' });
+      return;
+    }
+    if (new Date(horarioInicio) <= new Date()) {
+      setPopup({ tipo: 'erro', mensagem: 'Escolha um horário futuro para participar.' });
       return;
     }
     if (new Date(horarioFim) <= new Date(horarioInicio)) {
@@ -183,6 +199,8 @@ export default function VolunteerDetail() {
                 ? 'Esta é uma vaga da sua instituição. As inscrições são gerenciadas no seu painel.'
                 : 'Perfis de instituição podem apenas visualizar detalhes da vaga.'}
             </p>
+          ) : motivoBloqueio ? (
+            <p className="muted" style={{ fontSize: 13, margin: '18px 0 0' }}>{motivoBloqueio}</p>
           ) : (
           <form onSubmit={aoInscrever}>
             <div className="field-row" style={{ marginTop: 18 }}>

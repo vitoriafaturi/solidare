@@ -7,9 +7,9 @@ import jakarta.validation.constraints.Size;
 public record CadastroRequest(
         @NotBlank(message = "Informe o nome") String nome,
         String celular,
-        @NotBlank @Email(message = "E-mail invalido") String email,
+        @NotBlank @Email(message = "E-mail inválido") String email,
         @NotBlank @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres") String senha,
-        @NotBlank(message = "Informe o tipo de usuario") String tipo,
+        @NotBlank(message = "Informe o tipo de usuário") String tipo,
         String cep,
         String endereco,
         String bairro,
