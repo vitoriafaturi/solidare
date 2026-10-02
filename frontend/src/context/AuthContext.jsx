@@ -22,6 +22,12 @@ export function AuthProvider({ children }) {
       .finally(() => setCarregando(false));
   }, []);
 
+  useEffect(() => {
+    const aoExpirar = () => setUsuario(null);
+    window.addEventListener('solidare:sessao-expirada', aoExpirar);
+    return () => window.removeEventListener('solidare:sessao-expirada', aoExpirar);
+  }, []);
+
   const entrar = useCallback(async (credenciais) => {
     const { token, usuario: usuarioLogado } = await authApi.login(credenciais);
     localStorage.setItem('solidare_token', token);

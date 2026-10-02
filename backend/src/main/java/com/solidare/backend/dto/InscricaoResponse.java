@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public record InscricaoResponse(
         Long id,
         Long vagaId,
+        String vagaCodigo,
         String vagaTitulo,
         Long ongId,
         String ongNome,
@@ -37,7 +38,7 @@ public record InscricaoResponse(
     public static InscricaoResponse from(Inscricao i, boolean avaliacaoLiberada, AvaliacaoInscricao doVoluntario,
                                          AvaliacaoInscricao daInstituicao, ResumoAvaliacoes reputacaoVoluntario) {
         return new InscricaoResponse(
-                i.getId(), i.getVaga().getId(), i.getVaga().getTitulo(),
+                i.getId(), i.getVaga().getId(), i.getVaga().getCodigo(), i.getVaga().getTitulo(),
                 i.getVaga().getOng().getId(), i.getVaga().getOng().getUsuario().getNome(),
                 i.getVoluntario().getId(), i.getVoluntario().getUsuario().getNome(), i.getVoluntario().getUsuario().getFotoUrl(),
                 i.getVoluntario().getUsuario().getEmail(), i.getVoluntario().getUsuario().getCelular(),

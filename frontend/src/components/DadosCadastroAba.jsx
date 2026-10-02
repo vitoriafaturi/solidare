@@ -25,6 +25,7 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
   const [salvandoEndereco, setSalvandoEndereco] = useState(false);
   const [popupEndereco, setPopupEndereco] = useState(null);
 
+  const [senhaAtual, setSenhaAtual] = useState('');
   const [senha, setSenha] = useState('');
   const [confirmacaoSenha, setConfirmacaoSenha] = useState('');
   const [salvandoSenha, setSalvandoSenha] = useState(false);
@@ -49,6 +50,10 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
 
   async function aoSalvarSenha(evento) {
     evento.preventDefault();
+    if (!senhaAtual) {
+      setPopupSenha({ tipo: 'erro', mensagem: 'Informe a senha atual.' });
+      return;
+    }
     if (senha.length < 8) {
       setPopupSenha({ tipo: 'erro', mensagem: 'A senha deve ter ao menos 8 caracteres.' });
       return;
@@ -59,8 +64,9 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
     }
     setSalvandoSenha(true);
     try {
-      await atualizarSenha({ senha, confirmacaoSenha });
+      await atualizarSenha({ senhaAtual, senha, confirmacaoSenha });
       setPopupSenha({ tipo: 'sucesso', mensagem: 'Senha atualizada com sucesso.' });
+      setSenhaAtual('');
       setSenha('');
       setConfirmacaoSenha('');
     } catch (e) {
@@ -122,6 +128,10 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
       {popupSenha && (
         <ConfirmPopup tipo={popupSenha.tipo} mensagem={popupSenha.mensagem} onClose={() => setPopupSenha(null)} />
       )}
+      <div className="field">
+        <label>Senha atual</label>
+        <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Sua senha atual" autoComplete="current-password" />
+      </div>
       {isInstituicao ? (
         <>
           <div className="field">

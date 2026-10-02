@@ -1,5 +1,6 @@
 package com.solidare.backend.model;
 
+import com.solidare.backend.util.CodigoPublico;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +29,10 @@ public class Ong {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    /** Identificador publico usado nas URLs no lugar do id interno. */
+    @Column(unique = true, length = 12)
+    private String codigo;
 
     @Column(nullable = false, length = 18)
     private String cnpj;
@@ -61,5 +66,12 @@ public class Ong {
 
     public void setFotosComplementaresList(List<String> fotos) {
         this.fotosComplementares = (fotos == null || fotos.isEmpty()) ? null : String.join(DELIMITADOR_FOTOS, fotos);
+    }
+
+    @PrePersist
+    void gerarCodigo() {
+        if (codigo == null) {
+            codigo = CodigoPublico.gerar();
+        }
     }
 }

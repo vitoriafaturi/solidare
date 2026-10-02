@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import About from './pages/About';
 import Institutions from './pages/Institutions';
 import InstitutionDetail from './pages/InstitutionDetail';
+import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -28,9 +29,9 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-      <Route path="/campanhas/:id" element={<CampaignDetail />} />
+      <Route path="/campanhas/:codigo" element={<CampaignDetail />} />
       <Route path="/voluntariado" element={<Volunteer />} />
-      <Route path="/voluntariado/:id" element={<VolunteerDetail />} />
+      <Route path="/voluntariado/:codigo" element={<VolunteerDetail />} />
       <Route
         path="/voluntariado/nova"
         element={
@@ -40,7 +41,7 @@ export default function App() {
         }
       />
       <Route path="/instituicoes" element={<Institutions />} />
-      <Route path="/instituicoes/:id" element={<InstitutionDetail />} />
+      <Route path="/instituicoes/:codigo" element={<InstitutionDetail />} />
       <Route path="/sobre" element={<About />} />
       <Route
         path="/painel"
@@ -58,6 +59,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

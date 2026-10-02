@@ -28,10 +28,10 @@ public class InstituicaoService {
                 .collect(Collectors.toList());
     }
 
-    public InstituicaoResponse buscarDetalhe(Long id) {
+    public InstituicaoResponse buscarDetalhe(String codigo) {
         Map<Long, ResumoAvaliacoes> avaliacoes = avaliacaoService.resumoPorOng();
-        return ongRepository.findById(id)
+        return ongRepository.findByCodigo(codigo)
                 .map(ong -> InstituicaoResponse.detalhe(ong, avaliacoes.getOrDefault(ong.getId(), ResumoAvaliacoes.VAZIO)))
-                .orElseThrow(() -> new ResourceNotFoundException("Instituição não encontrada: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Instituição não encontrada"));
     }
 }

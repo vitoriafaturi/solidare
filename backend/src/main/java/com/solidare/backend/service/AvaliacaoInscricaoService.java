@@ -7,6 +7,7 @@ import com.solidare.backend.dto.AvaliacoesInstituicaoResponse;
 import com.solidare.backend.dto.AvaliacoesVoluntarioResponse;
 import com.solidare.backend.dto.InscricaoResponse;
 import com.solidare.backend.dto.ResumoAvaliacoes;
+import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.AvaliacaoInscricao;
@@ -187,7 +188,7 @@ public class AvaliacaoInscricaoService {
         if (TipoUsuario.ONG.equals(tipo) && inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
             return TipoUsuario.ONG;
         }
-        throw new BusinessException("Esta inscrição não pertence a você");
+        throw new AcessoNegadoException("Esta inscrição não pertence a você");
     }
 
     private Map<Long, ResumoAvaliacoes> agrupar(List<Object[]> linhas) {

@@ -23,7 +23,7 @@ export default function CampaignCard({ campanha }) {
   const navigate = useNavigate();
 
   function aoApoiar() {
-    const destino = `/campanhas/${campanha.id}`;
+    const destino = `/campanhas/${campanha.codigo}`;
     if (usuario) {
       navigate(destino);
     } else {

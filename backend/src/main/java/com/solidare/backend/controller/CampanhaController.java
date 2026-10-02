@@ -31,9 +31,10 @@ public class CampanhaController {
         return campanhaService.listarDestaques();
     }
 
-    @GetMapping("/{id}")
-    public CampanhaResponse detalhe(@PathVariable Long id) {
-        return campanhaService.buscarDetalhe(id);
+    // A pagina publica da campanha e aberta pelo codigo publico, nunca pelo id interno.
+    @GetMapping("/{codigo}")
+    public CampanhaResponse detalhe(@PathVariable String codigo) {
+        return campanhaService.buscarDetalhe(codigo);
     }
 
     @GetMapping("/ong/{ongId}")

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { analisarDoacao } from '../api/doacaoApi';
+import { urlImagemSegura } from '../utils/image';
 import { formatarMoeda, formatarDataHora, rotuloStatusDoacao } from '../utils/format';
 
 function ExpandIcon() {
@@ -100,7 +101,7 @@ export default function DoacaoDetalheInline({ doacao, ehInstituicao, onAtualizad
                 <ExpandIcon />
               </button>
             </div>
-            <a className="icon-btn" href={doacao.comprovanteUrl} download={`comprovante-doacao-${doacao.id}.jpg`}
+            <a className="icon-btn" href={urlImagemSegura(doacao.comprovanteUrl)} download={`comprovante-doacao-${doacao.id}.jpg`}
               aria-label="Baixar comprovante" title="Baixar comprovante">
               <DownloadIcon />
               <span className="icon-btn-tooltip">Baixar comprovante</span>

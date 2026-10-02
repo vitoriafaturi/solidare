@@ -1,5 +1,6 @@
 package com.solidare.backend.model;
 
+import com.solidare.backend.util.CodigoPublico;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,6 +26,10 @@ public class Campanha {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Identificador publico usado nas URLs no lugar do id interno. */
+    @Column(unique = true, length = 12)
+    private String codigo;
 
     @Column(nullable = false, length = 180)
     private String titulo;
@@ -76,4 +81,11 @@ public class Campanha {
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();
+
+    @PrePersist
+    void gerarCodigo() {
+        if (codigo == null) {
+            codigo = CodigoPublico.gerar();
+        }
+    }
 }

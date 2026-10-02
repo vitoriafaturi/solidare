@@ -1,4 +1,6 @@
 package com.solidare.backend.dto;
 
-public record FotoUpdateRequest(String fotoUrl) {
+import com.solidare.backend.validation.ImagemValida;
+
+public record FotoUpdateRequest(@ImagemValida String fotoUrl) {
 }

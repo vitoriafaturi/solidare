@@ -23,3 +23,10 @@ export function arquivoParaImagemRedimensionada(arquivo, { dimensaoMaxima = 900,
     leitor.readAsDataURL(arquivo);
   });
 }
+
+// Só deixa usar como link uma imagem enviada pelo site (data:image) ou um endereço https.
+// Evita que um valor como "javascript:..." salvo no banco vire código executado ao clicar.
+export function urlImagemSegura(url) {
+  if (typeof url !== 'string') return undefined;
+  return /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(url) || /^https:\/\//i.test(url) ? url : undefined;
+}

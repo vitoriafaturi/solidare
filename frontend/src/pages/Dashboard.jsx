@@ -165,7 +165,7 @@ function PainelAba() {
 function CampanhasAba({ ongId }) {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [campanhaSelecionadaId, setCampanhaSelecionadaId] = useState(null);
+  const [campanhaSelecionada, setCampanhaSelecionada] = useState(null);
 
   function carregar() {
     setCarregando(true);
@@ -174,8 +174,14 @@ function CampanhasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
-  if (campanhaSelecionadaId) {
-    return <CampanhaDetalheAba campanhaId={campanhaSelecionadaId} onVoltar={() => setCampanhaSelecionadaId(null)} />;
+  if (campanhaSelecionada) {
+    return (
+      <CampanhaDetalheAba
+        campanhaId={campanhaSelecionada.id}
+        campanhaCodigo={campanhaSelecionada.codigo}
+        onVoltar={() => setCampanhaSelecionada(null)}
+      />
+    );
   }
 
   return (
@@ -217,7 +223,7 @@ function CampanhasAba({ ongId }) {
                       )}
                     </div>
                   </td>
-                  <td><button className="btn btn-line btn-sm" onClick={() => setCampanhaSelecionadaId(c.id)}>Ver detalhes</button></td>
+                  <td><button className="btn btn-line btn-sm" onClick={() => setCampanhaSelecionada(c)}>Ver detalhes</button></td>
                 </tr>
               );
             })}
@@ -228,7 +234,7 @@ function CampanhasAba({ ongId }) {
   );
 }
 
-function CampanhaDetalheAba({ campanhaId, onVoltar }) {
+function CampanhaDetalheAba({ campanhaId, campanhaCodigo, onVoltar }) {
   const [campanha, setCampanha] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -236,7 +242,7 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
 
   function carregar() {
     setCarregando(true);
-    Promise.all([buscarCampanha(campanhaId), doacoesPorCampanha(campanhaId)])
+    Promise.all([buscarCampanha(campanhaCodigo), doacoesPorCampanha(campanhaId)])
       .then(([c, d]) => { setCampanha(c); setDoacoes(d); })
       .catch(() => { setCampanha(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
@@ -334,7 +340,7 @@ function CampanhaDetalheAba({ campanhaId, onVoltar }) {
 function VagasAba({ ongId }) {
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [vagaSelecionadaId, setVagaSelecionadaId] = useState(null);
+  const [vagaSelecionada, setVagaSelecionada] = useState(null);
 
   function carregar() {
     setCarregando(true);
@@ -343,8 +349,14 @@ function VagasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
-  if (vagaSelecionadaId) {
-    return <VagaDetalheAba vagaId={vagaSelecionadaId} onVoltar={() => setVagaSelecionadaId(null)} />;
+  if (vagaSelecionada) {
+    return (
+      <VagaDetalheAba
+        vagaId={vagaSelecionada.id}
+        vagaCodigo={vagaSelecionada.codigo}
+        onVoltar={() => setVagaSelecionada(null)}
+      />
+    );
   }
 
   return (
@@ -377,7 +389,7 @@ function VagasAba({ ongId }) {
                   </td>
                   <td className="muted">{formatarPeriodo(v.periodoInicio, v.periodoFim)}</td>
                   <td className="muted">{v.inscricoesAte ? formatarDataCompleta(v.inscricoesAte) : 'Sem prazo'}</td>
-                  <td><button className="btn btn-line btn-sm" onClick={() => setVagaSelecionadaId(v.id)}>Ver detalhes</button></td>
+                  <td><button className="btn btn-line btn-sm" onClick={() => setVagaSelecionada(v)}>Ver detalhes</button></td>
                 </tr>
               );
             })}
@@ -388,7 +400,7 @@ function VagasAba({ ongId }) {
   );
 }
 
-function VagaDetalheAba({ vagaId, onVoltar }) {
+function VagaDetalheAba({ vagaId, vagaCodigo, onVoltar }) {
   const [vaga, setVaga] = useState(null);
   const [inscricoes, setInscricoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -396,7 +408,7 @@ function VagaDetalheAba({ vagaId, onVoltar }) {
 
   function carregar() {
     setCarregando(true);
-    Promise.all([buscarVaga(vagaId), inscricoesPorVaga(vagaId)])
+    Promise.all([buscarVaga(vagaCodigo), inscricoesPorVaga(vagaId)])
       .then(([v, i]) => { setVaga(v); setInscricoes(i); })
       .catch(() => { setVaga(null); setInscricoes([]); })
       .finally(() => setCarregando(false));

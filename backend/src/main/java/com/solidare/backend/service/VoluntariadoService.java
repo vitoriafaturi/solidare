@@ -1,6 +1,7 @@
 package com.solidare.backend.service;
 
 import com.solidare.backend.dto.*;
+import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.*;
@@ -61,9 +62,9 @@ public class VoluntariadoService {
         return vagaRepository.findByOngId(ongId).stream().map(this::montarResposta).collect(Collectors.toList());
     }
 
-    public VagaResponse buscarVaga(Long id) {
-        VagaVoluntariado vaga = vagaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada: " + id));
+    public VagaResponse buscarVaga(String codigo) {
+        VagaVoluntariado vaga = vagaRepository.findByCodigo(codigo)
+                .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada"));
         return montarResposta(vaga);
     }
 
@@ -195,7 +196,13 @@ public class VoluntariadoService {
         return avaliacaoInscricaoService.montar(inscricaoRepository.findByVagaOngId(ongId));
     }
 
-    public List<InscricaoResponse> inscricoesPorVaga(Long vagaId) {
+    // Inscricoes trazem e-mail e celular dos voluntarios: somente a instituicao dona da vaga pode ve-las.
+    public List<InscricaoResponse> inscricoesPorVaga(Usuario usuario, Long vagaId) {
+        VagaVoluntariado vaga = vagaRepository.findById(vagaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada"));
+        if (!vaga.getOng().getId().equals(usuario.getId())) {
+            throw new AcessoNegadoException("Esta vaga não pertence à sua instituição");
+        }
         return avaliacaoInscricaoService.montar(inscricaoRepository.findByVagaId(vagaId));
     }
 
@@ -204,7 +211,7 @@ public class VoluntariadoService {
         Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Inscrição não encontrada: " + inscricaoId));
         if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta vaga não pertence à sua instituição");
+            throw new AcessoNegadoException("Esta vaga não pertence à sua instituição");
         }
         if (!StatusInscricao.PENDENTE.equals(inscricao.getStatus().getNome())) {
             throw new BusinessException("Esta inscrição já foi analisada");
@@ -231,7 +238,7 @@ public class VoluntariadoService {
         Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Inscrição não encontrada: " + inscricaoId));
         if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta vaga não pertence à sua instituição");
+            throw new AcessoNegadoException("Esta vaga não pertence à sua instituição");
         }
         // A unica transicao manual permitida e CONFIRMADA -> CONCLUIDA, depois do horario do voluntario.
         if (!StatusInscricao.CONCLUIDA.equals(novoStatusNome)) {

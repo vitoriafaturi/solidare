@@ -179,7 +179,7 @@ function VoluntariadoAba() {
                       <Estrelas valor={a.nota} tamanho={13} />
                       <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
                       <span className="badge badge-fern review-origem">
-                        <Link to={`/voluntariado/${a.vagaId}`}>{a.vagaTitulo}</Link>
+                        <Link to={`/voluntariado/${a.vagaCodigo}`}>{a.vagaTitulo}</Link>
                       </span>
                     </div>
                     {a.comentario && <p className="review-comment">{a.comentario}</p>}
@@ -201,7 +201,7 @@ function VoluntariadoAba() {
             <div key={i.id} className="my-item-row" style={{ paddingBottom: 12 }}>
               <div className="my-item">
                 <span>
-                  <Link to={`/voluntariado/${i.vagaId}`} style={{ color: 'inherit' }}>{i.vagaTitulo}</Link><br />
+                  <Link to={`/voluntariado/${i.vagaCodigo}`} style={{ color: 'inherit' }}>{i.vagaTitulo}</Link><br />
                   <span className="muted" style={{ fontSize: 11 }}>{i.ongNome} · {formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span>
                 </span>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -212,7 +212,7 @@ function VoluntariadoAba() {
                     </span>
                   )}
                   {i.avaliacaoLiberada && !i.avaliacaoDoVoluntario && (
-                    <Link to={`/voluntariado/${i.vagaId}#avaliacoes`} className="btn btn-fill btn-sm">Avaliar instituição</Link>
+                    <Link to={`/voluntariado/${i.vagaCodigo}#avaliacoes`} className="btn btn-fill btn-sm">Avaliar instituição</Link>
                   )}
                   <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
                 </div>

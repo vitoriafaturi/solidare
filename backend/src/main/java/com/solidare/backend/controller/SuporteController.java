@@ -23,19 +23,13 @@ public class SuporteController {
     }
 
     // Rota publica: visitantes tambem podem pedir ajuda. Se houver login, os dados da conta vao junto.
+    // O IP vem de getRemoteAddr(): atras de um proxy, o server.forward-headers-strategy ja resolve o IP
+    // real do cliente a partir do X-Forwarded-For, sem confiar em valores forjados pelo proprio cliente.
     @PostMapping
     public ResponseEntity<Void> enviar(@AuthenticationPrincipal UsuarioPrincipal principal,
                                        @Valid @RequestBody SuporteRequest request,
                                        HttpServletRequest http) {
-        suporteService.enviar(request, principal != null ? principal.getUsuario() : null, ipDe(http));
+        suporteService.enviar(request, principal != null ? principal.getUsuario() : null, http.getRemoteAddr());
         return ResponseEntity.noContent().build();
-    }
-
-    private String ipDe(HttpServletRequest http) {
-        String encaminhado = http.getHeader("X-Forwarded-For");
-        if (encaminhado != null && !encaminhado.isBlank()) {
-            return encaminhado.split(",")[0].trim();
-        }
-        return http.getRemoteAddr();
     }
 }

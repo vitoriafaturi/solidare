@@ -31,7 +31,7 @@ function paraInputDataHora(dataHoraIso) {
 }
 
 export default function VolunteerDetail() {
-  const { id } = useParams();
+  const { codigo } = useParams();
   const { usuario } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,8 +48,8 @@ export default function VolunteerDetail() {
 
   useEffect(() => {
     setCarregando(true);
-    buscarVaga(id).then(setVaga).catch(() => setVaga(null)).finally(() => setCarregando(false));
-  }, [id]);
+    buscarVaga(codigo).then(setVaga).catch(() => setVaga(null)).finally(() => setCarregando(false));
+  }, [codigo]);
 
   // Links do perfil ("Avaliar instituição") abrem a página já na seção de avaliações.
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function VolunteerDetail() {
             </div>
           </div>
           <button type="button" className="btn btn-line btn-sm" style={{ width: '100%' }}
-            onClick={() => navigate(`/instituicoes/${vaga.ongId}`)}>
+            onClick={() => navigate(`/instituicoes/${vaga.ongCodigo}`)}>
             Ver instituição
           </button>
         </div>

@@ -7,6 +7,7 @@ import java.util.List;
 
 public record InstituicaoResponse(
         Long id,
+        String codigo,
         String nome,
         String cnpj,
         String responsavelNome,
@@ -24,7 +25,7 @@ public record InstituicaoResponse(
 ) {
     public static InstituicaoResponse resumo(Ong ong, ResumoAvaliacoes avaliacoes) {
         return new InstituicaoResponse(
-                ong.getId(), ong.getUsuario().getNome(), ong.getCnpj(),
+                ong.getId(), ong.getCodigo(), ong.getUsuario().getNome(), ong.getCnpj(),
                 null, ong.getAreaAtuacao(), null, null, null,
                 List.of(), ong.getUsuario().getFotoUrl(),
                 ong.getUsuario().getCidade(),
@@ -36,7 +37,7 @@ public record InstituicaoResponse(
 
     public static InstituicaoResponse detalhe(Ong ong, ResumoAvaliacoes avaliacoes) {
         return new InstituicaoResponse(
-                ong.getId(), ong.getUsuario().getNome(), ong.getCnpj(),
+                ong.getId(), ong.getCodigo(), ong.getUsuario().getNome(), ong.getCnpj(),
                 ong.getResponsavelNome(), ong.getAreaAtuacao(), ong.getUsuario().getDescricao(), ong.getDataFundacao(),
                 ong.getColaboradores(), ong.getFotosComplementaresList(), ong.getUsuario().getFotoUrl(),
                 ong.getUsuario().getCidade(),

@@ -3,6 +3,7 @@ package com.solidare.backend.service;
 import com.solidare.backend.dto.SuporteRequest;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.model.Usuario;
+import com.solidare.backend.security.LimitadorTentativas;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,13 +13,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Encaminha as solicitacoes do formulario "Precisa de ajuda?" para a caixa de e-mail do suporte.
@@ -38,16 +34,18 @@ public class SuporteService {
     private final String remetente;
     private final String destinatario;
     private final String senha;
-    private final Map<String, Deque<Instant>> enviosPorIp = new ConcurrentHashMap<>();
+    private final LimitadorTentativas limitador;
 
     public SuporteService(JavaMailSender mailSender,
                           @Value("${spring.mail.username}") String remetente,
                           @Value("${solidare.suporte.email}") String destinatario,
-                          @Value("${spring.mail.password:}") String senha) {
+                          @Value("${spring.mail.password:}") String senha,
+                          LimitadorTentativas limitador) {
         this.mailSender = mailSender;
         this.remetente = remetente;
         this.destinatario = destinatario;
         this.senha = senha;
+        this.limitador = limitador;
     }
 
     public void enviar(SuporteRequest request, Usuario usuario, String ip) {
@@ -55,7 +53,11 @@ public class SuporteService {
             log.warn("Formulario de suporte recebido, mas spring.mail.password nao esta configurado");
             throw new BusinessException("O suporte por e-mail está indisponível no momento. Tente novamente mais tarde.");
         }
-        registrarEnvio(ip);
+        limitador.registrar("suporte:" + ip, MAX_ENVIOS_POR_JANELA, JANELA,
+                "Voce enviou muitas solicitacoes seguidas. Aguarde alguns minutos e tente novamente.");
+        // Teto geral, para que um ataque vindo de muitos IPs nao esgote a cota de envio da conta do Gmail.
+        limitador.registrar("suporte:geral", 100, Duration.ofHours(1),
+                "O suporte recebeu muitas solicitacoes agora. Tente novamente mais tarde.");
 
         String email = request.email().trim();
         SimpleMailMessage mensagem = new SimpleMailMessage();
@@ -86,19 +88,5 @@ public class SuporteService {
                 .append("Mensagem:\n").append(texto).append("\n\n")
                 .append("Responda este e-mail para falar diretamente com a pessoa.");
         return corpo.toString();
-    }
-
-    private void registrarEnvio(String ip) {
-        Instant agora = Instant.now();
-        Deque<Instant> envios = enviosPorIp.computeIfAbsent(ip, chave -> new ArrayDeque<>());
-        synchronized (envios) {
-            while (!envios.isEmpty() && envios.peekFirst().isBefore(agora.minus(JANELA))) {
-                envios.pollFirst();
-            }
-            if (envios.size() >= MAX_ENVIOS_POR_JANELA) {
-                throw new BusinessException("Voce enviou muitas solicitacoes seguidas. Aguarde alguns minutos e tente novamente.");
-            }
-            envios.addLast(agora);
-        }
     }
 }

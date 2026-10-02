@@ -14,6 +14,7 @@ import com.solidare.backend.repository.DoadorRepository;
 import com.solidare.backend.repository.EstadoRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.UsuarioRepository;
+import com.solidare.backend.security.LimitadorTentativas;
 import com.solidare.backend.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.time.LocalDate;
 
 @RestController
@@ -32,15 +34,17 @@ public class UsuarioController {
     private final DoadorRepository doadorRepository;
     private final EstadoRepository estadoRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LimitadorTentativas limitador;
 
     public UsuarioController(UsuarioRepository usuarioRepository, OngRepository ongRepository,
                               DoadorRepository doadorRepository, EstadoRepository estadoRepository,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder, LimitadorTentativas limitador) {
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
         this.estadoRepository = estadoRepository;
         this.passwordEncoder = passwordEncoder;
+        this.limitador = limitador;
     }
 
     @GetMapping("/me")
@@ -52,7 +56,7 @@ public class UsuarioController {
     @PatchMapping("/me/foto")
     @Transactional
     public UsuarioResponse atualizarFoto(@AuthenticationPrincipal UsuarioPrincipal principal,
-                                          @RequestBody FotoUpdateRequest request) {
+                                          @Valid @RequestBody FotoUpdateRequest request) {
         Usuario usuario = usuarioAtual(principal);
         usuario.setFotoUrl(request.fotoUrl());
         return toResponse(usuarioRepository.save(usuario));
@@ -61,7 +65,7 @@ public class UsuarioController {
     @PatchMapping("/me/endereco")
     @Transactional
     public UsuarioResponse atualizarEndereco(@AuthenticationPrincipal UsuarioPrincipal principal,
-                                              @RequestBody EnderecoUpdateRequest request) {
+                                              @Valid @RequestBody EnderecoUpdateRequest request) {
         Usuario usuario = usuarioAtual(principal);
         usuario.setCep(request.cep());
         usuario.setEndereco(request.endereco());
@@ -76,7 +80,7 @@ public class UsuarioController {
     @PatchMapping("/me/instituicao")
     @Transactional
     public UsuarioResponse atualizarInstituicao(@AuthenticationPrincipal UsuarioPrincipal principal,
-                                                 @RequestBody InstituicaoInfoUpdateRequest request) {
+                                                 @Valid @RequestBody InstituicaoInfoUpdateRequest request) {
         Usuario usuario = usuarioAtual(principal);
         Ong ong = ongRepository.findById(usuario.getId())
                 .orElseThrow(() -> new BusinessException("Somente instituições podem cadastrar esses dados"));
@@ -101,6 +105,12 @@ public class UsuarioController {
             throw new BusinessException("As senhas não coincidem");
         }
         Usuario usuario = usuarioAtual(principal);
+        // Exige a senha atual: quem pegar uma sessao aberta (ou um token vazado) nao consegue tomar a conta.
+        limitador.registrar("senha:" + usuario.getId(), 5, Duration.ofMinutes(15),
+                "Muitas tentativas de troca de senha. Aguarde alguns minutos e tente novamente.");
+        if (!passwordEncoder.matches(request.senhaAtual(), usuario.getSenhaHash())) {
+            throw new BusinessException("A senha atual está incorreta");
+        }
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         return toResponse(usuarioRepository.save(usuario));
     }

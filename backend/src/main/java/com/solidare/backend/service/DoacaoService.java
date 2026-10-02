@@ -3,9 +3,11 @@ package com.solidare.backend.service;
 import com.solidare.backend.dto.DoacaoCreateRequest;
 import com.solidare.backend.dto.DoacaoResponse;
 import com.solidare.backend.dto.ImpactoDoadorResponse;
+import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.*;
+import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DoadorRepository;
 import com.solidare.backend.repository.FrequenciaDoacaoRepository;
@@ -29,12 +31,14 @@ public class DoacaoService {
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
     private final ComprovanteVerificacaoService comprovanteVerificacaoService;
+    private final CampanhaRepository campanhaRepository;
 
     public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
                           FrequenciaDoacaoRepository frequenciaDoacaoRepository,
-                          ComprovanteVerificacaoService comprovanteVerificacaoService) {
+                          ComprovanteVerificacaoService comprovanteVerificacaoService,
+                          CampanhaRepository campanhaRepository) {
         this.doacaoRepository = doacaoRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.campanhaService = campanhaService;
@@ -42,6 +46,7 @@ public class DoacaoService {
         this.statusDoacaoRepository = statusDoacaoRepository;
         this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
         this.comprovanteVerificacaoService = comprovanteVerificacaoService;
+        this.campanhaRepository = campanhaRepository;
     }
 
     @Transactional
@@ -83,10 +88,10 @@ public class DoacaoService {
 
     @Transactional
     public DoacaoResponse analisar(Usuario usuario, Long doacaoId, boolean aprovar, String justificativa) {
-        Doacao doacao = doacaoRepository.findById(doacaoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Doação não encontrada: " + doacaoId));
+        Doacao doacao = doacaoRepository.buscarParaAnalise(doacaoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doação não encontrada"));
         if (!doacao.getCampanha().getOng().getId().equals(usuario.getId())) {
-            throw new BusinessException("Esta doação não pertence à sua instituição");
+            throw new AcessoNegadoException("Esta doação não pertence à sua instituição");
         }
         if (!StatusDoacao.PENDENTE.equals(doacao.getStatus().getNome())) {
             throw new BusinessException("Esta doação já foi analisada");
@@ -98,7 +103,8 @@ public class DoacaoService {
             doacao.setStatus(confirmada);
             doacao.setAnalisadaEm(LocalDateTime.now());
 
-            Campanha campanha = doacao.getCampanha();
+            Campanha campanha = campanhaRepository.buscarParaAtualizar(doacao.getCampanha().getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada"));
             campanha.setValorArrecadado(campanha.getValorArrecadado().add(doacao.getValor()));
             if (StatusCampanha.ATIVA.equals(campanha.getStatus().getNome())
                     && campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
@@ -124,7 +130,12 @@ public class DoacaoService {
                 .collect(Collectors.toList());
     }
 
-    public List<DoacaoResponse> historicoPorCampanha(Long campanhaId) {
+    // Doacoes trazem o comprovante bancario do doador: somente a instituicao dona da campanha pode ve-las.
+    public List<DoacaoResponse> historicoPorCampanha(Usuario usuario, Long campanhaId) {
+        Campanha campanha = campanhaService.buscarEntidade(campanhaId);
+        if (!campanha.getOng().getId().equals(usuario.getId())) {
+            throw new AcessoNegadoException("Esta campanha não pertence à sua instituição");
+        }
         return doacaoRepository.findByCampanhaIdOrderByCriadaEmDesc(campanhaId).stream()
                 .map(DoacaoResponse::from)
                 .collect(Collectors.toList());

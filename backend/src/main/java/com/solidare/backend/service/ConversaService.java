@@ -2,6 +2,7 @@ package com.solidare.backend.service;
 
 import com.solidare.backend.dto.ConversaResponse;
 import com.solidare.backend.dto.MensagemResponse;
+import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.Conversa;
@@ -91,7 +92,7 @@ public class ConversaService {
         boolean participante = conversa.getDoador().getId().equals(usuario.getId())
                 || conversa.getOng().getId().equals(usuario.getId());
         if (!participante) {
-            throw new BusinessException("Esta conversa não pertence a você");
+            throw new AcessoNegadoException("Esta conversa não pertence a você");
         }
         return conversa;
     }

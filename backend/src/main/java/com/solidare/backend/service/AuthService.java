@@ -51,8 +51,21 @@ public class AuthService {
 
     @Transactional
     public AuthResponse cadastrar(CadastroRequest request) {
-        if (usuarioRepository.existsByEmail(request.email())) {
+        String email = normalizarEmail(request.email());
+        if (usuarioRepository.existsByEmail(email)) {
             throw new BusinessException("Já existe uma conta com este e-mail");
+        }
+        boolean ehOng = TipoUsuario.ONG.equals(request.tipo());
+        if (ehOng && (vazio(request.cnpj()) || vazio(request.responsavelNome()) || vazio(request.responsavelCpf()))) {
+            throw new BusinessException("Informe o CNPJ, o nome e o CPF do responsável pela instituição");
+        }
+        if (!ehOng) {
+            if (vazio(request.cpf())) {
+                throw new BusinessException("Informe o CPF");
+            }
+            if (doadorRepository.existsByCpf(request.cpf())) {
+                throw new BusinessException("Já existe uma conta com este CPF");
+            }
         }
 
         TipoUsuario tipo = tipoUsuarioRepository.findByNome(request.tipo())
@@ -61,7 +74,7 @@ public class AuthService {
 
         Usuario usuario = Usuario.builder()
                 .nome(request.nome())
-                .email(request.email())
+                .email(email)
                 .celular(request.celular())
                 .senhaHash(passwordEncoder.encode(request.senha()))
                 .tipo(tipo)
@@ -98,11 +111,12 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        String email = normalizarEmail(request.email());
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.senha())
+                new UsernamePasswordAuthenticationToken(email, request.senha())
         );
 
-        Usuario usuario = usuarioRepository.findByEmail(request.email())
+        Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException("E-mail ou senha inválidos"));
 
         Ong ong = ongRepository.findById(usuario.getId()).orElse(null);
@@ -110,6 +124,14 @@ public class AuthService {
 
         String token = jwtService.gerarToken(new UsuarioPrincipal(usuario));
         return new AuthResponse(token, UsuarioResponse.from(usuario, ong, doador));
+    }
+
+    public static String normalizarEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static boolean vazio(String valor) {
+        return valor == null || valor.isBlank();
     }
 
     private Estado resolverEstado(String sigla) {

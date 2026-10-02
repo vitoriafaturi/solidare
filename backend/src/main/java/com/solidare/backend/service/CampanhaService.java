@@ -1,6 +1,7 @@
 package com.solidare.backend.service;
 
 import com.solidare.backend.dto.*;
+import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
 import com.solidare.backend.model.*;
@@ -69,8 +70,10 @@ public class CampanhaService {
                 .collect(Collectors.toList());
     }
 
-    public CampanhaResponse buscarDetalhe(Long id) {
-        Campanha campanha = buscarEntidade(id);
+    public CampanhaResponse buscarDetalhe(String codigo) {
+        Campanha campanha = campanhaRepository.findByCodigo(codigo)
+                .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada"));
+        Long id = campanha.getId();
         List<AtualizacaoResponse> atualizacoes = atualizacaoRepository.findByCampanhaIdOrderByDataDesc(id)
                 .stream().map(AtualizacaoResponse::from).collect(Collectors.toList());
         List<DocumentoResponse> documentos = documentoRepository.findByCampanhaIdOrderByDataDesc(id)
@@ -80,7 +83,7 @@ public class CampanhaService {
 
     Campanha buscarEntidade(Long id) {
         return campanhaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada"));
     }
 
     @Transactional
@@ -179,7 +182,7 @@ public class CampanhaService {
     private void exigirDonaDaCampanha(Usuario usuario, Campanha campanha) {
         Ong ong = exigirOng(usuario);
         if (!campanha.getOng().getId().equals(ong.getId())) {
-            throw new BusinessException("Esta campanha não pertence à sua instituição");
+            throw new AcessoNegadoException("Esta campanha não pertence à sua instituição");
         }
     }
 }

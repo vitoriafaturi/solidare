@@ -9,6 +9,7 @@ public record AvaliacaoVoluntarioResponse(
         Long id,
         Long inscricaoId,
         Long vagaId,
+        String vagaCodigo,
         String vagaTitulo,
         Long ongId,
         String ongNome,
@@ -20,7 +21,7 @@ public record AvaliacaoVoluntarioResponse(
     public static AvaliacaoVoluntarioResponse from(AvaliacaoInscricao a) {
         var vaga = a.getInscricao().getVaga();
         return new AvaliacaoVoluntarioResponse(
-                a.getId(), a.getInscricao().getId(), vaga.getId(), vaga.getTitulo(),
+                a.getId(), a.getInscricao().getId(), vaga.getId(), vaga.getCodigo(), vaga.getTitulo(),
                 vaga.getOng().getId(), vaga.getOng().getUsuario().getNome(), vaga.getOng().getUsuario().getFotoUrl(),
                 a.getNota(), a.getComentario(), a.getCriadaEm()
         );

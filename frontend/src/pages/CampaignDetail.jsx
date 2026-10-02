@@ -35,7 +35,7 @@ function ChatIcon() {
 }
 
 export default function CampaignDetail() {
-  const { id } = useParams();
+  const { codigo } = useParams();
   const { usuario } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,10 +52,10 @@ export default function CampaignDetail() {
 
   function carregar() {
     setCarregando(true);
-    buscarCampanha(id).then(setCampanha).catch(() => setCampanha(null)).finally(() => setCarregando(false));
+    buscarCampanha(codigo).then(setCampanha).catch(() => setCampanha(null)).finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [id]);
+  useEffect(() => { carregar(); }, [codigo]);
 
   useEffect(() => {
     if (!qrExpandido) return;
@@ -96,7 +96,7 @@ export default function CampaignDetail() {
     }
     setEnviando(true);
     try {
-      await doar({ campanhaId: Number(id), valor, frequencia: 'UNICA', comprovanteUrl });
+      await doar({ campanhaId: campanha.id, valor, frequencia: 'UNICA', comprovanteUrl });
       setPopup({ tipo: 'sucesso', mensagem: 'Doação enviada! Assim que a instituição confirmar o recebimento, será somado o valor para o total arrecadado.' });
       setComprovanteUrl('');
       carregar();
@@ -176,7 +176,7 @@ export default function CampaignDetail() {
             </div>
           </div>
           <button type="button" className="btn btn-line btn-sm" style={{ width: '100%' }}
-            onClick={() => navigate(`/instituicoes/${campanha.ongId}`)}>
+            onClick={() => navigate(`/instituicoes/${campanha.ongCodigo}`)}>
             Ver instituição
           </button>
         </div>

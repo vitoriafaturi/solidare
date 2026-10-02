@@ -30,9 +30,10 @@ public class VoluntariadoController {
         return voluntariadoService.listarVagas(categoria);
     }
 
-    @GetMapping("/vagas/{id}")
-    public VagaResponse buscarVaga(@PathVariable Long id) {
-        return voluntariadoService.buscarVaga(id);
+    // A pagina publica da vaga e aberta pelo codigo publico, nunca pelo id interno.
+    @GetMapping("/vagas/{codigo}")
+    public VagaResponse buscarVaga(@PathVariable String codigo) {
+        return voluntariadoService.buscarVaga(codigo);
     }
 
     @GetMapping("/vagas/ong/{ongId}")
@@ -57,8 +58,9 @@ public class VoluntariadoController {
     }
 
     @GetMapping("/vagas/{vagaId}/inscricoes")
-    public List<InscricaoResponse> inscricoesPorVaga(@PathVariable Long vagaId) {
-        return voluntariadoService.inscricoesPorVaga(vagaId);
+    public List<InscricaoResponse> inscricoesPorVaga(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                     @PathVariable Long vagaId) {
+        return voluntariadoService.inscricoesPorVaga(principal.getUsuario(), vagaId);
     }
 
     @GetMapping("/inscricoes/minhas")

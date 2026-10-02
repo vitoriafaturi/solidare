@@ -36,7 +36,7 @@ export default function InstitutionCard({ instituicao }) {
         <div className="institution-card-divider" />
         <div className="institution-card-footer">
           <span className="muted">{localizacao}</span>
-          <button className="institution-card-link" onClick={() => navigate(`/instituicoes/${instituicao.id}`)}>
+          <button className="institution-card-link" onClick={() => navigate(`/instituicoes/${instituicao.codigo}`)}>
             Ver detalhes →
           </button>
         </div>

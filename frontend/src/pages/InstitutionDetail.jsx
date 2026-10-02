@@ -20,7 +20,7 @@ function ExpandIcon() {
 }
 
 export default function InstitutionDetail() {
-  const { id } = useParams();
+  const { codigo } = useParams();
   const [instituicao, setInstituicao] = useState(null);
   const [campanhas, setCampanhas] = useState([]);
   const [vagas, setVagas] = useState([]);
@@ -32,7 +32,7 @@ export default function InstitutionDetail() {
 
   useEffect(() => {
     setCarregando(true);
-    buscarInstituicao(id)
+    buscarInstituicao(codigo)
       .then((dados) => {
         setInstituicao(dados);
         listarCampanhasDaOng(dados.id).then(setCampanhas).catch(() => setCampanhas([]));
@@ -40,7 +40,7 @@ export default function InstitutionDetail() {
       })
       .catch(() => setInstituicao(null))
       .finally(() => setCarregando(false));
-  }, [id]);
+  }, [codigo]);
 
   function rolarFotos(direcao) {
     const el = fotosRowRef.current;
@@ -189,7 +189,7 @@ export default function InstitutionDetail() {
               <ul className="institution-activity-list">
                 {campanhas.map((c) => (
                   <li key={c.id}>
-                    <Link to={`/campanhas/${c.id}`}>
+                    <Link to={`/campanhas/${c.codigo}`}>
                       <span className="institution-activity-title">{c.titulo}</span>
                       <span className="muted">
                         {formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}
@@ -216,7 +216,7 @@ export default function InstitutionDetail() {
               <ul className="institution-activity-list">
                 {vagas.map((v) => (
                   <li key={v.id}>
-                    <Link to={`/voluntariado/${v.id}`}>
+                    <Link to={`/voluntariado/${v.codigo}`}>
                       <span className="institution-activity-title">{v.titulo}</span>
                       <span className="muted">
                         {[v.cidade, v.periodoInicio && formatarData(v.periodoInicio)].filter(Boolean).join(' · ')}

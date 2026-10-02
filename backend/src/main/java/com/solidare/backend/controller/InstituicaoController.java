@@ -31,9 +31,10 @@ public class InstituicaoController {
         return instituicaoService.listar();
     }
 
-    @GetMapping("/{id}")
-    public InstituicaoResponse detalhe(@PathVariable Long id) {
-        return instituicaoService.buscarDetalhe(id);
+    // A pagina publica da instituicao e aberta pelo codigo publico, nunca pelo id interno.
+    @GetMapping("/{codigo}")
+    public InstituicaoResponse detalhe(@PathVariable String codigo) {
+        return instituicaoService.buscarDetalhe(codigo);
     }
 
     @GetMapping("/{id}/avaliacoes")

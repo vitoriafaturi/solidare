@@ -10,6 +10,7 @@ import java.util.List;
 
 public record CampanhaResponse(
         Long id,
+        String codigo,
         String titulo,
         String descricao,
         String categoria,
@@ -21,6 +22,7 @@ public record CampanhaResponse(
         LocalDate prazo,
         LocalDate encerradaEm,
         Long ongId,
+        String ongCodigo,
         String ongNome,
         String ongCidade,
         String ongCnpj,
@@ -36,9 +38,9 @@ public record CampanhaResponse(
         boolean pendente = StatusCampanha.ENCERRADA.equals(c.getStatus().getNome())
                 && c.getAtualizacoes().isEmpty() && c.getDocumentos().isEmpty();
         return new CampanhaResponse(
-                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
+                c.getId(), c.getCodigo(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
-                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getCodigo(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
                 c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), null, null, pendente
         );
@@ -50,9 +52,9 @@ public record CampanhaResponse(
         boolean pendente = StatusCampanha.ENCERRADA.equals(c.getStatus().getNome())
                 && atualizacoes.isEmpty() && documentos.isEmpty();
         return new CampanhaResponse(
-                c.getId(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
+                c.getId(), c.getCodigo(), c.getTitulo(), c.getDescricao(), c.getCategoria().getNome(),
                 c.getMetaValor(), c.getValorArrecadado(), c.getImagemUrl(), c.getQrCodePixUrl(), c.getStatus().getNome(),
-                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
+                c.getPrazo(), c.getEncerradaEm(), c.getOng().getId(), c.getOng().getCodigo(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getCidade(),
                 c.getOng().getCnpj(), c.getOng().getUsuario().getFotoUrl(), c.getOng().getUsuario().isVerificado(),
                 totalDoadores, c.getCriadaEm(), atualizacoes, documentos, pendente
         );

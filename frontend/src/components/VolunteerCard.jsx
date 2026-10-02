@@ -33,7 +33,7 @@ export default function VolunteerCard({ vaga }) {
   const ehInstituicao = usuario?.tipo === 'ONG';
 
   function aoQuererAjudar() {
-    const destino = `/voluntariado/${vaga.id}`;
+    const destino = `/voluntariado/${vaga.codigo}`;
     if (usuario) {
       navigate(destino);
     } else {

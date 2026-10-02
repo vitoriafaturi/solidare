@@ -187,7 +187,7 @@ export function ItemAvaliacao({ avaliacao: a, propria = false, acoes, mostrarOri
             <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
             {a.vagaId && mostrarOrigem && (
               <span className="badge badge-fern review-origem">
-                Voluntário · <Link to={`/voluntariado/${a.vagaId}`}>{a.vagaTitulo}</Link>
+                Voluntário · <Link to={`/voluntariado/${a.vagaCodigo}`}>{a.vagaTitulo}</Link>
               </span>
             )}
           </div>

@@ -2,6 +2,7 @@ package com.solidare.backend.config;
 
 import com.solidare.backend.model.*;
 import com.solidare.backend.repository.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -48,6 +49,9 @@ public class DataSeeder implements CommandLineRunner {
     private TipoUsuario tipoOng;
     private TipoUsuario tipoDoador;
 
+    @Value("${solidare.seed.dados-exemplo:true}")
+    private boolean dadosExemplo;
+
     public DataSeeder(UsuarioRepository usuarioRepository, OngRepository ongRepository,
                        DoadorRepository doadorRepository, CampanhaRepository campanhaRepository,
                        VagaVoluntariadoRepository vagaRepository, DoacaoRepository doacaoRepository,
@@ -82,7 +86,8 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         seedDominios();
 
-        if (usuarioRepository.count() > 0) {
+        // As contas de exemplo usam senhas conhecidas (estao no codigo): desligue em producao.
+        if (!dadosExemplo || usuarioRepository.count() > 0) {
             return;
         }
 
