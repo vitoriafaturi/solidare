@@ -1,0 +1,5 @@
+target/
+.idea/
+.vscode/
+src/main/resources/application-local.properties
+src/main/resources/application-aiven.properties

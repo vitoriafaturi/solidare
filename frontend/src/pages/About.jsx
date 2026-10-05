@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import LogoMark from '../components/Logo';
-import { DonationIcon, HandshakeIcon, TransformIcon } from '../components/FeatureIcons';
 
 const PERFIS = [
   {
     id: 'doadores',
     titulo: 'Doadores',
-    resumo: 'Doe para causas em que você acredita e acompanhe para onde o dinheiro vai.',
-    Icon: DonationIcon,
+    resumo: 'Doe para causas em que você acredita e acompanhe para onde o dinheiro vai.',
     passos: [
       { titulo: 'Escolha', texto: 'Encontre uma campanha por causa ou instituição.' },
       { titulo: 'Doe', texto: 'Pague via PIX pelo QR Code da própria instituição e anexe o comprovante.' },
@@ -19,8 +17,7 @@ const PERFIS = [
   {
     id: 'voluntarios',
     titulo: 'Voluntários',
-    resumo: 'Doe seu tempo em ações presenciais e construa sua reputação como voluntário.',
-    Icon: HandshakeIcon,
+    resumo: 'Doe seu tempo em ações presenciais e construa sua reputação como voluntário.',
     passos: [
       { titulo: 'Encontre', texto: 'Explore vagas com data, local e requisitos.' },
       { titulo: 'Inscreva-se', texto: 'Escolha o horário em que pode participar e envie sua inscrição.' },
@@ -30,8 +27,7 @@ const PERFIS = [
   {
     id: 'instituicoes',
     titulo: 'Instituições',
-    resumo: 'Ganhe visibilidade, receba apoio e mostre o resultado do seu trabalho.',
-    Icon: TransformIcon,
+    resumo: 'Ganhe visibilidade, receba apoio e mostre o resultado do seu trabalho.',
     passos: [
       { titulo: 'Apresente-se', texto: 'Cadastre sua ONG com CNPJ e conte sua história e equipe.' },
       { titulo: 'Publique', texto: 'Crie campanhas de arrecadação e vagas de voluntariado.' },
@@ -98,34 +94,6 @@ const PILARES = [
   },
 ];
 
-// Revela o bloco com uma animacao quando ele entra na tela.
-function Revelar({ children, atraso = 0 }) {
-  const ref = useRef(null);
-  const [visivel, setVisivel] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisivel(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entrada]) => {
-      if (entrada.isIntersecting) {
-        setVisivel(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.15 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className={`about-reveal${visivel ? ' visivel' : ''}`} style={{ transitionDelay: `${atraso}ms` }}>
-      {children}
-    </div>
-  );
-}
-
 export default function About() {
   const [perfilAtivo, setPerfilAtivo] = useState(PERFIS[0].id);
   const perfil = PERFIS.find((p) => p.id === perfilAtivo);
@@ -154,7 +122,7 @@ export default function About() {
       </div>
 
       <div className="section about-section">
-        <Revelar>
+        <>
           <div className="card about-mission">
             <div>
               <div className="eyebrow">Nossa missão</div>
@@ -171,11 +139,11 @@ export default function About() {
               </p>
             </div>
           </div>
-        </Revelar>
+        </>
       </div>
 
       <div className="section about-section">
-        <Revelar>
+        <>
           <div className="section-head"><h2>Como funciona</h2></div>
           <div className="card about-como">
             <div className="about-tabs" role="tablist" aria-label="Escolha um perfil">
@@ -188,7 +156,6 @@ export default function About() {
                   className={`about-tab${p.id === perfilAtivo ? ' ativo' : ''}`}
                   onClick={() => setPerfilAtivo(p.id)}
                 >
-                  <span className="about-tab-icon"><p.Icon /></span>
                   {p.titulo}
                 </button>
               ))}
@@ -198,7 +165,7 @@ export default function About() {
               <p className="about-como-resumo">{perfil.resumo}</p>
               <ol className="about-passos">
                 {perfil.passos.map((passo, i) => (
-                  <li key={passo.titulo} style={{ animationDelay: `${i * 110}ms` }}>
+                  <li key={passo.titulo}>
                     <span className="about-passo-num">{i + 1}</span>
                     <h3>{passo.titulo}</h3>
                     <p>{passo.texto}</p>
@@ -207,16 +174,14 @@ export default function About() {
               </ol>
             </div>
           </div>
-        </Revelar>
+        </>
       </div>
 
       <div className="section about-section" style={{ paddingBottom: 56 }}>
-        <Revelar>
-          <div className="section-head"><h2>Transparência em cada etapa</h2></div>
-        </Revelar>
+        <div className="section-head"><h2>Transparência em cada etapa</h2></div>
         <div className="about-pilares">
           {PILARES.map(({ titulo, texto, Icon }, i) => (
-            <Revelar key={titulo} atraso={i * 90}>
+            <div key={titulo} className="about-pilar-wrap">
               <div className="card about-pilar">
                 <div className="about-pilar-topo">
                   <span className="about-pilar-icon"><Icon /></span>
@@ -225,7 +190,7 @@ export default function About() {
                 <h3>{titulo}</h3>
                 <p>{texto}</p>
               </div>
-            </Revelar>
+            </div>
           ))}
         </div>
       </div>
