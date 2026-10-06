@@ -79,8 +79,8 @@ export function rotuloStatusDoacao(status) {
 }
 
 const ROTULOS_STATUS_INSCRICAO = {
-  PENDENTE: { texto: 'Aguardando confirmação', classe: 'pend' },
-  CONFIRMADA: { texto: 'Confirmada', classe: 'ok' },
+  PENDENTE: { texto: 'Pendente', classe: 'pend' },
+  CONFIRMADA: { texto: 'Aprovada', classe: 'ok' },
   CONCLUIDA: { texto: 'Concluída', classe: 'ok' },
   CANCELADA: { texto: 'Recusada', classe: 'rec' },
 };

@@ -10,6 +10,7 @@ public record DashboardStatsResponse(
         long campanhasAtivas,
         long campanhasEncerradas,
         long vagasEncerradas,
+        long vagasAtivas,
         List<BigDecimal> arrecadacaoMensal,
         List<String> mesesLabel,
         Map<String, Double> doacoesPorCategoria,

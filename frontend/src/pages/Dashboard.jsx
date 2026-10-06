@@ -103,6 +103,8 @@ function PainelAba() {
         <div className="kpi card">
           <div className="lbl">Doadores recorrentes</div><div className="val">{stats.doadoresRecorrentes}</div></div>
         <div className="kpi card">
+          <div className="lbl">Vagas de voluntariado ativas</div><div className="val">{stats.vagasAtivas ?? Math.max(0, (stats.vagasPublicadas ?? 0) - (stats.vagasEncerradas ?? 0))}</div></div>
+        <div className="kpi kpi-dark">
           <div className="lbl">Vagas de voluntariado encerradas</div><div className="val">{stats.vagasEncerradas}</div></div>
       </div>
 
@@ -110,19 +112,17 @@ function PainelAba() {
         <GraficoMensal stats={stats} />
         <GraficoCategorias stats={stats} />
       </div>
-      <div className="charts charts-even">
+      <div className="charts charts-triple">
         <TopCampanhas stats={stats} />
         <GraficoStatusDoacoes stats={stats} />
-      </div>
-      <div className="charts charts-even">
         <GraficoVoluntariado stats={stats} />
-        <div className="chart-card card">
-          <h3>Relatório</h3>
-          <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>Gere um relatório com todos os indicadores acima para prestação de contas ou reuniões.</p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-fill" onClick={() => window.print()}>Gerar relatório (PDF)</button>
-            <button type="button" className="btn btn-line" onClick={() => exportarCsv(stats, usuario?.nome ?? 'Instituição')}>Exportar CSV</button>
-          </div>
+      </div>
+      <div className="chart-card card" style={{ marginBottom: 20 }}>
+        <h3>Relatório</h3>
+        <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>Gere um relatório com todos os indicadores acima para prestação de contas ou reuniões.</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-fill" onClick={() => window.print()}>Gerar relatório (PDF)</button>
+          <button type="button" className="btn btn-line" onClick={() => exportarCsv(stats, usuario?.nome ?? 'Instituição')}>Exportar CSV</button>
         </div>
       </div>
       <Relatorio stats={stats} nomeOng={usuario?.nome ?? 'Instituição'} />

@@ -110,6 +110,7 @@ public class DashboardService {
         Map<String, Long> campanhasPorStatus = contar(campanhas, c -> c.getStatus().getNome());
 
         Map<Long, Long> doacoesPorCampanha = doacoes.stream()
+                .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
                 .collect(Collectors.groupingBy(d -> d.getCampanha().getId(), Collectors.counting()));
         List<DashboardStatsResponse.CampanhaDesempenho> top = campanhas.stream()
                 .sorted(Comparator.comparing(Campanha::getValorArrecadado).reversed())
@@ -125,10 +126,11 @@ public class DashboardService {
         List<Inscricao> inscricoes = inscricaoRepository.findByVagaOngId(ong.getId());
         LocalDateTime agoraVagas = LocalDateTime.now();
         long vagasEncerradas = vagas.stream().filter(v -> v.getPeriodoFim() != null && v.getPeriodoFim().isBefore(agoraVagas)).count();
+        long vagasAtivas = vagas.size() - vagasEncerradas;
         Map<String, Long> inscricoesPorStatus = contar(inscricoes, i -> i.getStatus().getNome());
 
         return new DashboardStatsResponse(
-                totalArrecadado, doadoresAtivos, campanhasAtivas, campanhasEncerradas, vagasEncerradas,
+                totalArrecadado, doadoresAtivos, campanhasAtivas, campanhasEncerradas, vagasEncerradas, vagasAtivas,
                 serieValor, rotulos, porCategoria, recentes,
                 variacao, recorrentes, List.copyOf(qtdPorMes.values()),
                 porStatus, porFrequencia, campanhasPorStatus, top,

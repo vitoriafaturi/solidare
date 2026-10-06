@@ -2,7 +2,6 @@ import { formatarMoeda, formatarMoedaCompacta, formatarData, rotuloStatusDoacao,
 
 export const CORES = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)', 'var(--blush-dark)'];
 
-const ROTULO_FREQUENCIA = { UNICA: 'Única', MENSAL: 'Mensal' };
 
 function Variacao({ valor }) {
   if (valor == null) return <span className="trend flat">sem base de comparação</span>;
@@ -79,20 +78,13 @@ export function GraficoCategorias({ stats }) {
 
 export function GraficoStatusDoacoes({ stats }) {
   const cores = { CONFIRMADA: 'var(--fern)', PENDENTE: 'var(--gold)', RECUSADA: 'var(--blush-dark)' };
-  const itens = Object.entries(stats.doacoesPorStatus).map(([status, valor]) => ({
-    rotulo: rotuloStatusDoacao(status).texto, valor, cor: cores[status],
+  const itens = ['CONFIRMADA', 'PENDENTE', 'RECUSADA'].map((status) => ({
+    rotulo: rotuloStatusDoacao(status).texto, valor: stats.doacoesPorStatus[status] ?? 0, cor: cores[status],
   }));
-  const freq = Object.entries(stats.doacoesPorFrequencia).map(([f, valor]) => ({ rotulo: ROTULO_FREQUENCIA[f] ?? f, valor }));
   return (
     <div className="chart-card card">
       <h3>Situação das doações</h3>
       <BarrasHorizontais itens={itens} vazio="Ainda sem doações registradas." />
-      {freq.length > 0 && (
-        <>
-          <h3 style={{ marginTop: 20 }}>Frequência</h3>
-          <BarrasHorizontais itens={freq} vazio="" />
-        </>
-      )}
     </div>
   );
 }
@@ -119,16 +111,13 @@ export function TopCampanhas({ stats }) {
 }
 
 export function GraficoVoluntariado({ stats }) {
-  const itens = Object.entries(stats.inscricoesPorStatus).map(([status, valor]) => ({
-    rotulo: rotuloStatusInscricao(status).texto, valor,
+  const cores = { PENDENTE: 'var(--gold)', CONFIRMADA: 'var(--fern)', CONCLUIDA: 'var(--fern)', CANCELADA: 'var(--blush-dark)' };
+  const itens = ['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'CANCELADA'].map((status) => ({
+    rotulo: rotuloStatusInscricao(status).texto, valor: stats.inscricoesPorStatus[status] ?? 0, cor: cores[status],
   }));
   return (
     <div className="chart-card card">
-      <h3>Voluntariado</h3>
-      <div className="mini-kpis">
-        <div><strong>{stats.vagasPublicadas}</strong><span>vagas publicadas</span></div>
-        <div><strong>{stats.totalInscricoes}</strong><span>inscrições</span></div>
-      </div>
+      <h3>Situação das inscrições</h3>
       <BarrasHorizontais itens={itens} vazio="Ainda sem inscrições de voluntários." />
     </div>
   );
