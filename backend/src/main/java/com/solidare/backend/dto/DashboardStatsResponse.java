@@ -8,9 +8,29 @@ public record DashboardStatsResponse(
         BigDecimal totalArrecadado,
         long doadoresAtivos,
         long campanhasAtivas,
-        double taxaConversao,
+        long campanhasEncerradas,
+        long vagasEncerradas,
         List<BigDecimal> arrecadacaoMensal,
         List<String> mesesLabel,
         Map<String, Double> doacoesPorCategoria,
-        List<DoacaoResponse> doacoesRecentes
-) {}
+        List<DoacaoResponse> doacoesRecentes,
+        Double variacaoMensal,
+        long doadoresRecorrentes,
+        List<Long> doacoesPorMes,
+        Map<String, Long> doacoesPorStatus,
+        Map<String, Long> doacoesPorFrequencia,
+        Map<String, Long> campanhasPorStatus,
+        List<CampanhaDesempenho> topCampanhas,
+        long vagasPublicadas,
+        long totalInscricoes,
+        Map<String, Long> inscricoesPorStatus
+) {
+    public record CampanhaDesempenho(
+            String codigo,
+            String titulo,
+            BigDecimal arrecadado,
+            BigDecimal meta,
+            double percentualMeta,
+            long doacoes
+    ) {}
+}

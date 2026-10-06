@@ -10,11 +10,19 @@ import com.solidare.backend.model.TipoUsuario;
 import com.solidare.backend.model.Usuario;
 import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
+import com.solidare.backend.repository.InscricaoRepository;
+import com.solidare.backend.model.Inscricao;
+import com.solidare.backend.model.StatusDoacao;
+import com.solidare.backend.model.VagaVoluntariado;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.repository.VagaVoluntariadoRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.time.LocalDateTime;
 import java.time.format.TextStyle;
 import java.util.LinkedHashMap;
@@ -32,9 +40,12 @@ public class DashboardService {
     private final CampanhaRepository campanhaRepository;
     private final UsuarioRepository usuarioRepository;
     private final VagaVoluntariadoRepository vagaVoluntariadoRepository;
+    private final InscricaoRepository inscricaoRepository;
 
     public DashboardService(DoacaoRepository doacaoRepository, CampanhaRepository campanhaRepository,
-                             UsuarioRepository usuarioRepository, VagaVoluntariadoRepository vagaVoluntariadoRepository) {
+                             UsuarioRepository usuarioRepository, VagaVoluntariadoRepository vagaVoluntariadoRepository,
+                             InscricaoRepository inscricaoRepository) {
+        this.inscricaoRepository = inscricaoRepository;
         this.doacaoRepository = doacaoRepository;
         this.campanhaRepository = campanhaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -56,19 +67,28 @@ public class DashboardService {
         BigDecimal totalArrecadado = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
         long doadoresAtivos = doacoes.stream().map(d -> d.getDoador().getId()).distinct().count();
         long campanhasAtivas = campanhas.stream().filter(c -> StatusCampanha.ATIVA.equals(c.getStatus().getNome())).count();
-        double taxaConversao = campanhas.isEmpty() ? 0.0 : Math.min(100.0, (doadoresAtivos * 100.0) / Math.max(1, campanhas.size() * 50));
+        long campanhasEncerradas = campanhas.stream().filter(c -> StatusCampanha.ENCERRADA.equals(c.getStatus().getNome())).count();
 
-        Map<String, BigDecimal> porMes = new LinkedHashMap<>();
-        LocalDateTime agora = LocalDateTime.now();
+        Map<YearMonth, BigDecimal> valorPorMes = new LinkedHashMap<>();
+        Map<YearMonth, Long> qtdPorMes = new LinkedHashMap<>();
+        List<String> rotulos = new ArrayList<>();
+        YearMonth atual = YearMonth.now();
         for (int i = 5; i >= 0; i--) {
-            LocalDateTime mes = agora.minusMonths(i);
-            String rotulo = capitalize(mes.getMonth().getDisplayName(TextStyle.SHORT, LOCALE_PT));
-            porMes.put(rotulo, BigDecimal.ZERO);
+            YearMonth mes = atual.minusMonths(i);
+            valorPorMes.put(mes, BigDecimal.ZERO);
+            qtdPorMes.put(mes, 0L);
+            rotulos.add(capitalize(mes.getMonth().getDisplayName(TextStyle.SHORT, LOCALE_PT)));
         }
         for (Doacao d : doacoes) {
-            String rotulo = capitalize(d.getCriadaEm().getMonth().getDisplayName(TextStyle.SHORT, LOCALE_PT));
-            porMes.computeIfPresent(rotulo, (k, v) -> v.add(d.getValor()));
+            YearMonth mes = YearMonth.from(d.getCriadaEm());
+            valorPorMes.computeIfPresent(mes, (k, v) -> v.add(d.getValor()));
+            qtdPorMes.computeIfPresent(mes, (k, v) -> v + 1);
         }
+        List<BigDecimal> serieValor = List.copyOf(valorPorMes.values());
+        BigDecimal ultimo = serieValor.get(5);
+        BigDecimal anterior = serieValor.get(4);
+        Double variacao = anterior.signum() == 0 ? null
+                : ultimo.subtract(anterior).multiply(BigDecimal.valueOf(100)).divide(anterior, 1, RoundingMode.HALF_UP).doubleValue();
 
         Map<String, Double> porCategoria = new LinkedHashMap<>();
         double totalDouble = totalArrecadado.doubleValue();
@@ -82,10 +102,42 @@ public class DashboardService {
 
         List<DoacaoResponse> recentes = doacoes.stream().limit(10).map(DoacaoResponse::from).collect(Collectors.toList());
 
+        Map<Long, Long> porDoador = doacoes.stream().collect(Collectors.groupingBy(d -> d.getDoador().getId(), Collectors.counting()));
+        long recorrentes = porDoador.values().stream().filter(n -> n > 1).count();
+
+        Map<String, Long> porStatus = contar(doacoes, d -> d.getStatus().getNome());
+        Map<String, Long> porFrequencia = contar(doacoes, d -> d.getFrequencia().getNome());
+        Map<String, Long> campanhasPorStatus = contar(campanhas, c -> c.getStatus().getNome());
+
+        Map<Long, Long> doacoesPorCampanha = doacoes.stream()
+                .collect(Collectors.groupingBy(d -> d.getCampanha().getId(), Collectors.counting()));
+        List<DashboardStatsResponse.CampanhaDesempenho> top = campanhas.stream()
+                .sorted(Comparator.comparing(Campanha::getValorArrecadado).reversed())
+                .limit(5)
+                .map(c -> new DashboardStatsResponse.CampanhaDesempenho(
+                        c.getCodigo(), c.getTitulo(), c.getValorArrecadado(), c.getMetaValor(),
+                        c.getMetaValor() == null || c.getMetaValor().signum() == 0 ? 0.0
+                                : c.getValorArrecadado().doubleValue() * 100.0 / c.getMetaValor().doubleValue(),
+                        doacoesPorCampanha.getOrDefault(c.getId(), 0L)))
+                .toList();
+
+        List<VagaVoluntariado> vagas = vagaVoluntariadoRepository.findByOngId(ong.getId());
+        List<Inscricao> inscricoes = inscricaoRepository.findByVagaOngId(ong.getId());
+        LocalDateTime agoraVagas = LocalDateTime.now();
+        long vagasEncerradas = vagas.stream().filter(v -> v.getPeriodoFim() != null && v.getPeriodoFim().isBefore(agoraVagas)).count();
+        Map<String, Long> inscricoesPorStatus = contar(inscricoes, i -> i.getStatus().getNome());
+
         return new DashboardStatsResponse(
-                totalArrecadado, doadoresAtivos, campanhasAtivas, taxaConversao,
-                List.copyOf(porMes.values()), List.copyOf(porMes.keySet()), porCategoria, recentes
+                totalArrecadado, doadoresAtivos, campanhasAtivas, campanhasEncerradas, vagasEncerradas,
+                serieValor, rotulos, porCategoria, recentes,
+                variacao, recorrentes, List.copyOf(qtdPorMes.values()),
+                porStatus, porFrequencia, campanhasPorStatus, top,
+                vagas.size(), inscricoes.size(), inscricoesPorStatus
         );
+    }
+
+    private <T> Map<String, Long> contar(List<T> itens, java.util.function.Function<T, String> chave) {
+        return itens.stream().collect(Collectors.groupingBy(chave, LinkedHashMap::new, Collectors.counting()));
     }
 
     private String capitalize(String texto) {

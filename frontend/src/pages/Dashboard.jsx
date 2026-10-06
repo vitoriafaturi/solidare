@@ -14,8 +14,7 @@ import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
 import InscricaoDetalheInline, { ReputacaoVoluntario } from '../components/InscricaoDetalheInline';
 import AtualizacoesCard from '../components/AtualizacoesCard';
 import PrestacaoContasCard from '../components/PrestacaoContasCard';
-
-const CORES_CATEGORIA = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)'];
+import { GraficoMensal, GraficoCategorias, GraficoStatusDoacoes, TopCampanhas, GraficoVoluntariado, Relatorio, exportarCsv } from '../components/PainelAnalitico';
 
 export default function Dashboard() {
   const { usuario } = useAuth();
@@ -81,6 +80,7 @@ export default function Dashboard() {
 }
 
 function PainelAba() {
+  const { usuario } = useAuth();
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
@@ -89,54 +89,43 @@ function PainelAba() {
 
   if (!stats) return <div className="page-loading">Carregando painel...</div>;
 
-  const maxMensal = Math.max(1, ...stats.arrecadacaoMensal.map(Number));
-  const categorias = Object.entries(stats.doacoesPorCategoria);
-  let acumulado = 0;
-  const fatias = categorias.map(([, pct], i) => {
-    const inicio = acumulado;
-    acumulado += pct;
-    return `${CORES_CATEGORIA[i % CORES_CATEGORIA.length]} ${inicio}% ${acumulado}%`;
-  });
-
   return (
     <>
       <div className="kpis">
         <div className="kpi kpi-primary">
           <div className="lbl">Total arrecadado</div><div className="val">{formatarMoeda(stats.totalArrecadado)}</div></div>
         <div className="kpi card">
-          <div className="lbl">Doadores ativos</div><div className="val">{stats.doadoresAtivos}</div></div>
-        <div className="kpi card">
           <div className="lbl">Campanhas ativas</div><div className="val">{stats.campanhasAtivas}</div></div>
         <div className="kpi kpi-dark">
-          <div className="lbl">Conversão</div><div className="val">{stats.taxaConversao.toFixed(1)}%</div></div>
+          <div className="lbl">Campanhas encerradas</div><div className="val">{stats.campanhasEncerradas}</div></div>
+        <div className="kpi card">
+          <div className="lbl">Doadores ativos</div><div className="val">{stats.doadoresAtivos}</div></div>
+        <div className="kpi card">
+          <div className="lbl">Doadores recorrentes</div><div className="val">{stats.doadoresRecorrentes}</div></div>
+        <div className="kpi card">
+          <div className="lbl">Vagas de voluntariado encerradas</div><div className="val">{stats.vagasEncerradas}</div></div>
       </div>
 
       <div className="charts">
+        <GraficoMensal stats={stats} />
+        <GraficoCategorias stats={stats} />
+      </div>
+      <div className="charts charts-even">
+        <TopCampanhas stats={stats} />
+        <GraficoStatusDoacoes stats={stats} />
+      </div>
+      <div className="charts charts-even">
+        <GraficoVoluntariado stats={stats} />
         <div className="chart-card card">
-          <h3>Arrecadação mensal</h3>
-          <div className="bars">
-            {stats.arrecadacaoMensal.map((valor, i) => (
-              <div key={i} className="bar" style={{ height: `${Math.max(4, (Number(valor) / maxMensal) * 100)}%` }} />
-            ))}
+          <h3>Relatório</h3>
+          <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>Gere um relatório com todos os indicadores acima para prestação de contas ou reuniões.</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-fill" onClick={() => window.print()}>Gerar relatório (PDF)</button>
+            <button type="button" className="btn btn-line" onClick={() => exportarCsv(stats, usuario?.nome ?? 'Instituição')}>Exportar CSV</button>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            {stats.mesesLabel.map((mes) => <span key={mes} className="bar-lbl">{mes}</span>)}
-          </div>
-        </div>
-        <div className="chart-card card chart-card-dark">
-          <h3>Doações por categoria</h3>
-          {categorias.length > 0 ? (
-            <>
-              <div className="donut" style={{ background: `conic-gradient(${fatias.join(', ')})` }} />
-              <div className="legend">
-                {categorias.map(([nome, pct], i) => (
-                  <div key={nome}><span style={{ background: CORES_CATEGORIA[i % CORES_CATEGORIA.length] }} />{nome} — {pct.toFixed(0)}%</div>
-                ))}
-              </div>
-            </>
-          ) : <p className="muted" style={{ fontSize: 13 }}>Ainda sem doações registradas.</p>}
         </div>
       </div>
+      <Relatorio stats={stats} nomeOng={usuario?.nome ?? 'Instituição'} />
 
       <div className="table-card card">
         <table>
