@@ -147,15 +147,23 @@ public class DoacaoService {
                 .collect(Collectors.toList());
     }
 
-    public ImpactoDoadorResponse impactoDoador(Long doadorId) {
+    public ImpactoDoadorResponse impactoDoador(Long doadorId, java.time.LocalDate inicio, java.time.LocalDate fim) {
         List<Doacao> doacoes = doacaoRepository.findByDoadorIdOrderByCriadaEmDesc(doadorId).stream()
+                .filter(d -> noPeriodo(d.getCriadaEm(), inicio, fim))
                 .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
                 .collect(Collectors.toList());
         BigDecimal total = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
         long campanhasApoiadas = doacoes.stream().map(d -> d.getCampanha().getId()).distinct().count();
         long voluntariadosConcluidos = inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(doadorId).stream()
+                .filter(i -> noPeriodo(i.getCriadaEm(), inicio, fim))
                 .filter(i -> StatusInscricao.CONCLUIDA.equals(i.getStatus().getNome()))
                 .count();
         return new ImpactoDoadorResponse(total, campanhasApoiadas, voluntariadosConcluidos);
+    }
+
+    private boolean noPeriodo(java.time.LocalDateTime data, java.time.LocalDate inicio, java.time.LocalDate fim) {
+        if (data == null) return true;
+        java.time.LocalDate dia = data.toLocalDate();
+        return (inicio == null || !dia.isBefore(inicio)) && (fim == null || !dia.isAfter(fim));
     }
 }

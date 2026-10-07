@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
+import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
@@ -15,6 +16,7 @@ import { Estrelas, ResumoNotas } from '../components/AvaliacoesInstituicao';
 export default function Profile() {
   const { usuario } = useAuth();
   const [aba, setAba] = useState('painel');
+  const [periodo, setPeriodo] = useState(periodoInicial);
 
   return (
     <div>
@@ -34,13 +36,13 @@ export default function Profile() {
           <div className="dash-top">
             <h2>Olá, {usuario.nome}</h2>
             {aba !== 'dados' && (
-              <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
+              <PeriodoFiltro valor={periodo} onChange={setPeriodo} />
             )}
           </div>
-          {aba === 'painel' && <PainelDoadorAba />}
-          {aba === 'doacoes' && <DoacoesAba />}
-          {aba === 'voluntariado' && <VoluntariadoAba />}
-          {aba === 'mensagens' && <ConversasAba />}
+          {aba === 'painel' && <PainelDoadorAba periodo={periodo} />}
+          {aba === 'doacoes' && <DoacoesAba periodo={periodo} />}
+          {aba === 'voluntariado' && <VoluntariadoAba periodo={periodo} />}
+          {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome completo" documentoLabel="CPF" documentoValor={usuario.cpf} />}
         </div>
       </div>
@@ -49,17 +51,18 @@ export default function Profile() {
   );
 }
 
-function PainelDoadorAba() {
+function PainelDoadorAba({ periodo }) {
   const [impacto, setImpacto] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    Promise.all([meuImpacto(), minhasDoacoes()])
-      .then(([i, d]) => { setImpacto(i); setDoacoes(d); })
+    setCarregando(true);
+    Promise.all([meuImpacto(periodo.inicio, periodo.fim), minhasDoacoes()])
+      .then(([i, d]) => { setImpacto(i); setDoacoes(filtrarPorPeriodo(d, periodo)); })
       .catch(() => { setImpacto(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
-  }, []);
+  }, [periodo.inicio, periodo.fim]);
 
   if (carregando) return <div className="page-loading">Carregando painel...</div>;
 
@@ -101,17 +104,17 @@ function PainelDoadorAba() {
   );
 }
 
-function DoacoesAba() {
+function DoacoesAba({ periodo }) {
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [expandidaId, setExpandidaId] = useState(null);
 
   function carregar() {
     setCarregando(true);
-    minhasDoacoes().then(setDoacoes).catch(() => setDoacoes([])).finally(() => setCarregando(false));
+    minhasDoacoes().then((d) => setDoacoes(filtrarPorPeriodo(d, periodo))).catch(() => setDoacoes([])).finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => { carregar(); }, [periodo.inicio, periodo.fim]);
 
   return (
     <div className="card" style={{ padding: 22 }}>
@@ -141,7 +144,7 @@ function DoacoesAba() {
   );
 }
 
-function VoluntariadoAba() {
+function VoluntariadoAba({ periodo }) {
   const { usuario } = useAuth();
   const [inscricoes, setInscricoes] = useState([]);
   const [reputacao, setReputacao] = useState({ media: null, total: 0, avaliacoes: [] });
@@ -149,10 +152,14 @@ function VoluntariadoAba() {
 
   useEffect(() => {
     Promise.all([
-      minhasInscricoes().then(setInscricoes).catch(() => setInscricoes([])),
-      listarAvaliacoesDoVoluntario(usuario.id).then(setReputacao).catch(() => setReputacao({ media: null, total: 0, avaliacoes: [] })),
+      minhasInscricoes().then((l) => setInscricoes(filtrarPorPeriodo(l, periodo))).catch(() => setInscricoes([])),
+      listarAvaliacoesDoVoluntario(usuario.id).then((r) => {
+        const avaliacoes = filtrarPorPeriodo(r.avaliacoes, periodo);
+        const media = avaliacoes.length ? avaliacoes.reduce((t, a) => t + a.nota, 0) / avaliacoes.length : null;
+        setReputacao({ media, total: avaliacoes.length, avaliacoes });
+      }).catch(() => setReputacao({ media: null, total: 0, avaliacoes: [] })),
     ]).finally(() => setCarregando(false));
-  }, [usuario.id]);
+  }, [usuario.id, periodo.inicio, periodo.fim]);
 
   const notas = reputacao.avaliacoes.map((a) => ({ nota: a.nota }));
 

@@ -13,7 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -44,8 +46,10 @@ public class DoacaoController {
     }
 
     @GetMapping("/meu-impacto")
-    public ImpactoDoadorResponse meuImpacto(@AuthenticationPrincipal UsuarioPrincipal principal) {
-        return doacaoService.impactoDoador(principal.getUsuario().getId());
+    public ImpactoDoadorResponse meuImpacto(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
+        return doacaoService.impactoDoador(principal.getUsuario().getId(), inicio, fim);
     }
 
     @GetMapping("/campanha/{campanhaId}")

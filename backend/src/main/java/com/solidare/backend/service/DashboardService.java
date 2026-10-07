@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,8 +61,10 @@ public class DashboardService {
         return new EstatisticasPublicasResponse(campanhasAtivas, totalArrecadado, totalOngs, totalVagasVoluntariado);
     }
 
-    public DashboardStatsResponse estatisticas(Usuario ong) {
-        List<Doacao> doacoes = doacaoRepository.findByCampanhaOngIdOrderByCriadaEmDesc(ong.getId());
+    public DashboardStatsResponse estatisticas(Usuario ong, LocalDate inicio, LocalDate fim) {
+        List<Doacao> doacoes = doacaoRepository.findByCampanhaOngIdOrderByCriadaEmDesc(ong.getId()).stream()
+                .filter(d -> noPeriodo(d.getCriadaEm(), inicio, fim))
+                .toList();
         List<Campanha> campanhas = campanhaRepository.findByOngId(ong.getId());
 
         BigDecimal totalArrecadado = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -72,7 +75,7 @@ public class DashboardService {
         Map<YearMonth, BigDecimal> valorPorMes = new LinkedHashMap<>();
         Map<YearMonth, Long> qtdPorMes = new LinkedHashMap<>();
         List<String> rotulos = new ArrayList<>();
-        YearMonth atual = YearMonth.now();
+        YearMonth atual = fim != null ? YearMonth.from(fim) : YearMonth.now();
         for (int i = 5; i >= 0; i--) {
             YearMonth mes = atual.minusMonths(i);
             valorPorMes.put(mes, BigDecimal.ZERO);
@@ -123,7 +126,9 @@ public class DashboardService {
                 .toList();
 
         List<VagaVoluntariado> vagas = vagaVoluntariadoRepository.findByOngId(ong.getId());
-        List<Inscricao> inscricoes = inscricaoRepository.findByVagaOngId(ong.getId());
+        List<Inscricao> inscricoes = inscricaoRepository.findByVagaOngId(ong.getId()).stream()
+                .filter(i -> noPeriodo(i.getCriadaEm(), inicio, fim))
+                .toList();
         LocalDateTime agoraVagas = LocalDateTime.now();
         long vagasEncerradas = vagas.stream().filter(v -> v.getPeriodoFim() != null && v.getPeriodoFim().isBefore(agoraVagas)).count();
         long vagasAtivas = vagas.size() - vagasEncerradas;
@@ -136,6 +141,12 @@ public class DashboardService {
                 porStatus, porFrequencia, campanhasPorStatus, top,
                 vagas.size(), inscricoes.size(), inscricoesPorStatus
         );
+    }
+
+    private boolean noPeriodo(LocalDateTime data, LocalDate inicio, LocalDate fim) {
+        if (data == null) return true;
+        LocalDate dia = data.toLocalDate();
+        return (inicio == null || !dia.isBefore(inicio)) && (fim == null || !dia.isAfter(fim));
     }
 
     private <T> Map<String, Long> contar(List<T> itens, java.util.function.Function<T, String> chave) {

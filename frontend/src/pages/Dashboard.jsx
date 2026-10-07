@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
+import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
 import ConversasAba from '../components/ConversasAba';
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const { usuario } = useAuth();
   const [aba, setAba] = useState('painel');
   const [menuAberto, setMenuAberto] = useState(false);
+  const [periodo, setPeriodo] = useState(periodoInicial);
 
   function selecionarAba(valor) {
     setAba(valor);
@@ -64,13 +66,13 @@ export default function Dashboard() {
               <h2>Olá, {usuario.nome}</h2>
             </div>
             {aba !== 'dados' && (
-              <span className="period-select">Últimos 30 dias <span className="chevron">⌄</span></span>
+              <PeriodoFiltro valor={periodo} onChange={setPeriodo} />
             )}
           </div>
-          {aba === 'painel' && <PainelAba />}
-          {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} />}
-          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} />}
-          {aba === 'mensagens' && <ConversasAba />}
+          {aba === 'painel' && <PainelAba periodo={periodo} />}
+          {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} periodo={periodo} />}
+          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} periodo={periodo} />}
+          {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} isInstituicao />}
         </div>
       </div>
@@ -79,13 +81,14 @@ export default function Dashboard() {
   );
 }
 
-function PainelAba() {
+function PainelAba({ periodo }) {
   const { usuario } = useAuth();
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    buscarEstatisticas().then(setStats).catch(() => setStats(null));
-  }, []);
+    setStats(null);
+    buscarEstatisticas(periodo.inicio, periodo.fim).then(setStats).catch(() => setStats(null));
+  }, [periodo.inicio, periodo.fim]);
 
   if (!stats) return <div className="page-loading">Carregando painel...</div>;
 
@@ -151,7 +154,7 @@ function PainelAba() {
   );
 }
 
-function CampanhasAba({ ongId }) {
+function CampanhasAba({ ongId, periodo }) {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [campanhaSelecionada, setCampanhaSelecionada] = useState(null);
@@ -163,11 +166,14 @@ function CampanhasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
+  const campanhasFiltradas = filtrarPorPeriodo(campanhas, periodo);
+
   if (campanhaSelecionada) {
     return (
       <CampanhaDetalheAba
         campanhaId={campanhaSelecionada.id}
         campanhaCodigo={campanhaSelecionada.codigo}
+        periodo={periodo}
         onVoltar={() => setCampanhaSelecionada(null)}
       />
     );
@@ -176,14 +182,14 @@ function CampanhasAba({ ongId }) {
   return (
     <div className="table-card card">
       {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && campanhas.length === 0 && <p className="muted" style={{ padding: 22 }}>Nenhuma campanha publicada ainda.</p>}
-      {!carregando && campanhas.length > 0 && (
+      {!carregando && campanhasFiltradas.length === 0 && <p className="muted" style={{ padding: 22 }}>{campanhas.length === 0 ? 'Nenhuma campanha publicada ainda.' : 'Nenhuma campanha criada neste período.'}</p>}
+      {!carregando && campanhasFiltradas.length > 0 && (
         <table>
           <thead>
             <tr><th>Campanha</th><th>Arrecadado</th><th>Progresso</th><th>Prazo</th><th>Status</th><th /></tr>
           </thead>
           <tbody>
-            {campanhas.map((c) => {
+            {campanhasFiltradas.map((c) => {
               const percentual = Math.min(100, Math.round((c.valorArrecadado / c.metaValor) * 100));
               const finalizada = c.status === 'ENCERRADA';
               return (
@@ -223,7 +229,7 @@ function CampanhasAba({ ongId }) {
   );
 }
 
-function CampanhaDetalheAba({ campanhaId, campanhaCodigo, onVoltar }) {
+function CampanhaDetalheAba({ campanhaId, campanhaCodigo, periodo, onVoltar }) {
   const [campanha, setCampanha] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -232,12 +238,12 @@ function CampanhaDetalheAba({ campanhaId, campanhaCodigo, onVoltar }) {
   function carregar() {
     setCarregando(true);
     Promise.all([buscarCampanha(campanhaCodigo), doacoesPorCampanha(campanhaId)])
-      .then(([c, d]) => { setCampanha(c); setDoacoes(d); })
+      .then(([c, d]) => { setCampanha(c); setDoacoes(filtrarPorPeriodo(d, periodo)); })
       .catch(() => { setCampanha(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [campanhaId]);
+  useEffect(() => { carregar(); }, [campanhaId, periodo.inicio, periodo.fim]);
 
   if (carregando) return <div className="page-loading">Carregando campanha...</div>;
   if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
@@ -326,7 +332,7 @@ function CampanhaDetalheAba({ campanhaId, campanhaCodigo, onVoltar }) {
   );
 }
 
-function VagasAba({ ongId }) {
+function VagasAba({ ongId, periodo }) {
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
@@ -338,11 +344,15 @@ function VagasAba({ ongId }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
+  // Vagas não têm data de criação: o período é aplicado ao início da atividade.
+  const vagasFiltradas = filtrarPorPeriodo(vagas, periodo, 'periodoInicio');
+
   if (vagaSelecionada) {
     return (
       <VagaDetalheAba
         vagaId={vagaSelecionada.id}
         vagaCodigo={vagaSelecionada.codigo}
+        periodo={periodo}
         onVoltar={() => setVagaSelecionada(null)}
       />
     );
@@ -351,14 +361,14 @@ function VagasAba({ ongId }) {
   return (
     <div className="table-card card">
       {carregando && <div className="page-loading">Carregando...</div>}
-      {!carregando && vagas.length === 0 && <p className="muted" style={{ padding: 22 }}>Nenhuma vaga publicada ainda.</p>}
-      {!carregando && vagas.length > 0 && (
+      {!carregando && vagasFiltradas.length === 0 && <p className="muted" style={{ padding: 22 }}>{vagas.length === 0 ? 'Nenhuma vaga publicada ainda.' : 'Nenhuma vaga com início neste período.'}</p>}
+      {!carregando && vagasFiltradas.length > 0 && (
         <table>
           <thead>
             <tr><th>Vaga</th><th>Vagas preenchidas</th><th>Período</th><th>Inscrições até</th><th /></tr>
           </thead>
           <tbody>
-            {vagas.map((v) => {
+            {vagasFiltradas.map((v) => {
               const total = v.totalVagas ?? 0;
               const preenchidas = v.vagasPreenchidas ?? 0;
               const percentual = total > 0 ? Math.min(100, Math.round((preenchidas / total) * 100)) : 0;
@@ -389,7 +399,7 @@ function VagasAba({ ongId }) {
   );
 }
 
-function VagaDetalheAba({ vagaId, vagaCodigo, onVoltar }) {
+function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
   const [vaga, setVaga] = useState(null);
   const [inscricoes, setInscricoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -398,12 +408,12 @@ function VagaDetalheAba({ vagaId, vagaCodigo, onVoltar }) {
   function carregar() {
     setCarregando(true);
     Promise.all([buscarVaga(vagaCodigo), inscricoesPorVaga(vagaId)])
-      .then(([v, i]) => { setVaga(v); setInscricoes(i); })
+      .then(([v, i]) => { setVaga(v); setInscricoes(filtrarPorPeriodo(i, periodo)); })
       .catch(() => { setVaga(null); setInscricoes([]); })
       .finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [vagaId]);
+  useEffect(() => { carregar(); }, [vagaId, periodo.inicio, periodo.fim]);
 
   if (carregando) return <div className="page-loading">Carregando vaga...</div>;
   if (!vaga) return <div className="page-empty">Vaga não encontrada.</div>;

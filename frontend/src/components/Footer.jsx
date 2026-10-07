@@ -5,7 +5,7 @@ export default function Footer() {
     <>
       <footer className="site-footer"></footer>
       <div className="dev-block">
-        <span className="muted">Em breve: dados da equipe de desenvolvimento e donos da plataforma</span>
+        <span className="muted">© 2026 - Solidare - Todos os direitos reservados.</span>
       </div>
       <SupportButton />
     </>

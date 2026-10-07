@@ -471,7 +471,16 @@ h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--ink);font-weight:8
 .dash-top h2{font-size:21px;}
 .period-select{display:inline-flex;align-items:center;gap:6px;background:var(--white);color:var(--ink);
   box-shadow:inset 0 0 0 1.5px var(--line);padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:700;}
-.period-select .chevron{font-size:13px;color:var(--ink-soft);}
+.period-select .chevron{color:var(--ink-soft);flex-shrink:0;}
+button.period-select{border:none;cursor:pointer;font-family:inherit;}
+.period-wrap{position:relative;}
+.period-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:230px;padding:8px;display:flex;flex-direction:column;gap:2px;}
+.period-opt{border:none;background:none;text-align:left;padding:9px 12px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;}
+.period-opt:hover,.period-opt.active{background:var(--bg);}
+.period-custom{border-top:1px solid var(--line);margin-top:6px;padding:10px 6px 4px;display:flex;flex-direction:column;gap:8px;}
+.period-custom-titulo{font-size:11.5px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.period-custom label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;}
+.period-custom input{padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:13px;}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:20px;}
 .kpi{padding:18px 20px;border-radius:18px;}
 .kpi .lbl{font-size:11.5px;color:var(--ink-soft);font-weight:600;}
@@ -835,10 +844,6 @@ td{border-top:1px solid var(--line);}
 .about-pilar:hover{transform:translateY(-6px);box-shadow:0 22px 40px -24px rgba(41,17,0,.45);}
 .about-pilar:hover::after{transform:scaleX(1);}
 .about-pilar-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.about-pilar-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  background:var(--tea-light);color:var(--fern-dark);transition:transform .3s,background .3s,color .3s;}
-.about-pilar-icon svg{width:22px;height:22px;}
-.about-pilar:hover .about-pilar-icon{background:var(--fern);color:#fff;transform:rotate(-8deg);}
 .about-pilar-num{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--line);}
 .about-pilar h3{font-size:15.5px;margin-bottom:8px;}
 .about-pilar p{font-size:13px;line-height:1.55;color:var(--ink-soft);margin:0;}

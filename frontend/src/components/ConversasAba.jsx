@@ -3,6 +3,7 @@ import { listarConversas } from '../api/conversaApi';
 import { useAuth } from '../context/AuthContext';
 import ChatThread from './ChatThread';
 import ChatAvatar from './ChatAvatar';
+import { filtrarPorPeriodo } from './PeriodoFiltro';
 import { formatarHoraOuDia } from '../utils/format';
 
 function mesmoDia(a, b) {
@@ -29,7 +30,7 @@ function agruparPorData(conversas) {
   ].filter((g) => g.itens.length > 0);
 }
 
-export default function ConversasAba() {
+export default function ConversasAba({ periodo }) {
   const { usuario } = useAuth();
   const ehOng = usuario.tipo === 'ONG';
   const [conversas, setConversas] = useState([]);
@@ -49,10 +50,11 @@ export default function ConversasAba() {
   }, []);
 
   const conversasFiltradas = useMemo(() => {
+    const doPeriodo = filtrarPorPeriodo(conversas, periodo, 'ultimaMensagemEm');
     const termo = busca.trim().toLowerCase();
-    if (!termo) return conversas;
-    return conversas.filter((c) => (ehOng ? c.doadorNome : c.ongNome)?.toLowerCase().includes(termo));
-  }, [conversas, busca, ehOng]);
+    if (!termo) return doPeriodo;
+    return doPeriodo.filter((c) => (ehOng ? c.doadorNome : c.ongNome)?.toLowerCase().includes(termo));
+  }, [conversas, busca, ehOng, periodo]);
 
   const grupos = useMemo(() => agruparPorData(conversasFiltradas), [conversasFiltradas]);
   const conversaSelecionada = conversas.find((c) => c.id === conversaSelecionadaId);

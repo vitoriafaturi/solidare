@@ -7,7 +7,7 @@ const PERFIS = [
   {
     id: 'doadores',
     titulo: 'Doadores',
-    resumo: 'Doe para causas em que você acredita e acompanhe para onde o dinheiro vai.',
+    resumo: 'Doe para causas em que você acredita e acompanhe para onde o dinheiro vai.',
     passos: [
       { titulo: 'Escolha', texto: 'Encontre uma campanha por causa ou instituição.' },
       { titulo: 'Doe', texto: 'Pague via PIX pelo QR Code da própria instituição e anexe o comprovante.' },
@@ -17,7 +17,7 @@ const PERFIS = [
   {
     id: 'voluntarios',
     titulo: 'Voluntários',
-    resumo: 'Doe seu tempo em ações presenciais e construa sua reputação como voluntário.',
+    resumo: 'Doe seu tempo em ações presenciais e construa sua reputação como voluntário.',
     passos: [
       { titulo: 'Encontre', texto: 'Explore vagas com data, local e requisitos.' },
       { titulo: 'Inscreva-se', texto: 'Escolha o horário em que pode participar e envie sua inscrição.' },
@@ -27,7 +27,7 @@ const PERFIS = [
   {
     id: 'instituicoes',
     titulo: 'Instituições',
-    resumo: 'Ganhe visibilidade, receba apoio e mostre o resultado do seu trabalho.',
+    resumo: 'Ganhe visibilidade, receba apoio e mostre o resultado do seu trabalho.',
     passos: [
       { titulo: 'Apresente-se', texto: 'Cadastre sua ONG com CNPJ e conte sua história e equipe.' },
       { titulo: 'Publique', texto: 'Crie campanhas de arrecadação e vagas de voluntariado.' },
@@ -180,11 +180,10 @@ export default function About() {
       <div className="section about-section" style={{ paddingBottom: 56 }}>
         <div className="section-head"><h2>Transparência em cada etapa</h2></div>
         <div className="about-pilares">
-          {PILARES.map(({ titulo, texto, Icon }, i) => (
+          {PILARES.map(({ titulo, texto }, i) => (
             <div key={titulo} className="about-pilar-wrap">
               <div className="card about-pilar">
                 <div className="about-pilar-topo">
-                  <span className="about-pilar-icon"><Icon /></span>
                   <span className="about-pilar-num">{String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <h3>{titulo}</h3>
