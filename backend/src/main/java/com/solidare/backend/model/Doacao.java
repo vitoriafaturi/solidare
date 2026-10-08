@@ -35,10 +35,6 @@ public class Doacao {
     private BigDecimal valor;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "frequencia_id", nullable = false)
-    private FrequenciaDoacao frequencia;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "status_id", nullable = false)
     private StatusDoacao status;
 

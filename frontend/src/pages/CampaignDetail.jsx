@@ -96,7 +96,7 @@ export default function CampaignDetail() {
     }
     setEnviando(true);
     try {
-      await doar({ campanhaId: campanha.id, valor, frequencia: 'UNICA', comprovanteUrl });
+      await doar({ campanhaId: campanha.id, valor, comprovanteUrl });
       setPopup({ tipo: 'sucesso', mensagem: 'Doação enviada! Assim que a instituição confirmar o recebimento, será somado o valor para o total arrecadado.' });
       setComprovanteUrl('');
       carregar();

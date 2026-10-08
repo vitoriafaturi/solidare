@@ -37,7 +37,6 @@ public class DataSeeder implements CommandLineRunner {
     private final StatusCampanhaRepository statusCampanhaRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final StatusInscricaoRepository statusInscricaoRepository;
-    private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
 
     private final Map<String, Estado> estados = new LinkedHashMap<>();
     private final Map<String, CategoriaCampanha> categoriasCampanha = new LinkedHashMap<>();
@@ -45,7 +44,6 @@ public class DataSeeder implements CommandLineRunner {
     private final Map<String, StatusCampanha> statusCampanhas = new LinkedHashMap<>();
     private final Map<String, StatusDoacao> statusDoacoes = new LinkedHashMap<>();
     private final Map<String, StatusInscricao> statusInscricoes = new LinkedHashMap<>();
-    private final Map<String, FrequenciaDoacao> frequenciasDoacao = new LinkedHashMap<>();
     private TipoUsuario tipoOng;
     private TipoUsuario tipoDoador;
 
@@ -61,8 +59,7 @@ public class DataSeeder implements CommandLineRunner {
                        CategoriaVagaRepository categoriaVagaRepository,
                        StatusCampanhaRepository statusCampanhaRepository,
                        StatusDoacaoRepository statusDoacaoRepository,
-                       StatusInscricaoRepository statusInscricaoRepository,
-                       FrequenciaDoacaoRepository frequenciaDoacaoRepository) {
+                       StatusInscricaoRepository statusInscricaoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
@@ -78,7 +75,6 @@ public class DataSeeder implements CommandLineRunner {
         this.statusCampanhaRepository = statusCampanhaRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
         this.statusInscricaoRepository = statusInscricaoRepository;
-        this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
     }
 
     @Override
@@ -159,13 +155,13 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
 
         doacaoRepository.save(Doacao.builder().doador(marina).campanha(kitEscolar)
-                .valor(new BigDecimal("50.00")).frequencia(frequenciasDoacao.get(FrequenciaDoacao.UNICA))
+                .valor(new BigDecimal("50.00"))
                 .status(statusDoacoes.get(StatusDoacao.CONFIRMADA)).build());
         doacaoRepository.save(Doacao.builder().doador(marina).campanha(cozinhaComunitaria)
-                .valor(new BigDecimal("100.00")).frequencia(frequenciasDoacao.get(FrequenciaDoacao.UNICA))
+                .valor(new BigDecimal("100.00"))
                 .status(statusDoacoes.get(StatusDoacao.CONFIRMADA)).build());
         doacaoRepository.save(Doacao.builder().doador(marina).campanha(oficinas)
-                .valor(new BigDecimal("30.00")).frequencia(frequenciasDoacao.get(FrequenciaDoacao.UNICA))
+                .valor(new BigDecimal("30.00"))
                 .status(statusDoacoes.get(StatusDoacao.CONFIRMADA)).build());
 
         VagaVoluntariado reforcoEscolar = vagaRepository.save(VagaVoluntariado.builder()
@@ -216,7 +212,7 @@ public class DataSeeder implements CommandLineRunner {
         Doador pedro = salvarVoluntario("Pedro Alves", "pedro@email.com", "Belo Horizonte", "MG", "888.888.888-88");
 
         doacaoRepository.save(Doacao.builder().doador(ana).campanha(kitEscolar)
-                .valor(new BigDecimal("75.00")).frequencia(frequenciasDoacao.get(FrequenciaDoacao.UNICA))
+                .valor(new BigDecimal("75.00"))
                 .status(statusDoacoes.get(StatusDoacao.PENDENTE)).build());
 
         salvarInscricao(ana, reforcoEscolar, StatusInscricao.CONFIRMADA, reforcoEscolar.getPeriodoInicio());
@@ -252,10 +248,6 @@ public class DataSeeder implements CommandLineRunner {
         for (String nome : new String[]{StatusInscricao.PENDENTE, StatusInscricao.CONFIRMADA, StatusInscricao.CONCLUIDA, StatusInscricao.CANCELADA}) {
             statusInscricoes.put(nome, statusInscricaoRepository.findByNome(nome)
                     .orElseGet(() -> statusInscricaoRepository.save(StatusInscricao.builder().nome(nome).build())));
-        }
-        for (String nome : new String[]{FrequenciaDoacao.UNICA, FrequenciaDoacao.MENSAL}) {
-            frequenciasDoacao.put(nome, frequenciaDoacaoRepository.findByNome(nome)
-                    .orElseGet(() -> frequenciaDoacaoRepository.save(FrequenciaDoacao.builder().nome(nome).build())));
         }
         for (String nome : new String[]{"Educação", "Alimentação", "Bem-estar animal", "Capacitação"}) {
             categoriasCampanha.put(nome, categoriaCampanhaRepository.findByNomeIgnoreCase(nome)

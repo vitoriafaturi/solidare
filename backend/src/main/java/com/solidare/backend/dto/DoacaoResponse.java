@@ -12,7 +12,6 @@ public record DoacaoResponse(
         Long doadorId,
         String doadorNome,
         BigDecimal valor,
-        String frequencia,
         String status,
         String comprovanteUrl,
         String justificativaRecusa,
@@ -25,7 +24,7 @@ public record DoacaoResponse(
         return new DoacaoResponse(
                 d.getId(), d.getCampanha().getId(), d.getCampanha().getTitulo(),
                 d.getDoador().getId(), d.getDoador().getUsuario().getNome(),
-                d.getValor(), d.getFrequencia().getNome(), d.getStatus().getNome(), d.getComprovanteUrl(),
+                d.getValor(), d.getStatus().getNome(), d.getComprovanteUrl(),
                 d.getJustificativaRecusa(), d.getVerificacaoIaStatus(), d.getVerificacaoIaMotivo(),
                 d.getAnalisadaEm(), d.getCriadaEm()
         );

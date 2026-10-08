@@ -81,16 +81,34 @@ export default function Dashboard() {
   );
 }
 
+const DOACOES_POR_PAGINA = 5;
+const INSCRICOES_POR_PAGINA = 5;
+
 function PainelAba({ periodo }) {
   const { usuario } = useAuth();
   const [stats, setStats] = useState(null);
+  const [paginaDoacoes, setPaginaDoacoes] = useState(1);
+  const [paginaInscricoes, setPaginaInscricoes] = useState(1);
 
   useEffect(() => {
     setStats(null);
+    setPaginaDoacoes(1);
+    setPaginaInscricoes(1);
     buscarEstatisticas(periodo.inicio, periodo.fim).then(setStats).catch(() => setStats(null));
   }, [periodo.inicio, periodo.fim]);
 
   if (!stats) return <div className="page-loading">Carregando painel...</div>;
+
+  const totalPaginasDoacoes = Math.max(1, Math.ceil(stats.doacoesRecentes.length / DOACOES_POR_PAGINA));
+  const paginaAtualDoacoes = Math.min(paginaDoacoes, totalPaginasDoacoes);
+  const doacoesPagina = stats.doacoesRecentes.slice(
+    (paginaAtualDoacoes - 1) * DOACOES_POR_PAGINA, paginaAtualDoacoes * DOACOES_POR_PAGINA);
+
+  const inscricoesRecentes = stats.inscricoesRecentes ?? [];
+  const totalPaginasInscricoes = Math.max(1, Math.ceil(inscricoesRecentes.length / INSCRICOES_POR_PAGINA));
+  const paginaAtualInscricoes = Math.min(paginaInscricoes, totalPaginasInscricoes);
+  const inscricoesPagina = inscricoesRecentes.slice(
+    (paginaAtualInscricoes - 1) * INSCRICOES_POR_PAGINA, paginaAtualInscricoes * INSCRICOES_POR_PAGINA);
 
   return (
     <>
@@ -130,11 +148,12 @@ function PainelAba({ periodo }) {
       </div>
       <Relatorio stats={stats} nomeOng={usuario?.nome ?? 'Instituição'} />
 
+      <h3 className="table-title">Últimas doações</h3>
       <div className="table-card card">
         <table>
           <thead><tr><th>Doador</th><th>Campanha</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
           <tbody>
-            {stats.doacoesRecentes.map((d) => {
+            {doacoesPagina.map((d) => {
               const rotulo = rotuloStatusDoacao(d.status);
               return (
                 <tr key={d.id}>
@@ -149,6 +168,47 @@ function PainelAba({ periodo }) {
             )}
           </tbody>
         </table>
+        {totalPaginasDoacoes > 1 && (
+          <div className="pagination table-pagination">
+            {Array.from({ length: totalPaginasDoacoes }, (_, i) => i + 1).map((p) => (
+              <button key={p} type="button" className={p === paginaAtualDoacoes ? 'active' : ''}
+                aria-label={`Página ${p}`} aria-current={p === paginaAtualDoacoes ? 'page' : undefined}
+                onClick={() => setPaginaDoacoes(p)}>{p}</button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <h3 className="table-title" style={{ marginTop: 20 }}>Últimas inscrições em vagas de voluntariado</h3>
+      <div className="table-card card">
+        <table>
+          <thead><tr><th>Voluntário</th><th>Vaga</th><th>Participação</th><th>Inscrito em</th><th>Status</th></tr></thead>
+          <tbody>
+            {inscricoesPagina.map((i) => {
+              const rotulo = rotuloStatusInscricao(i.status);
+              return (
+                <tr key={i.id}>
+                  <td>{i.voluntarioNome}</td><td>{i.vagaTitulo}</td>
+                  <td>{formatarData(i.horarioInicio)}</td>
+                  <td>{formatarData(i.criadaEm)}</td>
+                  <td><span className={`status ${rotulo.classe}`}>{rotulo.texto}</span></td>
+                </tr>
+              );
+            })}
+            {inscricoesRecentes.length === 0 && (
+              <tr><td colSpan={5} className="muted">Nenhuma inscrição recebida ainda.</td></tr>
+            )}
+          </tbody>
+        </table>
+        {totalPaginasInscricoes > 1 && (
+          <div className="pagination table-pagination">
+            {Array.from({ length: totalPaginasInscricoes }, (_, n) => n + 1).map((p) => (
+              <button key={p} type="button" className={p === paginaAtualInscricoes ? 'active' : ''}
+                aria-label={`Página ${p}`} aria-current={p === paginaAtualInscricoes ? 'page' : undefined}
+                onClick={() => setPaginaInscricoes(p)}>{p}</button>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

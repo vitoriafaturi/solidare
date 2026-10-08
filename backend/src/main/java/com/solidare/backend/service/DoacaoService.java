@@ -10,7 +10,6 @@ import com.solidare.backend.model.*;
 import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DoadorRepository;
-import com.solidare.backend.repository.FrequenciaDoacaoRepository;
 import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.StatusDoacaoRepository;
 import org.springframework.stereotype.Service;
@@ -29,14 +28,12 @@ public class DoacaoService {
     private final CampanhaService campanhaService;
     private final DoadorRepository doadorRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
-    private final FrequenciaDoacaoRepository frequenciaDoacaoRepository;
     private final ComprovanteVerificacaoService comprovanteVerificacaoService;
     private final CampanhaRepository campanhaRepository;
 
     public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
-                          FrequenciaDoacaoRepository frequenciaDoacaoRepository,
                           ComprovanteVerificacaoService comprovanteVerificacaoService,
                           CampanhaRepository campanhaRepository) {
         this.doacaoRepository = doacaoRepository;
@@ -44,7 +41,6 @@ public class DoacaoService {
         this.campanhaService = campanhaService;
         this.doadorRepository = doadorRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
-        this.frequenciaDoacaoRepository = frequenciaDoacaoRepository;
         this.comprovanteVerificacaoService = comprovanteVerificacaoService;
         this.campanhaRepository = campanhaRepository;
     }
@@ -62,9 +58,6 @@ public class DoacaoService {
             throw new BusinessException("Uma instituição não pode doar para a própria campanha");
         }
 
-        String nomeFrequencia = request.frequencia() != null ? request.frequencia() : FrequenciaDoacao.UNICA;
-        FrequenciaDoacao frequencia = frequenciaDoacaoRepository.findByNome(nomeFrequencia)
-                .orElseThrow(() -> new BusinessException("Frequência inválida: " + nomeFrequencia));
         StatusDoacao pendente = statusDoacaoRepository.findByNome(StatusDoacao.PENDENTE)
                 .orElseThrow(() -> new IllegalStateException("Status PENDENTE não cadastrado"));
 
@@ -75,7 +68,6 @@ public class DoacaoService {
                 .doador(doador)
                 .campanha(campanha)
                 .valor(request.valor())
-                .frequencia(frequencia)
                 .status(pendente)
                 .comprovanteUrl(request.comprovanteUrl())
                 .verificacaoIaStatus(verificacao.status())

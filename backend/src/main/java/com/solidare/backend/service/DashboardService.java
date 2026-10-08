@@ -109,7 +109,6 @@ public class DashboardService {
         long recorrentes = porDoador.values().stream().filter(n -> n > 1).count();
 
         Map<String, Long> porStatus = contar(doacoes, d -> d.getStatus().getNome());
-        Map<String, Long> porFrequencia = contar(doacoes, d -> d.getFrequencia().getNome());
         Map<String, Long> campanhasPorStatus = contar(campanhas, c -> c.getStatus().getNome());
 
         Map<Long, Long> doacoesPorCampanha = doacoes.stream()
@@ -133,13 +132,20 @@ public class DashboardService {
         long vagasEncerradas = vagas.stream().filter(v -> v.getPeriodoFim() != null && v.getPeriodoFim().isBefore(agoraVagas)).count();
         long vagasAtivas = vagas.size() - vagasEncerradas;
         Map<String, Long> inscricoesPorStatus = contar(inscricoes, i -> i.getStatus().getNome());
+        List<DashboardStatsResponse.InscricaoRecente> inscricoesRecentes = inscricoes.stream()
+                .sorted(Comparator.comparing(Inscricao::getCriadaEm).reversed())
+                .limit(10)
+                .map(i -> new DashboardStatsResponse.InscricaoRecente(
+                        i.getId(), i.getVoluntario().getUsuario().getNome(), i.getVaga().getTitulo(),
+                        i.getHorarioInicio(), i.getCriadaEm(), i.getStatus().getNome()))
+                .toList();
 
         return new DashboardStatsResponse(
                 totalArrecadado, doadoresAtivos, campanhasAtivas, campanhasEncerradas, vagasEncerradas, vagasAtivas,
                 serieValor, rotulos, porCategoria, recentes,
                 variacao, recorrentes, List.copyOf(qtdPorMes.values()),
-                porStatus, porFrequencia, campanhasPorStatus, top,
-                vagas.size(), inscricoes.size(), inscricoesPorStatus
+                porStatus, campanhasPorStatus, top,
+                vagas.size(), inscricoes.size(), inscricoesPorStatus, inscricoesRecentes
         );
     }
 

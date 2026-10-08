@@ -19,13 +19,22 @@ public record DashboardStatsResponse(
         long doadoresRecorrentes,
         List<Long> doacoesPorMes,
         Map<String, Long> doacoesPorStatus,
-        Map<String, Long> doacoesPorFrequencia,
         Map<String, Long> campanhasPorStatus,
         List<CampanhaDesempenho> topCampanhas,
         long vagasPublicadas,
         long totalInscricoes,
-        Map<String, Long> inscricoesPorStatus
+        Map<String, Long> inscricoesPorStatus,
+        List<InscricaoRecente> inscricoesRecentes
 ) {
+    public record InscricaoRecente(
+            Long id,
+            String voluntarioNome,
+            String vagaTitulo,
+            java.time.LocalDateTime horarioInicio,
+            java.time.LocalDateTime criadaEm,
+            String status
+    ) {}
+
     public record CampanhaDesempenho(
             String codigo,
             String titulo,
