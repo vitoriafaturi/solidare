@@ -425,7 +425,7 @@ function VagasAba({ ongId, periodo }) {
       {!carregando && vagasFiltradas.length > 0 && (
         <table>
           <thead>
-            <tr><th>Vaga</th><th>Vagas preenchidas</th><th>Período</th><th>Inscrições até</th><th /></tr>
+            <tr><th>Vaga</th><th>Vagas preenchidas</th><th>Período</th><th /></tr>
           </thead>
           <tbody>
             {vagasFiltradas.map((v) => {
@@ -447,7 +447,6 @@ function VagasAba({ ongId, periodo }) {
                     </div>
                   </td>
                   <td className="muted">{formatarPeriodo(v.periodoInicio, v.periodoFim)}</td>
-                  <td className="muted">{v.inscricoesAte ? formatarDataCompleta(v.inscricoesAte) : 'Sem prazo'}</td>
                   <td><button className="btn btn-line btn-sm" onClick={() => setVagaSelecionada(v)}>Ver detalhes</button></td>
                 </tr>
               );
@@ -502,7 +501,6 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 12.5, marginTop: 8, color: 'var(--ink-soft)' }}>
               <span>{preenchidas} de {total} vagas preenchidas</span>
               <span>{formatarPeriodo(vaga.periodoInicio, vaga.periodoFim)}</span>
-              <span>{vaga.inscricoesAte ? `Inscrições até ${formatarDataCompleta(vaga.inscricoesAte)}` : 'Sem prazo de inscrição'}</span>
             </div>
 
             <hr className="form-divider" style={{ margin: '18px 0' }} />

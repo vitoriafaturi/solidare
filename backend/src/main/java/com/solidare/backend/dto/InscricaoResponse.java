@@ -10,6 +10,7 @@ public record InscricaoResponse(
         Long vagaId,
         String vagaCodigo,
         String vagaTitulo,
+        LocalDateTime vagaPeriodoFim,
         Long ongId,
         String ongNome,
         Long voluntarioId,
@@ -39,6 +40,7 @@ public record InscricaoResponse(
                                          AvaliacaoInscricao daInstituicao, ResumoAvaliacoes reputacaoVoluntario) {
         return new InscricaoResponse(
                 i.getId(), i.getVaga().getId(), i.getVaga().getCodigo(), i.getVaga().getTitulo(),
+                i.getVaga().getPeriodoFim(),
                 i.getVaga().getOng().getId(), i.getVaga().getOng().getUsuario().getNome(),
                 i.getVoluntario().getId(), i.getVoluntario().getUsuario().getNome(), i.getVoluntario().getUsuario().getFotoUrl(),
                 i.getVoluntario().getUsuario().getEmail(), i.getVoluntario().getUsuario().getCelular(),

@@ -111,8 +111,8 @@ export function TopCampanhas({ stats }) {
 }
 
 export function GraficoVoluntariado({ stats }) {
-  const cores = { PENDENTE: 'var(--gold)', CONFIRMADA: 'var(--fern)', CONCLUIDA: 'var(--fern)', CANCELADA: 'var(--blush-dark)' };
-  const itens = ['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'CANCELADA'].map((status) => ({
+  const cores = { PENDENTE: 'var(--gold)', CONFIRMADA: 'var(--fern)', CONCLUIDA: 'var(--fern)', CANCELADA: 'var(--blush-dark)', NAO_COMPARECEU: 'var(--blush-dark)' };
+  const itens = ['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'NAO_COMPARECEU', 'CANCELADA'].map((status) => ({
     rotulo: rotuloStatusInscricao(status).texto, valor: stats.inscricoesPorStatus[status] ?? 0, cor: cores[status],
   }));
   return (

@@ -14,6 +14,7 @@ import { buscarEstatisticasPublicas } from '../api/dashboardApi';
 import { formatarMoedaCompacta } from '../utils/format';
 
 const INSTITUICOES_MIN_PARA_GIRAR = 8;
+const SLIDE_MS = 7000;
 
 const FEATURES = [
   { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
@@ -21,6 +22,27 @@ const FEATURES = [
   { title: 'Participe', text: 'Acompanhe as oportunidades de voluntariado disponíveis e escolha aquela que melhor se adequa às suas preferências e disponibilidade. Após sua participação, deixe uma avaliação para contribuir com a experiência de outros interessados.', Icon: HandshakeIcon },
   { title: 'Transforme', text: 'Acompanhe o impacto real gerado pelas suas doações e horas de voluntariado na vida de pessoas e comunidades. Veja relatórios de resultados das ONGs parceiras e inspire outras pessoas a também fazerem parte dessa transformação.', Icon: TransformIcon },
 ];
+
+// Conta de 0 até o valor final quando os dados chegam.
+function NumeroAnimado({ valor, formatar = (n) => String(Math.round(n)), duracao = 1400 }) {
+  const [atual, setAtual] = useState(0);
+  const alvo = Number(valor ?? 0);
+
+  useEffect(() => {
+    if (valor == null) return undefined;
+    let quadro;
+    const inicio = performance.now();
+    const passo = (agora) => {
+      const progresso = Math.min(1, (agora - inicio) / duracao);
+      setAtual(alvo * (1 - Math.pow(1 - progresso, 3)));
+      if (progresso < 1) quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [valor, alvo, duracao]);
+
+  return valor == null ? '—' : formatar(atual);
+}
 
 export default function Home() {
   const [campanhas, setCampanhas] = useState([]);
@@ -58,11 +80,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    // Reinicia a contagem a cada troca, para a barra de progresso acompanhar o tempo real.
+    const timer = setTimeout(() => {
       setSlide((s) => (s + 1) % FEATURES.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, []);
+    }, SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [slide]);
 
   const prevSlide = () => setSlide((s) => (s - 1 + FEATURES.length) % FEATURES.length);
   const nextSlide = () => setSlide((s) => (s + 1) % FEATURES.length);
@@ -83,7 +106,7 @@ export default function Home() {
 
       <div className="hero">
         <div>
-          <div className="eyebrow">Confiança · Tranparência · Soliedariedade</div>
+          <div className="eyebrow eyebrow-line">Confiança · Transparência · Solidariedade</div>
           <h1>Pequenas ações movem <span>grandes transformações</span></h1>
           <p className="lead">
             Projeto que conecta doadores e voluntários a ONGs. Acompanhe o impacto e faça parte de causas reais.
@@ -96,25 +119,39 @@ export default function Home() {
       </div>
 
       <div className="feature-grid">
-        <div className="card feature-card">
-          <button className="feature-arrow feature-arrow-left" aria-label="Anterior" onClick={prevSlide}>‹</button>
-          <button className="feature-arrow feature-arrow-right" aria-label="Próximo" onClick={nextSlide}>›</button>
-          <div className="feature-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
-            {FEATURES.map((f) => (
-              <div className="feature-item" key={f.title}>
-                <div className="feature-logo"><f.Icon /></div>
-                <h3>{f.title}</h3><p>{f.text}</p>
+        <div className="feature-card">
+          <div className="feature-main">
+            <div className="feature-top">
+              <span className="feature-kicker">Como funciona</span>
+              <span className="feature-counter">
+                <b>{String(slide + 1).padStart(2, '0')}</b> / {String(FEATURES.length).padStart(2, '0')}
+              </span>
+            </div>
+            <div className="feature-body" key={slide}>
+              <div className="feature-heading">
+                <div className="feature-logo">{(() => { const Icone = FEATURES[slide].Icon; return <Icone />; })()}</div>
+                <h3>{FEATURES[slide].title}</h3>
               </div>
-            ))}
+              <p>{FEATURES[slide].text}</p>
+            </div>
+            <div className="feature-nav">
+              <button className="feature-arrow" aria-label="Anterior" onClick={prevSlide}>‹</button>
+              <button className="feature-arrow" aria-label="Próximo" onClick={nextSlide}>›</button>
+            </div>
           </div>
-          <div className="feature-dots">
+          <div className="feature-list">
             {FEATURES.map((f, i) => (
               <button
                 key={f.title}
-                className={`feature-dot${i === slide ? ' active' : ''}`}
-                aria-label={`Ver ${f.title}`}
+                className={`feature-list-item${i === slide ? ' active' : ''}`}
                 onClick={() => setSlide(i)}
-              />
+              >
+                <span className="feature-list-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="feature-list-title">{f.title}</span>
+                <span className="feature-list-bar">
+                  {i === slide && <span key={slide} className="feature-list-fill" style={{ animationDuration: `${SLIDE_MS}ms` }} />}
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -122,11 +159,11 @@ export default function Home() {
 
       <div className="section" style={{ paddingBottom: 40 }}>
         <h2>Dados da plataforma</h2>
-        <div className="stats-row">
-          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.campanhasAtivas : '—'}</div><div className="lbl">Campanhas ativas</div></div>
-          <div className="stat-card card"><div className="num">{estatisticas ? formatarMoedaCompacta(estatisticas.totalArrecadado) : '—'}</div><div className="lbl">Quantidade captada</div></div>
-          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.totalVagasVoluntariado : '—'}</div><div className="lbl">Vagas de voluntariado</div></div>
-          <div className="stat-card card"><div className="num">{estatisticas ? estatisticas.totalOngs : '—'}</div><div className="lbl">ONGs cadastradas na plataforma</div></div>
+        <div className="stats-bar">
+          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.campanhasAtivas} /></div><div className="lbl">Campanhas ativas</div></div>
+          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalArrecadado} formatar={formatarMoedaCompacta} /></div><div className="lbl">Quantidade captada</div></div>
+          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalVagasVoluntariado} /></div><div className="lbl">Vagas de voluntariado</div></div>
+          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalOngs} /></div><div className="lbl">ONGs cadastradas na plataforma</div></div>
         </div>
 
         <div className="section-head">

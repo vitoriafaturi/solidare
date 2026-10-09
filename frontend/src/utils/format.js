@@ -83,6 +83,7 @@ const ROTULOS_STATUS_INSCRICAO = {
   CONFIRMADA: { texto: 'Aprovada', classe: 'ok' },
   CONCLUIDA: { texto: 'Concluída', classe: 'ok' },
   CANCELADA: { texto: 'Recusada', classe: 'rec' },
+  NAO_COMPARECEU: { texto: 'Não compareceu', classe: 'rec' },
 };
 
 export function rotuloStatusInscricao(status) {

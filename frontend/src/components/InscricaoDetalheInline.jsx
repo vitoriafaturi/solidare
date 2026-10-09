@@ -64,11 +64,11 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
     }
   }
 
-  async function concluir() {
+  async function definirStatus(novoStatus) {
     setEnviando(true);
     setErro('');
     try {
-      await atualizarStatusInscricao(inscricao.id, 'CONCLUIDA');
+      await atualizarStatusInscricao(inscricao.id, novoStatus);
       onAtualizado();
     } catch (e) {
       setErro(e.message);
@@ -104,7 +104,7 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
   }
 
   const avaliacao = inscricao.avaliacaoDaInstituicao;
-  const horarioTerminou = !inscricao.horarioFim || new Date(inscricao.horarioFim) <= new Date();
+  const horarioTerminou = !inscricao.vagaPeriodoFim || new Date(inscricao.vagaPeriodoFim) <= new Date();
 
   return (
     <div className="doacao-detalhe">
@@ -203,11 +203,12 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
       {ehInstituicao && inscricao.status === 'CONFIRMADA' && (
         horarioTerminou ? (
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button className="btn btn-gold btn-sm" disabled={enviando} onClick={concluir}>Concluir</button>
+            <button className="btn btn-gold btn-sm" disabled={enviando} onClick={() => definirStatus('CONCLUIDA')}>Concluir</button>
+            <button className="btn btn-line btn-sm" disabled={enviando} onClick={() => definirStatus('NAO_COMPARECEU')}>Não compareceu</button>
           </div>
         ) : (
           <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
-            Será possível concluir após {formatarDataHora(inscricao.horarioFim)}.
+            Será possível concluir ou marcar não comparecimento após o fim da vaga ({formatarDataHora(inscricao.vagaPeriodoFim)}).
           </p>
         )
       )}

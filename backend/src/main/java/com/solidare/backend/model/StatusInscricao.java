@@ -20,6 +20,7 @@ public class StatusInscricao {
     public static final String CONFIRMADA = "CONFIRMADA";
     public static final String CONCLUIDA = "CONCLUIDA";
     public static final String CANCELADA = "CANCELADA";
+    public static final String NAO_COMPARECEU = "NAO_COMPARECEU";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

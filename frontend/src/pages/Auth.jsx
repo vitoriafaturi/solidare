@@ -28,6 +28,7 @@ export default function Auth() {
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
+    setErro('');
   }
 
   function cpfValido(digitos) {

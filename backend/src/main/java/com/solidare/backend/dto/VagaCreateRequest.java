@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,7 +25,6 @@ public record VagaCreateRequest(
         @Size(max = 2) String estado,
         @NotBlank @Size(max = 2000, message = "A descrição deve ter no máximo 2000 caracteres") String descricao,
         @NotBlank @Size(max = 500, message = "Os requisitos devem ter no máximo 500 caracteres") String requisitos,
-        LocalDate inscricoesAte,
         @Min(value = 1, message = "A vaga deve ter ao menos 1 voluntário")
         @Max(value = 1000, message = "A vaga pode ter no máximo 1000 voluntários") Integer totalVagas,
         @NotEmpty @Size(max = 10, message = "Envie no máximo 10 imagens") List<@ImagemValida String> imagens

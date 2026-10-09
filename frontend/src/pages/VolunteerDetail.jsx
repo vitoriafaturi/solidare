@@ -4,7 +4,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarDataHora, formatarDataCompleta, formatarEndereco, formatarPeriodo, iniciais, dataHoraLocalIso, dataLocalIso } from '../utils/format';
+import { formatarDataHora, formatarEndereco, formatarPeriodo, iniciais, dataHoraLocalIso } from '../utils/format';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
 import AvaliacoesVaga from '../components/AvaliacoesVaga';
@@ -64,13 +64,10 @@ export default function VolunteerDetail() {
   const minHorario = inicioVaga && inicioVaga > agora ? inicioVaga : agora;
   const maxHorario = paraInputDataHora(vaga?.periodoFim);
   const lotada = (vaga?.vagasPreenchidas ?? 0) >= (vaga?.totalVagas ?? 0);
-  const inscricoesEncerradas = Boolean(vaga?.inscricoesAte) && vaga.inscricoesAte < dataLocalIso();
   const vagaTerminou = Boolean(maxHorario) && maxHorario <= agora;
   const motivoBloqueio = vagaTerminou
     ? 'Este voluntariado já foi realizado.'
-    : inscricoesEncerradas
-      ? 'As inscrições para esta vaga foram encerradas.'
-      : lotada
+    : lotada
         ? 'Todas as vagas já foram preenchidas.'
         : null;
 
@@ -155,9 +152,6 @@ export default function VolunteerDetail() {
             <p className="muted" style={{ fontSize: 13.5 }}>
               Período disponível para participação: {formatarDataHora(vaga.periodoInicio)} até {formatarDataHora(vaga.periodoFim)}
             </p>
-          )}
-          {vaga.inscricoesAte && (
-            <p className="muted" style={{ fontSize: 13.5 }}>Inscrições até {formatarDataCompleta(vaga.inscricoesAte)}</p>
           )}
           {usuario?.tipo !== 'ONG' && (
             <button type="button" className="btn btn-line btn-sm" style={{ marginTop: 14 }} onClick={aoTirarDuvida}>

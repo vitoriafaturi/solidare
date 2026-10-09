@@ -245,7 +245,7 @@ public class DataSeeder implements CommandLineRunner {
             statusDoacoes.put(nome, statusDoacaoRepository.findByNome(nome)
                     .orElseGet(() -> statusDoacaoRepository.save(StatusDoacao.builder().nome(nome).build())));
         }
-        for (String nome : new String[]{StatusInscricao.PENDENTE, StatusInscricao.CONFIRMADA, StatusInscricao.CONCLUIDA, StatusInscricao.CANCELADA}) {
+        for (String nome : new String[]{StatusInscricao.PENDENTE, StatusInscricao.CONFIRMADA, StatusInscricao.CONCLUIDA, StatusInscricao.CANCELADA, StatusInscricao.NAO_COMPARECEU}) {
             statusInscricoes.put(nome, statusInscricaoRepository.findByNome(nome)
                     .orElseGet(() -> statusInscricaoRepository.save(StatusInscricao.builder().nome(nome).build())));
         }

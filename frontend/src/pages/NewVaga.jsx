@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import ConfirmPopup from '../components/ConfirmPopup';
 import { criarVaga } from '../api/voluntariadoApi';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
-import { dataHoraLocalIso, dataLocalIso } from '../utils/format';
+import { dataHoraLocalIso } from '../utils/format';
 import { mascaraCep, mascaraInteiro, mascaraUf } from '../utils/mascaras';
 
 const CATEGORIAS = ['Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
@@ -132,21 +132,11 @@ function DropzoneImagens({ imagens, onAdicionar, onRemover, erro }) {
   );
 }
 
-function adicionarDias(dataHoraStr, dias) {
-  if (!dataHoraStr) return undefined;
-  const [dataParte, horaParte] = dataHoraStr.split('T');
-  const [ano, mes, dia] = dataParte.split('-').map(Number);
-  const data = new Date(ano, mes - 1, dia);
-  data.setDate(data.getDate() + dias);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${horaParte}`;
-}
 
 export default function NewVaga() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    titulo: '', categoria: CATEGORIAS[0], totalVagas: '10', inscricoesAte: '',
-    periodoInicio: '', periodoFim: '',
+    titulo: '', categoria: CATEGORIAS[0], totalVagas: '',    periodoInicio: '', periodoFim: '',
     cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', estado: '',
     requisitos: '', descricao: '',
   });
@@ -158,6 +148,7 @@ export default function NewVaga() {
 
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
+    setErro('');
   }
 
   async function atualizarCep(valor) {
@@ -199,17 +190,8 @@ export default function NewVaga() {
       setPopup({ tipo: 'erro', mensagem: 'O fim do período deve ser depois do início.' });
       return;
     }
-    const dias = (new Date(form.periodoFim) - new Date(form.periodoInicio)) / (1000 * 60 * 60 * 24);
-    if (dias > 7) {
-      setPopup({ tipo: 'erro', mensagem: 'O período da vaga deve ser de no máximo 7 dias. Ex.: do dia 15 ao dia 17.' });
-      return;
-    }
-    if (form.inscricoesAte && form.inscricoesAte < dataLocalIso()) {
-      setPopup({ tipo: 'erro', mensagem: 'A data limite de inscrições não pode estar no passado.' });
-      return;
-    }
-    if (form.inscricoesAte && form.inscricoesAte > form.periodoFim.slice(0, 10)) {
-      setPopup({ tipo: 'erro', mensagem: 'A data limite de inscrições não pode ser posterior ao fim do voluntariado.' });
+    if (form.periodoInicio.slice(0, 10) !== form.periodoFim.slice(0, 10)) {
+      setPopup({ tipo: 'erro', mensagem: 'A vaga deve acontecer em um único dia. O fim precisa ser na mesma data do início.' });
       return;
     }
     const totalVagas = Number(form.totalVagas);
@@ -230,7 +212,6 @@ export default function NewVaga() {
       await criarVaga({
         ...form,
         totalVagas: form.totalVagas ? Number(form.totalVagas) : null,
-        inscricoesAte: form.inscricoesAte || null,
         imagens,
       });
       setPopup({ tipo: 'sucesso', mensagem: 'Vaga publicada com sucesso!' });
@@ -248,7 +229,7 @@ export default function NewVaga() {
   }
 
   const agora = dataHoraLocalIso();
-  const maxPeriodoFim = adicionarDias(form.periodoInicio, 7);
+  const maxPeriodoFim = form.periodoInicio ? `${form.periodoInicio.slice(0, 10)}T23:59` : undefined;
 
   return (
     <div>
@@ -273,7 +254,7 @@ export default function NewVaga() {
               <hr className="form-divider" />
 
               <SecaoTitulo icon={<UsersIcon />}>Vagas e inscrições</SecaoTitulo>
-              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+              <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
                 <div className="field">
                   <label>Categoria</label>
                   <select value={form.categoria} onChange={(e) => atualizarCampo('categoria', e.target.value)}>
@@ -285,26 +266,19 @@ export default function NewVaga() {
                   <input inputMode="numeric" placeholder="Ex.: 5" value={form.totalVagas}
                     onChange={(e) => atualizarCampo('totalVagas', mascaraInteiro(e.target.value, 4))} />
                 </div>
-                <div className="field">
-                  <label>Inscrições até</label>
-                  <input type="date" value={form.inscricoesAte}
-                    min={dataLocalIso()}
-                    max={form.periodoFim ? form.periodoFim.slice(0, 10) : undefined}
-                    onChange={(e) => atualizarCampo('inscricoesAte', e.target.value)} />
-                </div>
               </div>
 
               <hr className="form-divider" />
 
               <SecaoTitulo
                 icon={<ClockIcon />}
-                info="Informe uma data e horário específicos para a vaga, com no máximo 7 dias de duração (ex.: do dia 15 ao dia 17). O voluntário escolherá o horário exato de participação dentro desse período."
+                info="Informe uma data e horário específicos para a vaga, dentro de um único dia (ex.: dia 15, das 09h às 17h). O voluntário escolherá o horário exato de participação dentro desse período."
               >
                 Data e horário
               </SecaoTitulo>
               <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
                 <div className="field">
-                  <label>Data — início</label>
+                  <label>Data/Hora — início</label>
                   <input
                     required
                     type="datetime-local"
@@ -314,7 +288,7 @@ export default function NewVaga() {
                   />
                 </div>
                 <div className="field">
-                  <label>Data — fim</label>
+                  <label>Data/Hora — fim</label>
                   <input
                     required
                     type="datetime-local"
@@ -323,7 +297,7 @@ export default function NewVaga() {
                     max={maxPeriodoFim}
                     onChange={(e) => atualizarCampo('periodoFim', e.target.value)}
                   />
-                  <span className="field-hint" style={{ textAlign: 'right' }}>Máximo de 7 dias após o início</span>
+                  <span className="field-hint" style={{ textAlign: 'right' }}>Deve ser no mesmo dia do início</span>
                 </div>
               </div>
 

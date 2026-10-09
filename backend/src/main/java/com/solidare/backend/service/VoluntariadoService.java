@@ -15,8 +15,6 @@ import com.solidare.backend.repository.VagaVoluntariadoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +22,6 @@ import java.util.stream.Collectors;
 @Service
 public class VoluntariadoService {
 
-    private static final long PERIODO_MAXIMO_DIAS = 7;
 
     private final VagaVoluntariadoRepository vagaRepository;
     private final InscricaoRepository inscricaoRepository;
@@ -100,16 +97,8 @@ public class VoluntariadoService {
         if (!request.periodoFim().isAfter(request.periodoInicio())) {
             throw new BusinessException("O fim do período deve ser posterior ao início");
         }
-        if (Duration.between(request.periodoInicio(), request.periodoFim()).toDays() > PERIODO_MAXIMO_DIAS) {
-            throw new BusinessException("O período da vaga deve ser de no máximo " + PERIODO_MAXIMO_DIAS + " dias");
-        }
-        if (request.inscricoesAte() != null) {
-            if (request.inscricoesAte().isBefore(LocalDate.now())) {
-                throw new BusinessException("A data limite de inscrições não pode estar no passado");
-            }
-            if (request.inscricoesAte().isAfter(request.periodoFim().toLocalDate())) {
-                throw new BusinessException("A data limite de inscrições não pode ser posterior ao fim do voluntariado");
-            }
+        if (!request.periodoInicio().toLocalDate().equals(request.periodoFim().toLocalDate())) {
+            throw new BusinessException("A vaga deve acontecer em um único dia");
         }
 
         CategoriaVaga categoria = categoriaVagaRepository.findByNomeIgnoreCase(request.categoria())
@@ -130,7 +119,6 @@ public class VoluntariadoService {
                 .estado(estado)
                 .descricao(request.descricao())
                 .requisitos(request.requisitos())
-                .inscricoesAte(request.inscricoesAte())
                 .totalVagas(request.totalVagas() != null ? request.totalVagas() : 10)
                 .ong(ong)
                 .build();
@@ -159,9 +147,6 @@ public class VoluntariadoService {
         VagaVoluntariado vaga = vagaRepository.findById(vagaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vaga não encontrada: " + vagaId));
 
-        if (vaga.getInscricoesAte() != null && LocalDate.now().isAfter(vaga.getInscricoesAte())) {
-            throw new BusinessException("As inscrições para esta vaga já foram encerradas");
-        }
         if (vaga.getPeriodoInicio() != null && vaga.getPeriodoFim() != null
                 && (horarioInicio.isBefore(vaga.getPeriodoInicio()) || horarioFim.isAfter(vaga.getPeriodoFim()))) {
             throw new BusinessException("O horário escolhido está fora do período disponível para esta vaga");
@@ -240,15 +225,16 @@ public class VoluntariadoService {
         if (!inscricao.getVaga().getOng().getId().equals(usuario.getId())) {
             throw new AcessoNegadoException("Esta vaga não pertence à sua instituição");
         }
-        // A unica transicao manual permitida e CONFIRMADA -> CONCLUIDA, depois do horario do voluntario.
-        if (!StatusInscricao.CONCLUIDA.equals(novoStatusNome)) {
+        // As transicoes manuais permitidas sao CONFIRMADA -> CONCLUIDA ou NAO_COMPARECEU, depois do horario do voluntario.
+        if (!StatusInscricao.CONCLUIDA.equals(novoStatusNome) && !StatusInscricao.NAO_COMPARECEU.equals(novoStatusNome)) {
             throw new BusinessException("Status inválido: " + novoStatusNome);
         }
         if (!StatusInscricao.CONFIRMADA.equals(inscricao.getStatus().getNome())) {
-            throw new BusinessException("Somente inscrições aprovadas podem ser concluídas");
+            throw new BusinessException("Somente inscrições aprovadas podem ter o status atualizado");
         }
-        if (inscricao.getHorarioFim() != null && inscricao.getHorarioFim().isAfter(LocalDateTime.now())) {
-            throw new BusinessException("A inscrição só pode ser concluída após o horário final do voluntário");
+        LocalDateTime fimVaga = inscricao.getVaga().getPeriodoFim();
+        if (fimVaga != null && fimVaga.isAfter(LocalDateTime.now())) {
+            throw new BusinessException("O status só pode ser atualizado após a data/hora de fim da vaga");
         }
         StatusInscricao novoStatus = statusInscricaoRepository.findByNome(novoStatusNome)
                 .orElseThrow(() -> new BusinessException("Status inválido: " + novoStatusNome));
