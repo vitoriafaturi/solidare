@@ -1,5 +1,7 @@
 package com.solidare.backend.controller;
 
+import com.solidare.backend.dto.AuthResponse;
+import com.solidare.backend.dto.ContatoUpdateRequest;
 import com.solidare.backend.dto.EnderecoUpdateRequest;
 import com.solidare.backend.dto.FotoUpdateRequest;
 import com.solidare.backend.dto.InstituicaoInfoUpdateRequest;
@@ -14,6 +16,7 @@ import com.solidare.backend.repository.DoadorRepository;
 import com.solidare.backend.repository.EstadoRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.UsuarioRepository;
+import com.solidare.backend.security.JwtService;
 import com.solidare.backend.security.LimitadorTentativas;
 import com.solidare.backend.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
@@ -35,16 +38,19 @@ public class UsuarioController {
     private final EstadoRepository estadoRepository;
     private final PasswordEncoder passwordEncoder;
     private final LimitadorTentativas limitador;
+    private final JwtService jwtService;
 
     public UsuarioController(UsuarioRepository usuarioRepository, OngRepository ongRepository,
                               DoadorRepository doadorRepository, EstadoRepository estadoRepository,
-                              PasswordEncoder passwordEncoder, LimitadorTentativas limitador) {
+                              PasswordEncoder passwordEncoder, LimitadorTentativas limitador,
+                              JwtService jwtService) {
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
         this.estadoRepository = estadoRepository;
         this.passwordEncoder = passwordEncoder;
         this.limitador = limitador;
+        this.jwtService = jwtService;
     }
 
     @GetMapping("/me")
@@ -77,6 +83,24 @@ public class UsuarioController {
         return toResponse(usuarioRepository.save(usuario));
     }
 
+    // Celular e e-mail sao os unicos dados de cadastro editaveis. O token JWT identifica o usuario pelo
+    // e-mail, entao ao trocar o e-mail devolvemos um token novo para a sessao continuar valida.
+    @PatchMapping("/me/contato")
+    @Transactional
+    public AuthResponse atualizarContato(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                          @Valid @RequestBody ContatoUpdateRequest request) {
+        Usuario usuario = usuarioAtual(principal);
+        String email = request.email().trim().toLowerCase();
+        if (!email.equalsIgnoreCase(usuario.getEmail()) && usuarioRepository.existsByEmail(email)) {
+            throw new BusinessException("Já existe uma conta com este e-mail");
+        }
+        usuario.setEmail(email);
+        String celular = request.celular() == null ? null : request.celular().trim();
+        usuario.setCelular(celular == null || celular.isEmpty() ? null : celular);
+        usuario = usuarioRepository.save(usuario);
+        return new AuthResponse(jwtService.gerarToken(new UsuarioPrincipal(usuario)), toResponse(usuario));
+    }
+
     @PatchMapping("/me/instituicao")
     @Transactional
     public UsuarioResponse atualizarInstituicao(@AuthenticationPrincipal UsuarioPrincipal principal,
@@ -92,6 +116,8 @@ public class UsuarioController {
         ong.setAreaAtuacao(request.areaAtuacao());
         ong.setDataFundacao(request.dataFundacao());
         ong.setColaboradores(request.colaboradores());
+        ong.setInstagram(vazioParaNulo(request.instagram()));
+        ong.setFacebook(vazioParaNulo(request.facebook()));
         ong.setFotosComplementaresList(request.fotosComplementares());
         ong = ongRepository.save(ong);
         return UsuarioResponse.from(usuario, ong, null);
@@ -129,6 +155,15 @@ public class UsuarioController {
         Ong ong = ongRepository.findById(usuario.getId()).orElse(null);
         Doador doador = doadorRepository.findById(usuario.getId()).orElse(null);
         return UsuarioResponse.from(usuario, ong, doador);
+    }
+
+    private static String vazioParaNulo(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        // Guardamos so o usuario, sem o "@" (o prefixo e acrescentado na exibicao).
+        String usuario = valor.trim().replaceFirst("^@", "");
+        return usuario.isEmpty() ? null : usuario;
     }
 
     private Estado resolverEstado(String sigla) {

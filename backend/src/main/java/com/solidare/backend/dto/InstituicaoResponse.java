@@ -21,7 +21,14 @@ public record InstituicaoResponse(
         String estado,
         boolean verificado,
         Double mediaAvaliacoes,
-        long totalAvaliacoes
+        long totalAvaliacoes,
+        String cep,
+        String endereco,
+        String numero,
+        String complemento,
+        String bairro,
+        String instagram,
+        String facebook
 ) {
     public static InstituicaoResponse resumo(Ong ong, ResumoAvaliacoes avaliacoes) {
         return new InstituicaoResponse(
@@ -31,7 +38,9 @@ public record InstituicaoResponse(
                 ong.getUsuario().getCidade(),
                 ong.getUsuario().getEstado() != null ? ong.getUsuario().getEstado().getSigla() : null,
                 ong.getUsuario().isVerificado(),
-                avaliacoes.media(), avaliacoes.total()
+                avaliacoes.media(), avaliacoes.total(),
+                null, null, null, null, null,
+                null, null
         );
     }
 
@@ -43,7 +52,10 @@ public record InstituicaoResponse(
                 ong.getUsuario().getCidade(),
                 ong.getUsuario().getEstado() != null ? ong.getUsuario().getEstado().getSigla() : null,
                 ong.getUsuario().isVerificado(),
-                avaliacoes.media(), avaliacoes.total()
+                avaliacoes.media(), avaliacoes.total(),
+                ong.getUsuario().getCep(), ong.getUsuario().getEndereco(), ong.getUsuario().getNumero(),
+                ong.getUsuario().getComplemento(), ong.getUsuario().getBairro(),
+                ong.getInstagram(), ong.getFacebook()
         );
     }
 }

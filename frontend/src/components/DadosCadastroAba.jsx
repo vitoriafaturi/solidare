@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { arquivoParaImagemRedimensionada } from '../utils/image';
 import { dataLocalIso } from '../utils/format';
-import { mascaraCep, mascaraUf } from '../utils/mascaras';
+import { mascaraCelular, mascaraCep, mascaraUf } from '../utils/mascaras';
 import ConfirmPopup from './ConfirmPopup';
 
-function CardTitulo({ numero, children }) {
+function CardTitulo({ children }) {
   return (
     <h3 className="card-titulo">
-      <span className="card-titulo-numero">{numero}</span>
       {children}
     </h3>
   );
@@ -77,8 +76,8 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
   }
 
   const enderecoForm = (
-    <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarEndereco}>
-      <CardTitulo numero={isInstituicao ? 3 : 2}>Endereço</CardTitulo>
+    <form className="card dados-card endereco-card" style={{ padding: 22 }} onSubmit={aoSalvarEndereco}>
+      <CardTitulo>Endereço</CardTitulo>
       {popupEndereco && (
         <ConfirmPopup tipo={popupEndereco.tipo} mensagem={popupEndereco.mensagem} onClose={() => setPopupEndereco(null)} />
       )}
@@ -124,37 +123,24 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
 
   const senhaForm = (
     <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvarSenha}>
-      <CardTitulo numero={isInstituicao ? 4 : 3}>Alterar senha</CardTitulo>
+      <CardTitulo>Alterar senha</CardTitulo>
       {popupSenha && (
         <ConfirmPopup tipo={popupSenha.tipo} mensagem={popupSenha.mensagem} onClose={() => setPopupSenha(null)} />
       )}
-      <div className="field">
-        <label>Senha atual</label>
-        <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Sua senha atual" autoComplete="current-password" />
-      </div>
-      {isInstituicao ? (
-        <>
-          <div className="field">
-            <label>Nova senha</label>
-            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
-          </div>
-          <div className="field">
-            <label>Confirmação de senha</label>
-            <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
-          </div>
-        </>
-      ) : (
-        <div className="field-row">
-          <div className="field">
-            <label>Nova senha</label>
-            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" />
-          </div>
-          <div className="field">
-            <label>Confirmação de senha</label>
-            <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" />
-          </div>
+      <div className="field-row senha-row">
+        <div className="field">
+          <label>Senha atual</label>
+          <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Sua senha atual" autoComplete="current-password" />
         </div>
-      )}
+        <div className="field">
+          <label>Nova senha</label>
+          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
+        </div>
+        <div className="field">
+          <label>Confirmação de senha</label>
+          <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" />
+        </div>
+      </div>
       <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
         {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
       </button>
@@ -163,47 +149,165 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="dados-grid">
-        <div className="card dados-card" style={{ padding: 22 }}>
-          <CardTitulo numero={1}>Dados de cadastro</CardTitulo>
-          <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
-          {!isInstituicao && (
-            <>
-              <div className="field"><label>Celular</label><input value={usuario.celular || ''} disabled /></div>
-              <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
-            </>
-          )}
-          <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
-          {isInstituicao && (
-            <>
-              <div className="field-row field-row-cpf">
-                <div className="field"><label>Nome do responsável</label><input value={usuario.responsavelNome || ''} disabled /></div>
-                <div className="field"><label>CPF do responsável</label><input value={usuario.responsavelCpf || ''} disabled /></div>
-              </div>
-              <div className="field"><label>Celular</label><input value={usuario.celular || ''} disabled /></div>
-              <div className="field"><label>E-mail</label><input value={usuario.email} disabled /></div>
-            </>
-          )}
-        </div>
-
-        {isInstituicao ? <SobreInstituicaoCard numero={2} /> : enderecoForm}
-      </div>
-
       {isInstituicao ? (
-        <div className="dados-grid">
-          {enderecoForm}
+        // Coluna esquerda: dados de cadastro e endereço. Coluna direita: sobre a instituição, com a altura
+        // do conjunto (termina alinhado ao card de endereço). A senha fica na linha de baixo.
+        <>
+          <div className="dados-grid">
+            <div className="dados-col">
+              <DadosCadastroCard
+                nomeLabel={nomeLabel}
+                documentoLabel={documentoLabel}
+                documentoValor={documentoValor}
+                isInstituicao={isInstituicao}
+              />
+              {enderecoForm}
+            </div>
+            <SobreInstituicaoCard />
+          </div>
           {senhaForm}
-        </div>
+        </>
       ) : (
-        <div className="dados-grid">
+        <>
+          <div className="dados-grid">
+            <DadosCadastroCard
+              nomeLabel={nomeLabel}
+              documentoLabel={documentoLabel}
+              documentoValor={documentoValor}
+              isInstituicao={isInstituicao}
+            />
+            {enderecoForm}
+          </div>
           {senhaForm}
-        </div>
+        </>
       )}
     </div>
   );
 }
 
-function SobreInstituicaoCard({ numero }) {
+// Nome e documentos ficam bloqueados; somente celular e e-mail podem ser alterados.
+function DadosCadastroCard({ nomeLabel, documentoLabel, documentoValor, isInstituicao }) {
+  const { usuario, atualizarContato } = useAuth();
+  const [celular, setCelular] = useState(mascaraCelular(usuario.celular || ''));
+  const [email, setEmail] = useState(usuario.email || '');
+  const [salvando, setSalvando] = useState(false);
+  const [popup, setPopup] = useState(null);
+
+  async function aoSalvar(evento) {
+    evento.preventDefault();
+    if (!email.trim()) {
+      setPopup({ tipo: 'erro', mensagem: 'Informe o e-mail.' });
+      return;
+    }
+    setSalvando(true);
+    try {
+      await atualizarContato({ celular: celular.trim(), email: email.trim() });
+      setPopup({ tipo: 'sucesso', mensagem: 'Dados de cadastro atualizados com sucesso.' });
+    } catch (e) {
+      setPopup({ tipo: 'erro', mensagem: e.message });
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  const campoCelular = (
+    <div className="field">
+      <label>Celular</label>
+      <input value={celular} onChange={(e) => setCelular(mascaraCelular(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" maxLength={20} />
+    </div>
+  );
+  const campoEmail = (
+    <div className="field">
+      <label>E-mail</label>
+      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" maxLength={180} />
+    </div>
+  );
+
+  return (
+    <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvar}>
+      <CardTitulo>Dados de cadastro</CardTitulo>
+      {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
+      <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
+      {!isInstituicao && (
+        <>
+          {campoCelular}
+          {campoEmail}
+        </>
+      )}
+      <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
+      {isInstituicao && (
+        <>
+          <div className="field-row field-row-cpf">
+            <div className="field"><label>Nome do responsável</label><input value={usuario.responsavelNome || ''} disabled /></div>
+            <div className="field"><label>CPF do responsável</label><input value={usuario.responsavelCpf || ''} disabled /></div>
+          </div>
+          {campoCelular}
+          {campoEmail}
+        </>
+      )}
+      <button className="btn btn-blush btn-sm" type="submit" disabled={salvando}>
+        {salvando ? 'Salvando...' : 'Salvar contato'}
+      </button>
+    </form>
+  );
+}
+
+const TAMANHO_MAXIMO_COLABORADORES = 1000;
+const MAX_FOTOS = 10;
+
+// Colaboradores ficam salvos em um unico texto separado por ";" (formato lido pela pagina publica da instituicao).
+function listarColaboradores(valor) {
+  return (valor || '').split(';').map((nome) => nome.trim()).filter(Boolean);
+}
+
+// Entrada em "chips": digita o nome, Enter adiciona, o x remove (Backspace com o campo vazio remove o ultimo).
+function ColaboradoresInput({ valor, onChange }) {
+  const [rascunho, setRascunho] = useState('');
+  const nomes = listarColaboradores(valor);
+
+  function adicionar() {
+    const nome = rascunho.replace(/;/g, ' ').trim().slice(0, 100);
+    if (!nome) return;
+    const jaExiste = nomes.some((n) => n.toLowerCase() === nome.toLowerCase());
+    const novos = jaExiste ? nomes : [...nomes, nome];
+    if (novos.join(';').length <= TAMANHO_MAXIMO_COLABORADORES) onChange(novos.join(';'));
+    setRascunho('');
+  }
+
+  function remover(indice) {
+    onChange(nomes.filter((_, i) => i !== indice).join(';'));
+  }
+
+  function aoTeclar(evento) {
+    if (evento.key === 'Enter' || evento.key === ';') {
+      evento.preventDefault();
+      adicionar();
+    } else if (evento.key === 'Backspace' && !rascunho && nomes.length > 0) {
+      remover(nomes.length - 1);
+    }
+  }
+
+  return (
+    <div className="chips-box">
+      {nomes.map((nome, indice) => (
+        <span key={`${nome}-${indice}`} className="chip-colab">
+          {nome}
+          <button type="button" aria-label={`Remover ${nome}`} onClick={() => remover(indice)}>×</button>
+        </span>
+      ))}
+      <input
+        value={rascunho}
+        onChange={(e) => setRascunho(e.target.value)}
+        onKeyDown={aoTeclar}
+        onBlur={adicionar}
+        placeholder="Digite um nome e tecle Enter"
+        maxLength={100}
+      />
+    </div>
+  );
+}
+
+function SobreInstituicaoCard() {
   const { usuario, atualizarInstituicao } = useAuth();
 
   const [dados, setDados] = useState({
@@ -212,18 +316,36 @@ function SobreInstituicaoCard({ numero }) {
     dataFundacao: usuario.dataFundacao || '',
     colaboradores: usuario.colaboradores || '',
     fotosComplementares: usuario.fotosComplementares || [],
+    instagram: usuario.instagram || '',
+    facebook: usuario.facebook || '',
   });
   const [salvando, setSalvando] = useState(false);
   const [popup, setPopup] = useState(null);
+  const inputFotosRef = useRef(null);
 
   function atualizarCampo(campo, valor) {
     setDados((atual) => ({ ...atual, [campo]: valor }));
   }
 
+  // Redes sociais aceitam somente o usuário: link colado é recusado e caracteres inválidos (espaços etc.) são removidos.
+  function atualizarRede(campo, valor, invalidos) {
+    if (/[/:]/.test(valor)) {
+      setPopup({ tipo: 'erro', mensagem: 'Digite apenas o usuário da rede social, sem o link.' });
+      return;
+    }
+    atualizarCampo(campo, valor.replace(invalidos, ''));
+  }
+
   async function aoSelecionarFotos(evento) {
-    const arquivos = Array.from(evento.target.files || []);
+    let arquivos = Array.from(evento.target.files || []);
     evento.target.value = '';
     if (arquivos.length === 0) return;
+    const vagas = MAX_FOTOS - dados.fotosComplementares.length;
+    if (arquivos.length > vagas) {
+      setPopup({ tipo: 'erro', mensagem: `Você pode ter no máximo ${MAX_FOTOS} fotos.` });
+      arquivos = arquivos.slice(0, Math.max(0, vagas));
+      if (arquivos.length === 0) return;
+    }
     try {
       const novasImagens = await Promise.all(
         arquivos.map((arquivo) => arquivoParaImagemRedimensionada(arquivo, { dimensaoMaxima: 900 }))
@@ -259,8 +381,8 @@ function SobreInstituicaoCard({ numero }) {
   }
 
   return (
-    <form className="card dados-card" style={{ padding: 22 }} onSubmit={aoSalvar}>
-      <CardTitulo numero={numero}>Sobre a instituição</CardTitulo>
+    <form className="card dados-card sobre-card" style={{ padding: 22 }} onSubmit={aoSalvar}>
+      <CardTitulo>Sobre a instituição</CardTitulo>
       {popup && <ConfirmPopup tipo={popup.tipo} mensagem={popup.mensagem} onClose={() => setPopup(null)} />}
       <div className="field">
         <label>Área de atuação</label>
@@ -274,83 +396,74 @@ function SobreInstituicaoCard({ numero }) {
       <div className="field">
         <label>Sobre a instituição</label>
         <textarea
-          rows={3}
+          rows={9}
+          className="sobre-textarea"
           value={dados.descricao}
           onChange={(e) => atualizarCampo('descricao', e.target.value)}
           placeholder="Conte a história e a missão da instituição"
+          maxLength={2000}
         />
       </div>
-      <div className="field-row">
-        <div className="field">
-          <label>Data de início</label>
-          <input
-            type="date"
-            value={dados.dataFundacao}
-            max={dataLocalIso()}
-            onChange={(e) => atualizarCampo('dataFundacao', e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label>Fotos complementares</label>
-          <input type="file" accept="image/*" multiple onChange={aoSelecionarFotos} />
-        </div>
+      <div className="field" style={{ maxWidth: 260 }}>
+        <label>Data de início</label>
+        <input
+          type="date"
+          value={dados.dataFundacao}
+          max={dataLocalIso()}
+          onChange={(e) => atualizarCampo('dataFundacao', e.target.value)}
+        />
       </div>
       <div className="field">
         <label>Colaboradores oficiais</label>
-        <textarea
-          rows={2}
-          value={dados.colaboradores}
-          onChange={(e) => atualizarCampo('colaboradores', e.target.value)}
-          placeholder="Nomes dos colaboradores oficiais, separados por vírgula"
-        />
+        <ColaboradoresInput valor={dados.colaboradores} onChange={(v) => atualizarCampo('colaboradores', v)} />
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <button className="btn btn-blush btn-sm" type="submit" disabled={salvando}>
-          {salvando ? 'Salvando...' : 'Salvar dados da instituição'}
-        </button>
-        {dados.fotosComplementares.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
-            {dados.fotosComplementares.map((foto, indice) => (
-              <div key={indice} style={{ position: 'relative' }}>
-                <img
-                  src={foto}
-                  alt={`Prévia da foto complementar ${indice + 1}`}
-                  style={{
-                    width: 56,
-                    height: 56,
-                    objectFit: 'cover',
-                    borderRadius: 10,
-                    border: '1px solid rgba(0,0,0,0.1)',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => removerFoto(indice)}
-                  aria-label="Remover foto"
-                  style={{
-                    position: 'absolute',
-                    top: -6,
-                    right: -6,
-                    width: 18,
-                    height: 18,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: '#c0392b',
-                    color: '#fff',
-                    fontSize: 11,
-                    lineHeight: '18px',
-                    padding: 0,
-                    cursor: 'pointer',
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+
+      <div className="field-row">
+        <div className="field">
+          <label>Instagram</label>
+          <input
+            value={dados.instagram}
+            onChange={(e) => atualizarRede('instagram', e.target.value, /[^A-Za-z0-9._@]/g)}
+            placeholder="@usuario"
+            maxLength={200}
+          />
+        </div>
+        <div className="field">
+          <label>Facebook</label>
+          <input
+            value={dados.facebook}
+            onChange={(e) => atualizarRede('facebook', e.target.value, /[^A-Za-z0-9.@]/g)}
+            placeholder="usuario"
+            maxLength={200}
+          />
+        </div>
       </div>
+
+      <div className="field fotos-field">
+        <label>
+          Fotos complementares
+          <span className="fotos-contagem"> · {dados.fotosComplementares.length} {dados.fotosComplementares.length === 1 ? 'foto' : 'fotos'}</span>
+        </label>
+        <div className="fotos-grid">
+          {dados.fotosComplementares.map((foto, indice) => (
+            <div key={indice} className="foto-tile">
+              <img src={foto} alt={`Foto complementar ${indice + 1}`} />
+              <button type="button" className="foto-remover" onClick={() => removerFoto(indice)} aria-label="Remover foto">✕</button>
+            </div>
+          ))}
+          {dados.fotosComplementares.length < MAX_FOTOS && (
+            <button type="button" className="foto-adicionar" onClick={() => inputFotosRef.current?.click()}>
+              <span className="foto-adicionar-mais">+</span>
+              Adicionar
+            </button>
+          )}
+        </div>
+        <input ref={inputFotosRef} type="file" accept="image/*" multiple hidden onChange={aoSelecionarFotos} />
+      </div>
+
+      <button className="btn btn-blush btn-sm" type="submit" disabled={salvando}>
+        {salvando ? 'Salvando...' : 'Salvar dados da instituição'}
+      </button>
     </form>
   );
 }

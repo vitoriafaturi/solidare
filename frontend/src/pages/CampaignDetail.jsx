@@ -133,10 +133,10 @@ export default function CampaignDetail() {
         <div className="crumb">Campanhas &nbsp;›&nbsp; {campanha.titulo}</div>
       </div>
       <div className="campaign-layout">
+        <div className="gallery campaign-full">
+          {campanha.imagemUrl && <img src={campanha.imagemUrl} alt={campanha.titulo} className="gallery-image" />}
+        </div>
         <div className="campaign-main">
-          <div className="gallery">
-            {campanha.imagemUrl && <img src={campanha.imagemUrl} alt={campanha.titulo} className="gallery-image" />}
-          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1>{campanha.titulo}</h1>
             {encerrada && <span className="status finalizada">Encerrada</span>}
@@ -154,7 +154,7 @@ export default function CampaignDetail() {
           )}
 
           {usuario?.tipo !== 'ONG' && (
-            <button type="button" className="btn btn-line btn-sm" onClick={aoTirarDuvida}>
+            <button type="button" className="btn btn-fern btn-sm" onClick={aoTirarDuvida}>
               <ChatIcon />
               Tirar dúvidas com a instituição
             </button>

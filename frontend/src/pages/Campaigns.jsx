@@ -45,7 +45,7 @@ export default function Campaigns() {
       <Header active="campanhas" />
       <div className="vol-head">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <h2 style={{ fontSize: 22 }}>Campanhas</h2>
+          <h2 style={{ fontSize: 22 }}>Campanhas de doação</h2>
           {usuario?.tipo === 'ONG' && (
             <Link className="btn btn-fill btn-sm" to="/campanhas/nova">+ Nova campanha</Link>
           )}

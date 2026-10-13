@@ -232,9 +232,9 @@ public class VoluntariadoService {
         if (!StatusInscricao.CONFIRMADA.equals(inscricao.getStatus().getNome())) {
             throw new BusinessException("Somente inscrições aprovadas podem ter o status atualizado");
         }
-        LocalDateTime fimVaga = inscricao.getVaga().getPeriodoFim();
-        if (fimVaga != null && fimVaga.isAfter(LocalDateTime.now())) {
-            throw new BusinessException("O status só pode ser atualizado após a data/hora de fim da vaga");
+        LocalDateTime fimInscricao = inscricao.getHorarioFim();
+        if (fimInscricao != null && fimInscricao.isAfter(LocalDateTime.now())) {
+            throw new BusinessException("O status só pode ser atualizado após o horário de fim da inscrição");
         }
         StatusInscricao novoStatus = statusInscricaoRepository.findByNome(novoStatusNome)
                 .orElseThrow(() -> new BusinessException("Status inválido: " + novoStatusNome));

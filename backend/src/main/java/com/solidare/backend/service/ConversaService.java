@@ -12,6 +12,7 @@ import com.solidare.backend.model.Ong;
 import com.solidare.backend.model.Usuario;
 import com.solidare.backend.repository.ConversaRepository;
 import com.solidare.backend.repository.DoadorRepository;
+import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.MensagemRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.UsuarioRepository;
@@ -29,15 +30,17 @@ public class ConversaService {
     private final UsuarioRepository usuarioRepository;
     private final OngRepository ongRepository;
     private final DoadorRepository doadorRepository;
+    private final InscricaoRepository inscricaoRepository;
 
     public ConversaService(ConversaRepository conversaRepository, MensagemRepository mensagemRepository,
                             UsuarioRepository usuarioRepository, OngRepository ongRepository,
-                            DoadorRepository doadorRepository) {
+                            DoadorRepository doadorRepository, InscricaoRepository inscricaoRepository) {
         this.conversaRepository = conversaRepository;
         this.mensagemRepository = mensagemRepository;
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
+        this.inscricaoRepository = inscricaoRepository;
     }
 
     public List<ConversaResponse> listarConversas(Usuario usuario) {
@@ -58,6 +61,21 @@ public class ConversaService {
         Ong ong = ongRepository.findById(ongId)
                 .orElseThrow(() -> new BusinessException("O destinatário informado não é uma instituição"));
         Conversa conversa = conversaRepository.findByDoadorIdAndOngId(doador.getId(), ongId)
+                .orElseGet(() -> conversaRepository.save(Conversa.builder().doador(doador).ong(ong).build()));
+        return ConversaResponse.from(conversa, mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(conversa.getId()).orElse(null));
+    }
+
+    // A instituicao so inicia conversa com voluntarios que se inscreveram em alguma de suas vagas.
+    @Transactional
+    public ConversaResponse obterOuCriarConversaComVoluntario(Usuario usuario, Long doadorId) {
+        Ong ong = ongRepository.findById(usuario.getId())
+                .orElseThrow(() -> new BusinessException("Apenas instituições podem iniciar conversa com um voluntário"));
+        Doador doador = doadorRepository.findById(doadorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Voluntário não encontrado: " + doadorId));
+        if (!inscricaoRepository.existsByVoluntarioIdAndVagaOngId(doadorId, ong.getId())) {
+            throw new AcessoNegadoException("Este voluntário não se inscreveu em nenhuma vaga da sua instituição");
+        }
+        Conversa conversa = conversaRepository.findByDoadorIdAndOngId(doador.getId(), ong.getId())
                 .orElseGet(() -> conversaRepository.save(Conversa.builder().doador(doador).ong(ong).build()));
         return ConversaResponse.from(conversa, mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(conversa.getId()).orElse(null));
     }

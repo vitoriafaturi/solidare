@@ -16,6 +16,10 @@ export function atualizarFoto(fotoUrl) {
   return apiClient.patch('/usuarios/me/foto', { fotoUrl }).then((res) => res.data);
 }
 
+export function atualizarContato(payload) {
+  return apiClient.patch('/usuarios/me/contato', payload).then((res) => res.data);
+}
+
 export function atualizarEndereco(payload) {
   return apiClient.patch('/usuarios/me/endereco', payload).then((res) => res.data);
 }

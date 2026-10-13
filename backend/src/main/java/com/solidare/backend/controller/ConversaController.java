@@ -38,6 +38,12 @@ public class ConversaController {
         return conversaService.obterOuCriarConversa(principal.getUsuario(), ongId);
     }
 
+    @GetMapping("/com-voluntario/{doadorId}")
+    public ConversaResponse obterOuCriarConversaComVoluntario(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                               @PathVariable Long doadorId) {
+        return conversaService.obterOuCriarConversaComVoluntario(principal.getUsuario(), doadorId);
+    }
+
     @GetMapping("/{conversaId}/mensagens")
     public List<MensagemResponse> listarMensagens(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                    @PathVariable Long conversaId) {

@@ -8,6 +8,10 @@ export function obterOuCriarConversaComOng(ongId) {
   return apiClient.get(`/conversas/com/${ongId}`).then((res) => res.data);
 }
 
+export function obterOuCriarConversaComVoluntario(doadorId) {
+  return apiClient.get(`/conversas/com-voluntario/${doadorId}`).then((res) => res.data);
+}
+
 export function listarMensagens(conversaId) {
   return apiClient.get(`/conversas/${conversaId}/mensagens`).then((res) => res.data);
 }

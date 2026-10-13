@@ -53,6 +53,14 @@ export function AuthProvider({ children }) {
     return usuarioAtualizado;
   }, []);
 
+  // Trocar o e-mail muda o "assunto" do token: o backend devolve um token novo junto com o usuario.
+  const atualizarContato = useCallback(async (payload) => {
+    const { token, usuario: usuarioAtualizado } = await authApi.atualizarContato(payload);
+    localStorage.setItem('solidare_token', token);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
   const atualizarEndereco = useCallback(async (payload) => {
     const usuarioAtualizado = await authApi.atualizarEndereco(payload);
     setUsuario(usuarioAtualizado);
@@ -72,8 +80,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha, atualizarInstituicao }),
-    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarEndereco, atualizarSenha, atualizarInstituicao]
+    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarInstituicao }),
+    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarInstituicao]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

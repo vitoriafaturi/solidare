@@ -17,6 +17,7 @@ export default function Header({ active }) {
   const navigate = useNavigate();
   const [menuAberto, setMenuAberto] = useState(false);
   const [notifAberta, setNotifAberta] = useState(false);
+  const [notifAba, setNotifAba] = useState('campanhas');
   const notifRef = useRef(null);
 
   useEffect(() => {
@@ -70,7 +71,21 @@ export default function Header({ active }) {
             {notifAberta && (
               <div className="notif-panel">
                 <div className="notif-panel-head">Notificações</div>
-                <div className="notif-panel-empty">Você não tem notificações no momento.</div>
+                <div className="notif-tabs" role="tablist">
+                  <button type="button" role="tab" aria-selected={notifAba === 'campanhas'}
+                    className={notifAba === 'campanhas' ? 'active' : ''} onClick={() => setNotifAba('campanhas')}>
+                    Campanhas
+                  </button>
+                  <button type="button" role="tab" aria-selected={notifAba === 'voluntariado'}
+                    className={notifAba === 'voluntariado' ? 'active' : ''} onClick={() => setNotifAba('voluntariado')}>
+                    Voluntariado
+                  </button>
+                </div>
+                <div className="notif-panel-empty">
+                  {notifAba === 'campanhas'
+                    ? 'Você não tem notificações de campanhas no momento.'
+                    : 'Você não tem notificações de voluntariado no momento.'}
+                </div>
               </div>
             )}
             <Link

@@ -104,7 +104,7 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
   }
 
   const avaliacao = inscricao.avaliacaoDaInstituicao;
-  const horarioTerminou = !inscricao.vagaPeriodoFim || new Date(inscricao.vagaPeriodoFim) <= new Date();
+  const horarioTerminou = !inscricao.horarioFim || new Date(inscricao.horarioFim) <= new Date();
 
   return (
     <div className="doacao-detalhe">
@@ -203,12 +203,12 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
       {ehInstituicao && inscricao.status === 'CONFIRMADA' && (
         horarioTerminou ? (
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button className="btn btn-gold btn-sm" disabled={enviando} onClick={() => definirStatus('CONCLUIDA')}>Concluir</button>
+            <button className="btn btn-fill btn-sm" disabled={enviando} onClick={() => definirStatus('CONCLUIDA')}>Concluir</button>
             <button className="btn btn-line btn-sm" disabled={enviando} onClick={() => definirStatus('NAO_COMPARECEU')}>Não compareceu</button>
           </div>
         ) : (
           <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
-            Será possível concluir ou marcar não comparecimento após o fim da vaga ({formatarDataHora(inscricao.vagaPeriodoFim)}).
+            Será possível concluir ou marcar não comparecimento após o fim da inscrição ({formatarDataHora(inscricao.horarioFim)}).
           </p>
         )
       )}

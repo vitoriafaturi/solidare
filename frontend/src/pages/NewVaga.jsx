@@ -82,20 +82,20 @@ function DropzoneImagens({ imagens, onAdicionar, onRemover, erro }) {
   const [arrastando, setArrastando] = useState(false);
 
   async function processarArquivos(arquivos) {
-    for (const arquivo of Array.from(arquivos)) {
-      try {
-        const dataUrl = await arquivoParaImagemRedimensionada(arquivo);
-        onAdicionar(dataUrl);
-      } catch (e) {
-        erro(e.message);
-      }
+    const arquivo = arquivos[0];
+    if (!arquivo) return;
+    try {
+      const dataUrl = await arquivoParaImagemRedimensionada(arquivo);
+      onAdicionar(dataUrl);
+    } catch (e) {
+      erro(e.message);
     }
   }
 
   return (
     <div className="field">
-      <label>Imagens do local</label>
-      <label
+      <label>Imagem do local</label>
+      {imagens.length === 0 && <label
         className={`dropzone${arrastando ? ' drag' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setArrastando(true); }}
         onDragLeave={() => setArrastando(false)}
@@ -107,16 +107,15 @@ function DropzoneImagens({ imagens, onAdicionar, onRemover, erro }) {
       >
         <span className="dropzone-icon"><ImageIcon /></span>
         <p>
-          Arraste imagens do local do voluntariado para enviar<br />
+          Arraste a imagem do local do voluntariado para enviar<br />
           ou <span className="browse">busque os arquivos</span>
         </p>
         <input
           type="file"
           accept="image/*"
-          multiple
           onChange={(e) => { if (e.target.files?.length) processarArquivos(e.target.files); e.target.value = ''; }}
         />
-      </label>
+      </label>}
       {imagens.length > 0 && (
         <div className="upload-thumb-grid">
           {imagens.map((url, i) => (
@@ -149,6 +148,27 @@ export default function NewVaga() {
   function atualizarCampo(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
     setErro('');
+  }
+
+  // Horario ja passado (inclusive hoje) ou fim antes do inicio nao sao aceitos: avisa e limpa o campo na hora.
+  function atualizarPeriodo(campo, valor) {
+    if (valor && new Date(valor) <= new Date()) {
+      setPopup({ tipo: 'erro', mensagem: 'Esse horário já passou. Escolha um horário futuro.' });
+      atualizarCampo(campo, '');
+      return;
+    }
+    if (campo === 'periodoFim' && valor && form.periodoInicio && new Date(valor) <= new Date(form.periodoInicio)) {
+      setPopup({ tipo: 'erro', mensagem: 'O horário final deve ser depois do horário inicial.' });
+      atualizarCampo(campo, '');
+      return;
+    }
+    if (campo === 'periodoInicio' && valor && form.periodoFim && new Date(form.periodoFim) <= new Date(valor)) {
+      setForm((atual) => ({ ...atual, periodoInicio: valor, periodoFim: '' }));
+      setErro('');
+      setPopup({ tipo: 'erro', mensagem: 'O horário final ficou antes do inicial e foi limpo. Escolha o fim novamente.' });
+      return;
+    }
+    atualizarCampo(campo, valor);
   }
 
   async function atualizarCep(valor) {
@@ -186,6 +206,10 @@ export default function NewVaga() {
       setPopup({ tipo: 'erro', mensagem: 'O início do período deve ser uma data futura.' });
       return;
     }
+    if (new Date(form.periodoFim) <= new Date()) {
+      setPopup({ tipo: 'erro', mensagem: 'O fim do período deve ser um horário futuro.' });
+      return;
+    }
     if (new Date(form.periodoFim) <= new Date(form.periodoInicio)) {
       setPopup({ tipo: 'erro', mensagem: 'O fim do período deve ser depois do início.' });
       return;
@@ -200,7 +224,7 @@ export default function NewVaga() {
       return;
     }
     if (imagens.length === 0) {
-      setPopup({ tipo: 'erro', mensagem: 'Adicione ao menos uma imagem do local.' });
+      setPopup({ tipo: 'erro', mensagem: 'Adicione uma imagem do local.' });
       return;
     }
     if (!form.requisitos.trim()) {
@@ -235,14 +259,14 @@ export default function NewVaga() {
     <div>
       <Header active="voluntariado" />
       <div className="section" style={{ paddingBottom: 60 }}>
-        <div className="section-head" style={{ maxWidth: 1080, margin: '0 auto 22px' }}>
+        <div className="section-head" style={{ marginBottom: 22 }}>
           <h2>Nova vaga de voluntariado</h2>
         </div>
 
-        {erro && <div className="alert alert-error" style={{ maxWidth: 1080, margin: '0 auto 16px' }}>{erro}</div>}
+        {erro && <div className="alert alert-error" style={{ marginBottom: 16 }}>{erro}</div>}
 
         <form onSubmit={aoCriar}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 24, maxWidth: 1080, margin: '0 auto', alignItems: 'stretch' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 24, alignItems: 'stretch' }}>
             <div className="card" style={{ padding: 28 }}>
               <SecaoTitulo icon={<InfoIcon />}>Sobre a vaga</SecaoTitulo>
               <div className="field" style={{ marginBottom: 0 }}>
@@ -284,7 +308,7 @@ export default function NewVaga() {
                     type="datetime-local"
                     value={form.periodoInicio}
                     min={agora}
-                    onChange={(e) => atualizarCampo('periodoInicio', e.target.value)}
+                    onChange={(e) => atualizarPeriodo('periodoInicio', e.target.value)}
                   />
                 </div>
                 <div className="field">
@@ -295,7 +319,7 @@ export default function NewVaga() {
                     value={form.periodoFim}
                     min={form.periodoInicio || agora}
                     max={maxPeriodoFim}
-                    onChange={(e) => atualizarCampo('periodoFim', e.target.value)}
+                    onChange={(e) => atualizarPeriodo('periodoFim', e.target.value)}
                   />
                   <span className="field-hint" style={{ textAlign: 'right' }}>Deve ser no mesmo dia do início</span>
                 </div>
@@ -342,24 +366,24 @@ export default function NewVaga() {
               <SecaoTitulo icon={<ImageIcon />}>Fotos e detalhes</SecaoTitulo>
               <DropzoneImagens
                 imagens={imagens}
-                onAdicionar={(url) => setImagens((atual) => [...atual, url])}
+                onAdicionar={(url) => setImagens([url])}
                 onRemover={(i) => setImagens((atual) => atual.filter((_, idx) => idx !== i))}
                 erro={(mensagem) => setPopup({ tipo: 'erro', mensagem })}
               />
               <div className="field">
-                <label>Requisitos</label>
-                <input required placeholder="Ex.: idade mínima 18 anos" value={form.requisitos}
+                <label>Requisitos (separe por ponto e vírgula)</label>
+                <input required placeholder="Ex.: idade mínima 18 anos; boa comunicação" value={form.requisitos}
                   onChange={(e) => atualizarCampo('requisitos', e.target.value)} />
               </div>
               <div className="field" style={{ marginBottom: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <label>Detalhes das funções a serem realizadas</label>
-                <textarea required style={{ resize: 'none', flex: 1, minHeight: 120 }} placeholder="Conte mais sobre a atividade e como o voluntário pode ajudar."
+                <textarea required style={{ resize: 'none', flex: 1, minHeight: 120 }} placeholder="Conte mais sobre as atividades a serem realizadas no voluntariado."
                   value={form.descricao} onChange={(e) => atualizarCampo('descricao', e.target.value)} />
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 10, marginTop: 20, maxWidth: 1080, margin: '20px auto 0' }}>
+          <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
             <button className="btn btn-fill" type="submit" disabled={enviando}>
               {enviando ? 'Publicando...' : 'Publicar vaga'}
             </button>

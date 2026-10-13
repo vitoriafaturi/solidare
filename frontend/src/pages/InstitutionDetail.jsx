@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -6,7 +6,47 @@ import { buscarInstituicao } from '../api/instituicaoApi';
 import { listarCampanhasDaOng } from '../api/campanhaApi';
 import { listarVagasDaOng } from '../api/voluntariadoApi';
 import { iniciais, formatarDataCompleta, formatarMoeda, formatarData } from '../utils/format';
-import AvaliacoesInstituicao, { Estrelas } from '../components/AvaliacoesInstituicao';
+import AvaliacoesInstituicao from '../components/AvaliacoesInstituicao';
+
+const ITENS_POR_PAGINA = 5;
+
+function EyeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+// A instituicao informa somente o usuario (com ou sem "@"); o link e montado aqui.
+function usuarioRede(valor) {
+  return (valor || '').trim().replace(/^@/, '');
+}
+
+function linkRede(valor, base) {
+  const usuario = usuarioRede(valor);
+  return usuario ? `${base}${encodeURIComponent(usuario)}` : null;
+}
+
+function rotuloRede(valor) {
+  return `@${usuarioRede(valor)}`;
+}
+
+const NAO_CADASTRADO = 'Não cadastrado pela instituição';
+
+// Linha do card "Dados da instituicao": mostra o valor ou, se vazio, "Não cadastrado pela instituição".
+function LinhaDado({ rotulo, valor }) {
+  const preenchido = Boolean((valor || '').trim());
+  return (
+    <div className="inst-data-row">
+      <span className="inst-data-lbl">{rotulo}</span>
+      {preenchido
+        ? <span className="inst-data-val">{valor}</span>
+        : <span className="inst-data-vazio">{NAO_CADASTRADO}</span>}
+    </div>
+  );
+}
 
 function ExpandIcon() {
   return (
@@ -28,7 +68,9 @@ export default function InstitutionDetail() {
   const [fotoComErro, setFotoComErro] = useState(false);
   const [fotoExpandida, setFotoExpandida] = useState(null);
   const [resumoAvaliacoes, setResumoAvaliacoes] = useState(null);
-  const fotosRowRef = useRef(null);
+  const [aba, setAba] = useState('campanhas');
+  const [todasFotos, setTodasFotos] = useState(false);
+  const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
     setCarregando(true);
@@ -42,12 +84,9 @@ export default function InstitutionDetail() {
       .finally(() => setCarregando(false));
   }, [codigo]);
 
-  function rolarFotos(direcao) {
-    const el = fotosRowRef.current;
-    if (!el) return;
-    const item = el.querySelector('.photo-row-item');
-    const passo = item ? item.getBoundingClientRect().width + 16 : el.clientWidth * 0.8;
-    el.scrollBy({ left: direcao * passo, behavior: 'smooth' });
+  function trocarAba(nova) {
+    setAba(nova);
+    setPagina(1);
   }
 
   if (carregando) return <div className="page-loading">Carregando instituição...</div>;
@@ -59,6 +98,18 @@ export default function InstitutionDetail() {
     .split(';')
     .map((nome) => nome.trim())
     .filter(Boolean);
+  const linhaRua = [instituicao.endereco, instituicao.numero].filter(Boolean).join(', ');
+  const linhaCidade = [instituicao.cidade, instituicao.estado].filter(Boolean).join(' - ');
+  const enderecoResumo = [linhaRua, instituicao.complemento, instituicao.bairro, linhaCidade].filter(Boolean).join(' · ');
+  const linkInstagram = linkRede(instituicao.instagram, 'https://www.instagram.com/');
+  const linkFacebook = linkRede(instituicao.facebook, 'https://www.facebook.com/');
+  const totalFotos = fotosComplementares.length;
+  const fotosVisiveis = todasFotos ? fotosComplementares : fotosComplementares.slice(0, 5);
+  const agora = new Date();
+  const itensAba = aba === 'campanhas' ? campanhas : vagas;
+  const totalPaginas = Math.max(1, Math.ceil(itensAba.length / ITENS_POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const paginaItens = itensAba.slice((paginaAtual - 1) * ITENS_POR_PAGINA, paginaAtual * ITENS_POR_PAGINA);
 
   return (
     <div>
@@ -77,171 +128,229 @@ export default function InstitutionDetail() {
             </div>
             <div style={{ minWidth: 0 }}>
               <h1 className="inst-header-name">{instituicao.nome}</h1>
-              <div className="muted" style={{ marginBottom: 8, fontSize: 13 }}>{instituicao.cnpj}</div>
-              {resumoAvaliacoes?.total > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, fontSize: 12.5 }}>
-                  <b>{resumoAvaliacoes.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
-                  <Estrelas valor={resumoAvaliacoes.media} tamanho={13} />
-                  <span className="muted">({resumoAvaliacoes.total})</span>
+              <div className="inst-header-meta">
+                <span>CNPJ {instituicao.cnpj}</span>
+                {resumoAvaliacoes?.total > 0 && (
+                  <>
+                    <span className="inst-dot">•</span>
+                    <span className="inst-star">★</span>
+                    <b>{resumoAvaliacoes.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+                    <span>({resumoAvaliacoes.total} avaliaç{resumoAvaliacoes.total === 1 ? 'ão' : 'ões'})</span>
+                  </>
+                )}
+              </div>
+              {enderecoResumo && (
+                <div className="inst-header-end">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>{enderecoResumo}</span>
                 </div>
               )}
-              <div className="chip-row" style={{ margin: 0 }}>
-                {instituicao.areaAtuacao && <span className="badge badge-tea">{instituicao.areaAtuacao}</span>}
-              </div>
             </div>
           </div>
 
           <div className="inst-header-stats">
             {instituicao.dataFundacao && (
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{formatarDataCompleta(instituicao.dataFundacao)}</div>
-                <div className="muted" style={{ fontSize: 11.5 }}>data de início</div>
+                <div className="inst-stat-num">{formatarDataCompleta(instituicao.dataFundacao)}</div>
+                <div className="inst-stat-lbl">data de início</div>
               </div>
             )}
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>{campanhas.length}</div>
-              <div className="muted" style={{ fontSize: 11.5 }}>campanhas</div>
+              <div className="inst-stat-num">{campanhas.length}</div>
+              <div className="inst-stat-lbl">campanhas</div>
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>{vagas.length}</div>
-              <div className="muted" style={{ fontSize: 11.5 }}>vagas</div>
+              <div className="inst-stat-num">{vagas.length}</div>
+              <div className="inst-stat-lbl">voluntariados</div>
             </div>
           </div>
         </div>
 
-        <div className="inst-row">
-          <div className="card inst-card" style={{ flex: '1 1 420px' }}>
-            <div style={{ background: 'var(--ink)', padding: '12px 18px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Dados da instituição</h3>
-            </div>
-            <div style={{ padding: 18 }}>
-            {instituicao.responsavelNome && (
-              <div className="field">
-                <label>Nome do responsável</label>
-                <input value={instituicao.responsavelNome} disabled />
-              </div>
-            )}
-            {instituicao.areaAtuacao && (
-              <div className="field">
-                <label>Área de atuação</label>
-                <input value={instituicao.areaAtuacao} disabled />
-              </div>
-            )}
+        <div className="inst-layout">
+          <div className="inst-main">
             {instituicao.descricao && (
-              <div className="field">
-                <label>Sobre a instituição</label>
-                <textarea rows={3} value={instituicao.descricao} disabled />
+              <div className="card inst-box">
+                <h3 className="inst-box-title">Sobre a instituição</h3>
+                <p className="inst-about">{instituicao.descricao}</p>
               </div>
             )}
-            {colaboradores.length > 0 && (
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label>Colaboradores oficiais</label>
-                <div className="chip-row" style={{ margin: '8px 0 0' }}>
-                  {colaboradores.map((nome, indice) => (
-                    <span key={indice} className="badge badge-tea">{nome}</span>
-                  ))}
+
+            <div className="card inst-box inst-fotos-box">
+                <div className="inst-box-head">
+                  <h3 className="inst-box-title">Fotos</h3>
+                  {totalFotos > 5 && (
+                    <button type="button" className="inst-link-btn" onClick={() => setTodasFotos((v) => !v)}>
+                      {todasFotos ? 'Mostrar menos' : `Ver todas (${totalFotos})`}
+                    </button>
+                  )}
                 </div>
-              </div>
-            )}
+                {totalFotos === 0 && <div className="muted inst-empty-fotos">Nenhuma foto anexada pela instituição</div>}
+                {totalFotos > 0 && <div className={`inst-mosaic${todasFotos ? ' inst-mosaic-all' : ''}${totalFotos === 1 ? ' inst-mosaic-one' : ''}`}>
+                  {fotosVisiveis.map((url, i) => {
+                    const ultimaComResto = !todasFotos && i === 4 && totalFotos > 5;
+                    return (
+                      <div
+                        key={i}
+                        className={`inst-photo${ultimaComResto ? ' inst-photo-more' : ''}`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={ultimaComResto ? 'Ver todas as fotos' : 'Ampliar foto'}
+                        onClick={() => (ultimaComResto ? setTodasFotos(true) : setFotoExpandida(url))}
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.click(); }}
+                      >
+                        <img src={url} alt={`Foto ${i + 1} da instituição`} />
+                        {ultimaComResto
+                          ? <span>+{totalFotos - 4} fotos</span>
+                          : (
+                            <button
+                              type="button"
+                              className="qr-expand-btn"
+                              aria-label="Ampliar foto"
+                              onClick={(e) => { e.stopPropagation(); setFotoExpandida(url); }}
+                            >
+                              <ExpandIcon />
+                            </button>
+                          )}
+                      </div>
+                    );
+                  })}
+                </div>}
             </div>
           </div>
 
-          {fotosComplementares.length > 0 && (
-            <div className="card inst-fotos" style={{ flex: '2 1 400px' }}>
-              <h3 style={{ fontSize: 14, margin: '0 0 14px' }}>Fotos</h3>
-              <div className="carousel inst-fotos-carousel">
-                <button className="carousel-arrow carousel-arrow-left" aria-label="Anterior" onClick={() => rolarFotos(-1)}>‹</button>
-                <div className="photo-row" ref={fotosRowRef} style={{ height: '100%' }}>
-                  {fotosComplementares.map((fotoComplementar, indice) => (
-                    <div key={indice} className="qr-image-wrap photo-row-item" style={{ height: '100%' }}>
-                      <img
-                        src={fotoComplementar}
-                        alt={`Foto complementar ${indice + 1} da instituição`}
-                        className="qr-image"
-                        style={{ width: '100%', maxWidth: 'none', height: '100%', objectFit: 'cover' }}
-                      />
-                      <button
-                        type="button"
-                        className="qr-expand-btn"
-                        aria-label="Ampliar foto"
-                        onClick={() => setFotoExpandida(fotoComplementar)}
-                      >
-                        <ExpandIcon />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <button className="carousel-arrow carousel-arrow-right" aria-label="Próximo" onClick={() => rolarFotos(1)}>›</button>
+          <aside className="inst-side">
+            <div className="card inst-box inst-data">
+              <h3 className="inst-data-head">Dados da instituição</h3>
+              <div className="inst-data-body">
+              <LinhaDado rotulo="Responsável" valor={instituicao.responsavelNome} />
+              <LinhaDado rotulo="Área de atuação" valor={instituicao.areaAtuacao} />
+              <LinhaDado rotulo="CNPJ" valor={instituicao.cnpj} />
+              <div className="inst-data-row">
+                <span className="inst-data-lbl">Colaboradores oficiais</span>
+                {colaboradores.length > 0 ? (
+                  <ul className="inst-colabs">
+                    {colaboradores.map((nome, indice) => (
+                      <li key={indice}>{nome}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="inst-data-vazio">{NAO_CADASTRADO}</span>
+                )}
               </div>
+              <div className="inst-data-row">
+                <span className="inst-data-lbl">Instagram</span>
+                {linkInstagram ? (
+                  <a className="inst-data-link" href={linkInstagram} target="_blank" rel="noreferrer noopener">
+                    {rotuloRede(instituicao.instagram)}
+                  </a>
+                ) : (
+                  <span className="inst-data-vazio">{NAO_CADASTRADO}</span>
+                )}
+              </div>
+              <div className="inst-data-row">
+                <span className="inst-data-lbl">Facebook</span>
+                {linkFacebook ? (
+                  <a className="inst-data-link" href={linkFacebook} target="_blank" rel="noreferrer noopener">
+                    {rotuloRede(instituicao.facebook)}
+                  </a>
+                ) : (
+                  <span className="inst-data-vazio">{NAO_CADASTRADO}</span>
+                )}
+              </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div className="card inst-box inst-tabs-box">
+          <div className="inst-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={aba === 'campanhas'}
+              className={aba === 'campanhas' ? 'active' : ''} onClick={() => trocarAba('campanhas')}>
+              Campanhas <span className="inst-count">{campanhas.length}</span>
+            </button>
+            <button type="button" role="tab" aria-selected={aba === 'vagas'}
+              className={aba === 'vagas' ? 'active' : ''} onClick={() => trocarAba('vagas')}>
+              Voluntariados <span className="inst-count">{vagas.length}</span>
+            </button>
+          </div>
+
+          {itensAba.length === 0 && (
+            <div className="muted inst-empty">
+              {aba === 'campanhas' ? 'Nenhuma campanha cadastrada.' : 'Nenhum voluntariado cadastrado.'}
+            </div>
+          )}
+
+          {aba === 'campanhas' && paginaItens.map((c) => {
+            const pct = Number(c.metaValor) > 0
+              ? Math.min(100, Math.round((Number(c.valorArrecadado) / Number(c.metaValor)) * 100))
+              : 0;
+            return (
+              <Link key={c.id} to={`/campanhas/${c.codigo}`} className="inst-item">
+                <div className="inst-item-info">
+                  <span className="inst-item-title">{c.titulo}</span>
+                  <span className="inst-item-sub">{formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}</span>
+                </div>
+                <div className="inst-progress"><div style={{ width: `${pct}%` }} /></div>
+                <span className="inst-pct">{pct}%</span>
+                <span className={`badge ${c.status === 'ATIVA' ? 'badge-fern' : 'badge-tea'}`}>
+                  {c.status === 'ATIVA' ? 'Ativa' : 'Encerrada'}
+                </span>
+                <span className="inst-eye" title="Ver detalhes"><EyeIcon /></span>
+              </Link>
+            );
+          })}
+
+          {aba === 'vagas' && paginaItens.map((v) => {
+            const total = v.totalVagas ?? 0;
+            const preenchidas = v.vagasPreenchidas ?? 0;
+            const pct = total > 0 ? Math.min(100, Math.round((preenchidas / total) * 100)) : 0;
+            const realizada = v.periodoFim && new Date(v.periodoFim) <= agora;
+            return (
+              <Link key={v.id} to={`/voluntariado/${v.codigo}`} className="inst-item">
+                <div className="inst-item-info">
+                  <span className="inst-item-title">{v.titulo}</span>
+                  <span className="inst-item-sub">
+                    {[v.cidade, v.periodoInicio && formatarData(v.periodoInicio)].filter(Boolean).join(' · ')}
+                    {total > 0 && ` · ${preenchidas} de ${total} vagas`}
+                  </span>
+                </div>
+                <div className="inst-progress"><div style={{ width: `${pct}%` }} /></div>
+                <span className="inst-pct">{pct}%</span>
+                <span className={`badge ${realizada ? 'badge-tea' : 'badge-fern'}`}>
+                  {realizada ? 'Realizado' : 'Aberto'}
+                </span>
+                <span className="inst-eye" title="Ver detalhes"><EyeIcon /></span>
+              </Link>
+            );
+          })}
+
+          {totalPaginas > 1 && (
+            <div className="pagination inst-pagination">
+              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className={n === paginaAtual ? 'active' : ''}
+                  aria-label={`Página ${n}`} aria-current={n === paginaAtual ? 'page' : undefined}
+                  onClick={() => setPagina(n)}>
+                  {n}
+                </button>
+              ))}
             </div>
           )}
         </div>
 
-        <div className="inst-row">
-          <div className="card inst-card" style={{ flex: '1 1 380px' }}>
-            <div style={{ background: 'var(--blush-dark)', padding: '12px 18px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Campanhas</h3>
-            </div>
-            <div style={{ padding: 18 }}>
-            {campanhas.length === 0 ? (
-              <div className="muted" style={{ fontSize: 13 }}>Nenhuma campanha cadastrada.</div>
-            ) : (
-              <ul className="institution-activity-list">
-                {campanhas.map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/campanhas/${c.codigo}`}>
-                      <span className="institution-activity-title">{c.titulo}</span>
-                      <span className="muted">
-                        {formatarMoeda(c.valorArrecadado)} de {formatarMoeda(c.metaValor)}
-                      </span>
-                    </Link>
-                    <span className={`badge ${c.status === 'ATIVA' ? 'badge-fern' : 'badge-tea'}`}>
-                      {c.status === 'ATIVA' ? 'Ativa' : 'Encerrada'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            </div>
-          </div>
-
-          <div className="card inst-card" style={{ flex: '1 1 380px' }}>
-            <div style={{ background: 'var(--blush-dark)', padding: '12px 18px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff' }}>Voluntariados</h3>
-            </div>
-            <div style={{ padding: 18 }}>
-            {vagas.length === 0 ? (
-              <div className="muted" style={{ fontSize: 13 }}>Nenhum voluntariado cadastrado.</div>
-            ) : (
-              <ul className="institution-activity-list">
-                {vagas.map((v) => (
-                  <li key={v.id}>
-                    <Link to={`/voluntariado/${v.codigo}`}>
-                      <span className="institution-activity-title">{v.titulo}</span>
-                      <span className="muted">
-                        {[v.cidade, v.periodoInicio && formatarData(v.periodoInicio)].filter(Boolean).join(' · ')}
-                      </span>
-                    </Link>
-                    {v.totalVagas != null && (
-                      <span className="badge badge-tea">{v.vagasPreenchidas ?? 0}/{v.totalVagas} vagas</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            </div>
-          </div>
+        <div className="inst-reviews">
+          <AvaliacoesInstituicao
+            instituicaoId={instituicao.id}
+            onExpandirFoto={setFotoExpandida}
+            onResumo={setResumoAvaliacoes}
+          />
         </div>
-
-        <AvaliacoesInstituicao
-          instituicaoId={instituicao.id}
-          onExpandirFoto={setFotoExpandida}
-          onResumo={setResumoAvaliacoes}
-        />
       </div>
 
       {fotoExpandida && (
-        <div className="image-lightbox" onClick={() => setFotoExpandida(null)}>
+        <div className="image-lightbox image-lightbox-lg" onClick={() => setFotoExpandida(null)}>
           <div className="image-lightbox-inner" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"

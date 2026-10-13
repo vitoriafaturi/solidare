@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
+import ChatModal from '../components/ChatModal';
 import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
@@ -47,7 +48,7 @@ export default function Dashboard() {
           {usuario.cnpj && <div className="dash-profile-doc">{usuario.cnpj}</div>}
           <a className={aba === 'painel' ? 'active' : ''} onClick={() => selecionarAba('painel')}> Painel</a>
           <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => selecionarAba('campanhas')}> Campanhas</a>
-          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => selecionarAba('voluntarios')}> Voluntários</a>
+          <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => selecionarAba('voluntarios')}> Voluntariado</a>
           <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => selecionarAba('mensagens')}> Mensagens</a>
           <a className={aba === 'dados' ? 'active' : ''} onClick={() => selecionarAba('dados')}> Meus dados</a>
         </aside>
@@ -458,11 +459,20 @@ function VagasAba({ ongId, periodo }) {
   );
 }
 
+function ChatIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
 function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
   const [vaga, setVaga] = useState(null);
   const [inscricoes, setInscricoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [expandidaId, setExpandidaId] = useState(null);
+  const [chatVoluntario, setChatVoluntario] = useState(null);
 
   function carregar() {
     setCarregando(true);
@@ -509,7 +519,12 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
               {vaga.descricao}
             </p>
             {vaga.requisitos && (
-              <p className="muted" style={{ fontSize: 13.5 }}><b>Requisitos:</b> {vaga.requisitos}</p>
+              <div className="muted" style={{ fontSize: 13.5 }}>
+                <b>Requisitos:</b>
+                <ul className="vol-list" style={{ marginTop: 4 }}>
+                  {vaga.requisitos.split(';').map((r) => r.trim()).filter(Boolean).map((r, i) => <li key={i}>{r}</li>)}
+                </ul>
+              </div>
             )}
             {formatarEndereco(vaga) && (
               <p className="muted" style={{ fontSize: 13.5 }}>{formatarEndereco(vaga)}</p>
@@ -542,6 +557,10 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
                 <span><span style={{ fontSize: 13, fontWeight: 700, marginRight: 8 }}>{i.voluntarioNome}</span><ReputacaoVoluntario reputacao={i.reputacaoVoluntario} tamanho={11} /><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
+                  <button type="button" className="chevron-toggle-btn" aria-label={`Conversar com ${i.voluntarioNome}`} title="Conversar com o voluntário"
+                    onClick={() => setChatVoluntario({ id: i.voluntarioId, nome: i.voluntarioNome })}>
+                    <ChatIcon />
+                  </button>
                   <button type="button" className="chevron-toggle-btn" aria-label={expandida ? 'Recolher detalhes' : 'Ver detalhes'}
                     onClick={() => setExpandidaId(expandida ? null : i.id)}>
                     {expandida ? '▼' : '▲'}
@@ -554,6 +573,13 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
         })}
         </div>
       </div>
+
+      <ChatModal
+        aberto={Boolean(chatVoluntario)}
+        onFechar={() => setChatVoluntario(null)}
+        voluntarioId={chatVoluntario?.id}
+        voluntarioNome={chatVoluntario?.nome}
+      />
     </div>
   );
 }

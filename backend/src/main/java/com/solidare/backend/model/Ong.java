@@ -51,6 +51,12 @@ public class Ong {
     @Column(length = 1000)
     private String colaboradores;
 
+    @Column(length = 200)
+    private String instagram;
+
+    @Column(length = 200)
+    private String facebook;
+
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String fotosComplementares;

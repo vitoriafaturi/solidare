@@ -168,7 +168,7 @@ export function ResumoNotas({ media, total, avaliacoes }) {
   );
 }
 
-// Item da lista de avaliações. Avaliações feitas ao fim de um voluntariado mostram a vaga de origem.
+// Item da lista de avaliações. Mostra de onde veio: "Voluntariado · vaga" (fim de um voluntariado) ou "Avaliação direta".
 // Começa recolhida (só autor, nota e uma linha do comentário); a seta mostra o comentário completo e a foto.
 export function ItemAvaliacao({ avaliacao: a, propria = false, acoes, mostrarOrigem = true, onExpandirFoto }) {
   const [expandida, setExpandida] = useState(false);
@@ -180,14 +180,19 @@ export function ItemAvaliacao({ avaliacao: a, propria = false, acoes, mostrarOri
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 14 }}>
             {a.autorNome}
-            {propria && <span className="badge badge-tea" style={{ marginLeft: 8, padding: '3px 10px', fontSize: 11 }}>Sua avaliação</span>}
+            {propria && <span className="badge badge-blush" style={{ marginLeft: 8, padding: '3px 10px', fontSize: 11 }}>Sua avaliação</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
             <Estrelas valor={a.nota} tamanho={13} />
             <span className="muted" style={{ fontSize: 12 }}>{formatarDataCompleta(a.criadaEm)}</span>
             {a.vagaId && mostrarOrigem && (
-              <span className="badge badge-fern review-origem">
-                Voluntário · <Link to={`/voluntariado/${a.vagaCodigo}`}>{a.vagaTitulo}</Link>
+              <span className="badge badge-fern review-origem" title="Avaliação feita ao fim de um voluntariado">
+                Voluntariado · <Link to={`/voluntariado/${a.vagaCodigo}`}>{a.vagaTitulo}</Link>
+              </span>
+            )}
+            {!a.vagaId && mostrarOrigem && (
+              <span className="badge badge-tea review-origem" title="Avaliação feita na página da instituição">
+                Avaliação pelo perfil da instituição
               </span>
             )}
           </div>

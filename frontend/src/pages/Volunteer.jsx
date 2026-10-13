@@ -43,7 +43,7 @@ export default function Volunteer() {
       <Header active="voluntariado" />
       <div className="vol-head">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <h2 style={{ fontSize: 22 }}>Oportunidades de voluntariado</h2>
+          <h2 style={{ fontSize: 22 }}>Vagas de voluntariado</h2>
           {usuario?.tipo === 'ONG' && (
             <Link className="btn btn-fill btn-sm" to="/voluntariado/nova">+ Nova vaga</Link>
           )}
