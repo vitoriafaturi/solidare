@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
 import VolunteerCard from '../components/VolunteerCard';
 import { listarVagas } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
@@ -75,6 +76,7 @@ export default function Volunteer() {
           </div>
         )}
       </div>
+      <Footer />
     </div>
   );
 }

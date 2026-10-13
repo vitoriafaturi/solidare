@@ -31,6 +31,8 @@ export default function VolunteerCard({ vaga }) {
   const restantes = Math.max(0, vagasPreenchidas - avatares.length);
   const percentual = totalVagas > 0 ? Math.min(100, Math.round((vagasPreenchidas / totalVagas) * 100)) : 0;
   const ehInstituicao = usuario?.tipo === 'ONG';
+  // Vaga encerrada: o periodo de participacao ja terminou (igual a campanha encerrada).
+  const encerrada = Boolean(vaga.periodoFim) && new Date(vaga.periodoFim) <= new Date();
 
   function aoQuererAjudar() {
     const destino = `/voluntariado/${vaga.codigo}`;
@@ -46,7 +48,10 @@ export default function VolunteerCard({ vaga }) {
       <div className="vol-card-top">
         <div className="vol-card-heading">
           <span className={`badge ${CORES_BADGE[vaga.categoria] || 'badge-fern'}`}>{vaga.categoria}</span>
-          <h3>{vaga.titulo}</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <h3>{vaga.titulo}</h3>
+            {encerrada && <span className="status finalizada">Encerrada</span>}
+          </div>
         </div>
         {avatares.length > 0 && (
           <div className="vol-avatars">
@@ -71,7 +76,7 @@ export default function VolunteerCard({ vaga }) {
         </div>
         {/* Instituições não se inscrevem, mas podem abrir a vaga para ver detalhes e avaliações. */}
         <button className={`btn ${ehInstituicao ? 'btn-line' : 'btn-fill'}`} onClick={aoQuererAjudar}>
-          {ehInstituicao ? 'Ver detalhes' : 'Quero ajudar'}
+          {ehInstituicao ? 'Ver detalhes' : encerrada ? 'Visualizar vaga' : 'Quero ajudar'}
         </button>
       </div>
     </div>
