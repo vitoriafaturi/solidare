@@ -2,7 +2,6 @@ package com.solidare.backend.service;
 
 import com.solidare.backend.dto.DoacaoCreateRequest;
 import com.solidare.backend.dto.DoacaoResponse;
-import com.solidare.backend.dto.ImpactoDoadorResponse;
 import com.solidare.backend.exception.AcessoNegadoException;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.exception.ResourceNotFoundException;
@@ -10,12 +9,10 @@ import com.solidare.backend.model.*;
 import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.DoacaoRepository;
 import com.solidare.backend.repository.DoadorRepository;
-import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.StatusDoacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +21,6 @@ import java.util.stream.Collectors;
 public class DoacaoService {
 
     private final DoacaoRepository doacaoRepository;
-    private final InscricaoRepository inscricaoRepository;
     private final CampanhaService campanhaService;
     private final DoadorRepository doadorRepository;
     private final StatusDoacaoRepository statusDoacaoRepository;
@@ -32,7 +28,7 @@ public class DoacaoService {
     private final CampanhaRepository campanhaRepository;
     private final NotificacaoService notificacaoService;
 
-    public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
+    public DoacaoService(DoacaoRepository doacaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
                           ComprovanteVerificacaoService comprovanteVerificacaoService,
@@ -40,7 +36,6 @@ public class DoacaoService {
                           NotificacaoService notificacaoService) {
         this.notificacaoService = notificacaoService;
         this.doacaoRepository = doacaoRepository;
-        this.inscricaoRepository = inscricaoRepository;
         this.campanhaService = campanhaService;
         this.doadorRepository = doadorRepository;
         this.statusDoacaoRepository = statusDoacaoRepository;
@@ -144,18 +139,6 @@ public class DoacaoService {
         return doacaoRepository.findByCampanhaOngIdOrderByCriadaEmDesc(ongId).stream()
                 .map(DoacaoResponse::from)
                 .collect(Collectors.toList());
-    }
-
-    public ImpactoDoadorResponse impactoDoador(Long doadorId) {
-        List<Doacao> doacoes = doacaoRepository.findByDoadorIdOrderByCriadaEmDesc(doadorId).stream()
-                .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
-                .collect(Collectors.toList());
-        BigDecimal total = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
-        long campanhasApoiadas = doacoes.stream().map(d -> d.getCampanha().getId()).distinct().count();
-        long voluntariadosConcluidos = inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(doadorId).stream()
-                .filter(i -> StatusInscricao.CONCLUIDA.equals(i.getStatus().getNome()))
-                .count();
-        return new ImpactoDoadorResponse(total, campanhasApoiadas, voluntariadosConcluidos);
     }
 
 }

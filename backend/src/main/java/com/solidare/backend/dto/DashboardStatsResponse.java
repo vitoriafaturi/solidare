@@ -23,18 +23,8 @@ public record DashboardStatsResponse(
         List<CampanhaDesempenho> topCampanhas,
         long vagasPublicadas,
         long totalInscricoes,
-        Map<String, Long> inscricoesPorStatus,
-        List<InscricaoRecente> inscricoesRecentes
+        Map<String, Long> inscricoesPorStatus
 ) {
-    public record InscricaoRecente(
-            Long id,
-            String voluntarioNome,
-            String vagaTitulo,
-            java.time.LocalDateTime horarioInicio,
-            java.time.LocalDateTime criadaEm,
-            String status
-    ) {}
-
     public record CampanhaDesempenho(
             String codigo,
             String titulo,

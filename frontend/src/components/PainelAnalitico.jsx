@@ -10,18 +10,24 @@ function Variacao({ valor }) {
   return <span className={`trend ${classe}`}>{seta} {Math.abs(valor).toFixed(1)}% vs. mês anterior</span>;
 }
 
-function BarrasHorizontais({ itens, vazio }) {
+function Pizza({ itens, vazio }) {
   const total = itens.reduce((s, i) => s + i.valor, 0);
   if (total === 0) return <p className="muted" style={{ fontSize: 13 }}>{vazio}</p>;
+  let acumulado = 0;
+  const fatias = itens.filter((i) => i.valor > 0).map((item) => {
+    const inicio = acumulado;
+    acumulado += (item.valor / total) * 100;
+    return `${item.cor} ${inicio}% ${acumulado}%`;
+  });
   return (
-    <div className="hbars">
-      {itens.map((item, i) => (
-        <div key={item.rotulo} className="hbar-row">
-          <div className="hbar-head"><span>{item.rotulo}</span><strong>{item.valor} ({((item.valor / total) * 100).toFixed(0)}%)</strong></div>
-          <div className="hbar-track"><div className="hbar-fill" style={{ width: `${(item.valor / total) * 100}%`, background: item.cor ?? CORES[i % CORES.length] }} /></div>
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="donut" style={{ background: `conic-gradient(${fatias.join(', ')})` }} />
+      <div className="legend">
+        {itens.map((item) => (
+          <div key={item.rotulo}><span style={{ background: item.cor }} />{item.rotulo} — {item.valor} ({((item.valor / total) * 100).toFixed(0)}%)</div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -31,7 +37,7 @@ export function GraficoMensal({ stats }) {
   return (
     <div className="chart-card card">
       <div className="chart-head">
-        <h3>Arrecadação nos últimos 6 meses</h3>
+        <h3>Arrecadação nos últimos 12 meses</h3>
         <Variacao valor={stats.variacaoMensal} />
       </div>
       <div className="bars bars-valued">
@@ -51,40 +57,15 @@ export function GraficoMensal({ stats }) {
   );
 }
 
-export function GraficoCategorias({ stats }) {
-  const categorias = Object.entries(stats.doacoesPorCategoria);
-  let acumulado = 0;
-  const fatias = categorias.map(([, pct], i) => {
-    const inicio = acumulado;
-    acumulado += pct;
-    return `${CORES[i % CORES.length]} ${inicio}% ${acumulado}%`;
-  });
-  return (
-    <div className="chart-card card chart-card-dark">
-      <h3>Doações por categoria</h3>
-      {categorias.length > 0 ? (
-        <>
-          <div className="donut" style={{ background: `conic-gradient(${fatias.join(', ')})` }} />
-          <div className="legend">
-            {categorias.map(([nome, pct], i) => (
-              <div key={nome}><span style={{ background: CORES[i % CORES.length] }} />{nome} — {pct.toFixed(0)}%</div>
-            ))}
-          </div>
-        </>
-      ) : <p className="muted" style={{ fontSize: 13 }}>Ainda sem doações registradas.</p>}
-    </div>
-  );
-}
-
 export function GraficoStatusDoacoes({ stats }) {
   const cores = { CONFIRMADA: 'var(--fern)', PENDENTE: 'var(--gold)', RECUSADA: 'var(--blush-dark)' };
   const itens = ['CONFIRMADA', 'PENDENTE', 'RECUSADA'].map((status) => ({
     rotulo: rotuloStatusDoacao(status).texto, valor: stats.doacoesPorStatus[status] ?? 0, cor: cores[status],
   }));
   return (
-    <div className="chart-card card">
+    <div className="chart-card chart-card-doacoes card">
       <h3>Situação das doações</h3>
-      <BarrasHorizontais itens={itens} vazio="Ainda sem doações registradas." />
+      <Pizza itens={itens} vazio="Ainda sem doações registradas." />
     </div>
   );
 }
@@ -111,14 +92,14 @@ export function TopCampanhas({ stats }) {
 }
 
 export function GraficoVoluntariado({ stats }) {
-  const cores = { PENDENTE: 'var(--gold)', CONFIRMADA: 'var(--fern)', CONCLUIDA: 'var(--fern)', CANCELADA: 'var(--blush-dark)', NAO_COMPARECEU: 'var(--blush-dark)' };
+  const cores = { PENDENTE: 'var(--gold)', CONFIRMADA: 'var(--tea)', CONCLUIDA: 'var(--fern)', CANCELADA: 'var(--blush-dark)', NAO_COMPARECEU: 'var(--blush-mid)' };
   const itens = ['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'NAO_COMPARECEU', 'CANCELADA'].map((status) => ({
     rotulo: rotuloStatusInscricao(status).texto, valor: stats.inscricoesPorStatus[status] ?? 0, cor: cores[status],
   }));
   return (
     <div className="chart-card card">
       <h3>Situação das inscrições</h3>
-      <BarrasHorizontais itens={itens} vazio="Ainda sem inscrições de voluntários." />
+      <Pizza itens={itens} vazio="Ainda sem inscrições de voluntários." />
     </div>
   );
 }

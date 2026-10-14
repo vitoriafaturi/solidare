@@ -14,7 +14,6 @@ O projeto esta em desenvolvimento. A aplicacao ja possui os principais fluxos de
 - Criacao de campanhas por usuarios do tipo ONG.
 - Publicacao de atualizacoes e documentos de campanhas.
 - Registro de doacoes e consulta do historico do doador.
-- Indicadores de impacto do doador.
 - Listagem e detalhes de vagas de voluntariado.
 - Criacao de vagas por ONGs.
 - Inscricao em vagas e acompanhamento de status.
@@ -161,7 +160,7 @@ Todos os endpoints usam o prefixo `/api`.
 - `POST /campanhas` para criar uma campanha
 - `POST /campanhas/{id}/atualizacoes` para publicar uma atualizacao
 - `POST /doacoes` para registrar uma doacao
-- `GET /doacoes/minhas` e `GET /doacoes/meu-impacto`
+- `GET /doacoes/minhas`
 - `GET /vagas` e `GET /vagas/{id}`
 - `POST /vagas` para criar uma vaga
 - `POST /vagas/{vagaId}/inscricoes` para realizar uma inscricao

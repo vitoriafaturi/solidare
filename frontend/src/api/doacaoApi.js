@@ -8,10 +8,6 @@ export function minhasDoacoes() {
   return apiClient.get('/doacoes/minhas').then((res) => res.data);
 }
 
-export function meuImpacto() {
-  return apiClient.get('/doacoes/meu-impacto').then((res) => res.data);
-}
-
 export function doacoesPorCampanha(campanhaId) {
   return apiClient.get(`/doacoes/campanha/${campanhaId}`).then((res) => res.data);
 }

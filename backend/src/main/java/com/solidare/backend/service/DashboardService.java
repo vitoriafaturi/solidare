@@ -74,7 +74,7 @@ public class DashboardService {
         Map<YearMonth, Long> qtdPorMes = new LinkedHashMap<>();
         List<String> rotulos = new ArrayList<>();
         YearMonth atual = YearMonth.now();
-        for (int i = 5; i >= 0; i--) {
+        for (int i = 11; i >= 0; i--) {
             YearMonth mes = atual.minusMonths(i);
             valorPorMes.put(mes, BigDecimal.ZERO);
             qtdPorMes.put(mes, 0L);
@@ -86,8 +86,8 @@ public class DashboardService {
             qtdPorMes.computeIfPresent(mes, (k, v) -> v + 1);
         }
         List<BigDecimal> serieValor = List.copyOf(valorPorMes.values());
-        BigDecimal ultimo = serieValor.get(5);
-        BigDecimal anterior = serieValor.get(4);
+        BigDecimal ultimo = serieValor.get(11);
+        BigDecimal anterior = serieValor.get(10);
         Double variacao = anterior.signum() == 0 ? null
                 : ultimo.subtract(anterior).multiply(BigDecimal.valueOf(100)).divide(anterior, 1, RoundingMode.HALF_UP).doubleValue();
 
@@ -128,20 +128,13 @@ public class DashboardService {
         long vagasEncerradas = vagas.stream().filter(v -> v.getPeriodoFim() != null && v.getPeriodoFim().isBefore(agoraVagas)).count();
         long vagasAtivas = vagas.size() - vagasEncerradas;
         Map<String, Long> inscricoesPorStatus = contar(inscricoes, i -> i.getStatus().getNome());
-        List<DashboardStatsResponse.InscricaoRecente> inscricoesRecentes = inscricoes.stream()
-                .sorted(Comparator.comparing(Inscricao::getCriadaEm).reversed())
-                .limit(10)
-                .map(i -> new DashboardStatsResponse.InscricaoRecente(
-                        i.getId(), i.getVoluntario().getUsuario().getNome(), i.getVaga().getTitulo(),
-                        i.getHorarioInicio(), i.getCriadaEm(), i.getStatus().getNome()))
-                .toList();
 
         return new DashboardStatsResponse(
                 totalArrecadado, doadoresAtivos, campanhasAtivas, campanhasEncerradas, vagasEncerradas, vagasAtivas,
                 serieValor, rotulos, porCategoria, recentes,
                 variacao, recorrentes, List.copyOf(qtdPorMes.values()),
                 porStatus, campanhasPorStatus, top,
-                vagas.size(), inscricoes.size(), inscricoesPorStatus, inscricoesRecentes
+                vagas.size(), inscricoes.size(), inscricoesPorStatus
         );
     }
 

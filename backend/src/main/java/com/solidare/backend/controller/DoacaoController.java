@@ -3,7 +3,6 @@ package com.solidare.backend.controller;
 import com.solidare.backend.dto.DoacaoAnaliseRequest;
 import com.solidare.backend.dto.DoacaoCreateRequest;
 import com.solidare.backend.dto.DoacaoResponse;
-import com.solidare.backend.dto.ImpactoDoadorResponse;
 import com.solidare.backend.security.LimitadorTentativas;
 import com.solidare.backend.security.UsuarioPrincipal;
 import com.solidare.backend.service.DoacaoService;
@@ -43,11 +42,6 @@ public class DoacaoController {
     @GetMapping("/minhas")
     public List<DoacaoResponse> minhasDoacoes(@AuthenticationPrincipal UsuarioPrincipal principal) {
         return doacaoService.historicoDoador(principal.getUsuario().getId());
-    }
-
-    @GetMapping("/meu-impacto")
-    public ImpactoDoadorResponse meuImpacto(@AuthenticationPrincipal UsuarioPrincipal principal) {
-        return doacaoService.impactoDoador(principal.getUsuario().getId());
     }
 
     @GetMapping("/campanha/{campanhaId}")
