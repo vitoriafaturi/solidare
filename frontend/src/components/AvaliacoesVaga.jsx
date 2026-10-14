@@ -71,7 +71,9 @@ export default function AvaliacoesVaga({ vagaId, onExpandirFoto }) {
           <p className="muted" style={{ fontSize: 13, margin: 0 }}>
             {minhaInscricao.status === 'PENDENTE'
               ? 'Sua inscrição ainda aguarda confirmação da instituição.'
-              : `Você poderá avaliar a instituição após o término do seu voluntariado (${formatarDataHora(minhaInscricao.horarioFim)}).`}
+              : minhaInscricao.status === 'NAO_COMPARECEU'
+                ? 'Sua inscrição foi marcada como não comparecimento, por isso a avaliação não está disponível.'
+                : `Você poderá avaliar a instituição depois que ela marcar sua participação como concluída (seu horário termina em ${formatarDataHora(minhaInscricao.horarioFim)}).`}
           </p>
         </div>
       );

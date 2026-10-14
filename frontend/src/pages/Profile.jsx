@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
@@ -15,8 +15,14 @@ import { Estrelas, ResumoNotas } from '../components/AvaliacoesInstituicao';
 
 export default function Profile() {
   const { usuario } = useAuth();
-  const [aba, setAba] = useState('painel');
+  const location = useLocation();
+  const [aba, setAba] = useState(location.state?.aba || 'painel');
   const [periodo, setPeriodo] = useState(periodoInicial);
+
+  // Notificacoes do sino navegam para ca indicando a aba (e a vaga) a destacar.
+  useEffect(() => {
+    if (location.state?.aba) setAba(location.state.aba);
+  }, [location.key]);
 
   return (
     <div>
@@ -41,7 +47,7 @@ export default function Profile() {
           </div>
           {aba === 'painel' && <PainelDoadorAba periodo={periodo} />}
           {aba === 'doacoes' && <DoacoesAba periodo={periodo} />}
-          {aba === 'voluntariado' && <VoluntariadoAba periodo={periodo} />}
+          {aba === 'voluntariado' && <VoluntariadoAba periodo={periodo} destaque={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
           {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome completo" documentoLabel="CPF" documentoValor={usuario.cpf} />}
         </div>
@@ -144,11 +150,12 @@ function DoacoesAba({ periodo }) {
   );
 }
 
-function VoluntariadoAba({ periodo }) {
+function VoluntariadoAba({ periodo, destaque }) {
   const { usuario } = useAuth();
   const [inscricoes, setInscricoes] = useState([]);
   const [reputacao, setReputacao] = useState({ media: null, total: 0, avaliacoes: [] });
   const [carregando, setCarregando] = useState(true);
+  const [expandidaId, setExpandidaId] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -160,6 +167,11 @@ function VoluntariadoAba({ periodo }) {
       }).catch(() => setReputacao({ media: null, total: 0, avaliacoes: [] })),
     ]).finally(() => setCarregando(false));
   }, [usuario.id, periodo.inicio, periodo.fim]);
+
+  useEffect(() => {
+    if (carregando || !destaque) return;
+    document.getElementById(`inscricao-${destaque.codigo}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [carregando, destaque?.codigo, destaque?.chave]);
 
   const notas = reputacao.avaliacoes.map((a) => ({ nota: a.nota }));
 
@@ -205,7 +217,12 @@ function VoluntariadoAba({ periodo }) {
         {!carregando && inscricoes.map((i) => {
           const rotulo = rotuloStatusInscricao(i.status);
           return (
-            <div key={i.id} className="my-item-row" style={{ paddingBottom: 12 }}>
+            <div
+              key={i.id}
+              id={`inscricao-${i.vagaCodigo}`}
+              className="my-item-row"
+              style={{ paddingBottom: 12 }}
+            >
               <div className="my-item">
                 <span>
                   <Link to={`/voluntariado/${i.vagaCodigo}`} style={{ color: 'inherit' }}>{i.vagaTitulo}</Link><br />
@@ -218,6 +235,13 @@ function VoluntariadoAba({ periodo }) {
                       <Estrelas valor={i.avaliacaoDoVoluntario.nota} tamanho={12} />
                     </span>
                   )}
+                  {i.avaliacaoDaInstituicao && (
+                    <button type="button" className="btn btn-line btn-sm"
+                      aria-expanded={expandidaId === i.id}
+                      onClick={() => setExpandidaId(expandidaId === i.id ? null : i.id)}>
+                      {expandidaId === i.id ? 'Ocultar avaliação' : 'Ver avaliação da instituição'}
+                    </button>
+                  )}
                   {i.avaliacaoLiberada && !i.avaliacaoDoVoluntario && (
                     <Link to={`/voluntariado/${i.vagaCodigo}#avaliacoes`} className="btn btn-fill btn-sm">Avaliar instituição</Link>
                   )}
@@ -229,7 +253,7 @@ function VoluntariadoAba({ periodo }) {
                   <b>Motivo da recusa:</b> {i.motivoRecusa}
                 </p>
               )}
-              {i.avaliacaoDaInstituicao && (
+              {i.avaliacaoDaInstituicao && expandidaId === i.id && (
                 <div className="inscricao-avaliacao">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <b>Avaliação de {i.ongNome}</b>

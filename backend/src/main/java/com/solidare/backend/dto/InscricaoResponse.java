@@ -27,7 +27,8 @@ public record InscricaoResponse(
         boolean avaliacaoLiberada,
         AvaliacaoResumo avaliacaoDoVoluntario,
         AvaliacaoResumo avaliacaoDaInstituicao,
-        ResumoAvaliacoes reputacaoVoluntario
+        ResumoAvaliacoes reputacaoVoluntario,
+        long naoComparecimentosVoluntario
 ) {
     /** Nota/comentario que uma das partes deixou sobre a outra ao fim do voluntariado. */
     public record AvaliacaoResumo(Integer nota, String comentario, String fotoUrl, LocalDateTime criadaEm) {
@@ -37,7 +38,8 @@ public record InscricaoResponse(
     }
 
     public static InscricaoResponse from(Inscricao i, boolean avaliacaoLiberada, AvaliacaoInscricao doVoluntario,
-                                         AvaliacaoInscricao daInstituicao, ResumoAvaliacoes reputacaoVoluntario) {
+                                         AvaliacaoInscricao daInstituicao, ResumoAvaliacoes reputacaoVoluntario,
+                                         long naoComparecimentosVoluntario) {
         return new InscricaoResponse(
                 i.getId(), i.getVaga().getId(), i.getVaga().getCodigo(), i.getVaga().getTitulo(),
                 i.getVaga().getPeriodoFim(),
@@ -47,7 +49,7 @@ public record InscricaoResponse(
                 i.getStatus().getNome(), i.getHorarioInicio(), i.getHorarioFim(),
                 i.getObservacoes(), i.getMotivoRecusa(), i.getCriadaEm(),
                 avaliacaoLiberada, AvaliacaoResumo.de(doVoluntario), AvaliacaoResumo.de(daInstituicao),
-                reputacaoVoluntario
+                reputacaoVoluntario, naoComparecimentosVoluntario
         );
     }
 }

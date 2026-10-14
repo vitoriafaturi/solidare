@@ -31,13 +31,16 @@ public class VoluntariadoService {
     private final EstadoRepository estadoRepository;
     private final StatusInscricaoRepository statusInscricaoRepository;
     private final AvaliacaoInscricaoService avaliacaoInscricaoService;
+    private final NotificacaoService notificacaoService;
 
     public VoluntariadoService(VagaVoluntariadoRepository vagaRepository, InscricaoRepository inscricaoRepository,
                                 OngRepository ongRepository, DoadorRepository doadorRepository,
                                 CategoriaVagaRepository categoriaVagaRepository,
                                 EstadoRepository estadoRepository,
                                 StatusInscricaoRepository statusInscricaoRepository,
-                                AvaliacaoInscricaoService avaliacaoInscricaoService) {
+                                AvaliacaoInscricaoService avaliacaoInscricaoService,
+                                NotificacaoService notificacaoService) {
+        this.notificacaoService = notificacaoService;
         this.vagaRepository = vagaRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.ongRepository = ongRepository;
@@ -170,7 +173,9 @@ public class VoluntariadoService {
                 .horarioFim(horarioFim)
                 .observacoes(observacoes)
                 .build();
-        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
+        Inscricao salva = inscricaoRepository.save(inscricao);
+        notificacaoService.inscricaoNova(salva);
+        return avaliacaoInscricaoService.montar(salva);
     }
 
     public List<InscricaoResponse> minhasInscricoes(Long voluntarioId) {
@@ -215,7 +220,9 @@ public class VoluntariadoService {
             inscricao.setStatus(cancelada);
             inscricao.setMotivoRecusa(motivo);
         }
-        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
+        Inscricao salva = inscricaoRepository.save(inscricao);
+        notificacaoService.statusAlterado(salva);
+        return avaliacaoInscricaoService.montar(salva);
     }
 
     @Transactional
@@ -239,7 +246,9 @@ public class VoluntariadoService {
         StatusInscricao novoStatus = statusInscricaoRepository.findByNome(novoStatusNome)
                 .orElseThrow(() -> new BusinessException("Status inválido: " + novoStatusNome));
         inscricao.setStatus(novoStatus);
-        return avaliacaoInscricaoService.montar(inscricaoRepository.save(inscricao));
+        Inscricao salva = inscricaoRepository.save(inscricao);
+        notificacaoService.statusAlterado(salva);
+        return avaliacaoInscricaoService.montar(salva);
     }
 
     private Estado resolverEstado(String sigla) {

@@ -1,0 +1,23 @@
+package com.solidare.backend.repository;
+
+import com.solidare.backend.model.Notificacao;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> {
+    Page<Notificacao> findByUsuarioIdAndCategoriaOrderByCriadaEmDescIdDesc(Long usuarioId, String categoria, Pageable pageable);
+    long countByUsuarioIdAndCategoriaAndLidaFalse(Long usuarioId, String categoria);
+    boolean existsByUsuarioIdAndTipoAndReferenciaId(Long usuarioId, String tipo, Long referenciaId);
+
+    @Modifying
+    @Query("update Notificacao n set n.lida = true where n.usuario.id = :usuarioId and n.categoria = :categoria and n.lida = false")
+    int marcarTodasComoLidas(@Param("usuarioId") Long usuarioId, @Param("categoria") String categoria);
+
+    @Modifying
+    @Query("delete from Notificacao n where n.usuario.id = :usuarioId and n.categoria = :categoria")
+    int limpar(@Param("usuarioId") Long usuarioId, @Param("categoria") String categoria);
+}

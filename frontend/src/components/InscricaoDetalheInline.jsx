@@ -10,16 +10,24 @@ import { formatarDataCompleta, formatarDataHora, rotuloStatusInscricao } from '.
 import { Estrelas, FormularioAvaliacao } from './AvaliacoesInstituicao';
 
 // Média pública do voluntário, calculada com as notas que outras instituições deram a ele.
-export function ReputacaoVoluntario({ reputacao, tamanho = 13 }) {
+export function ReputacaoVoluntario({ reputacao, tamanho = 13, naoComparecimentos = 0 }) {
+  const faltas = naoComparecimentos > 0 && (
+    <span className="muted" style={{ fontSize: 12 }} title="Inscrições marcadas como não compareceu">
+      · {naoComparecimentos} {naoComparecimentos === 1 ? 'não comparecimento' : 'não comparecimentos'}
+    </span>
+  );
   if (!reputacao || reputacao.total === 0) {
-    return <span className="muted" style={{ fontSize: 12 }}>Sem avaliações</span>;
+    return <><span className="muted" style={{ fontSize: 12 }}>Sem avaliações</span>{faltas}</>;
   }
   return (
-    <span className="rep-voluntario">
-      <b>{reputacao.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
-      <Estrelas valor={reputacao.media} tamanho={tamanho} />
-      <span className="muted">({reputacao.total})</span>
-    </span>
+    <>
+      <span className="rep-voluntario">
+        <b>{reputacao.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+        <Estrelas valor={reputacao.media} tamanho={tamanho} />
+        <span className="muted">({reputacao.total})</span>
+      </span>
+      {faltas}
+    </>
   );
 }
 
@@ -139,7 +147,7 @@ export default function InscricaoDetalheInline({ inscricao, ehInstituicao, onAtu
           <div className="field" style={{ margin: 0 }}>
             <label>Avaliação como voluntário</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <ReputacaoVoluntario reputacao={inscricao.reputacaoVoluntario} />
+              <ReputacaoVoluntario reputacao={inscricao.reputacaoVoluntario} naoComparecimentos={inscricao.naoComparecimentosVoluntario} />
               {inscricao.reputacaoVoluntario?.total > 0 && (
                 <button type="button" className="link review-link-btn" onClick={alternarHistorico}>
                   {mostrarHistorico ? 'Ocultar histórico' : 'Ver histórico'}

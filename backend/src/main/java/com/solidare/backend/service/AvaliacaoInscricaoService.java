@@ -42,27 +42,23 @@ public class AvaliacaoInscricaoService {
     private final InscricaoRepository inscricaoRepository;
     private final VagaVoluntariadoRepository vagaRepository;
     private final DoadorRepository doadorRepository;
+    private final NotificacaoService notificacaoService;
 
     public AvaliacaoInscricaoService(AvaliacaoInscricaoRepository avaliacaoRepository,
                                      InscricaoRepository inscricaoRepository,
                                      VagaVoluntariadoRepository vagaRepository,
-                                     DoadorRepository doadorRepository) {
+                                     DoadorRepository doadorRepository,
+                                     NotificacaoService notificacaoService) {
+        this.notificacaoService = notificacaoService;
         this.avaliacaoRepository = avaliacaoRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.vagaRepository = vagaRepository;
         this.doadorRepository = doadorRepository;
     }
 
-    // A avaliacao abre quando a instituicao conclui a inscricao ou quando o horario
-    // escolhido pelo voluntario ja terminou (desde que a inscricao tenha sido aprovada).
+    // A avaliacao so abre depois que a instituicao marca a inscricao como concluida.
     public static boolean avaliacaoLiberada(Inscricao inscricao) {
-        String status = inscricao.getStatus().getNome();
-        if (StatusInscricao.CONCLUIDA.equals(status)) {
-            return true;
-        }
-        return StatusInscricao.CONFIRMADA.equals(status)
-                && inscricao.getHorarioFim() != null
-                && inscricao.getHorarioFim().isBefore(LocalDateTime.now());
+        return StatusInscricao.CONCLUIDA.equals(inscricao.getStatus().getNome());
     }
 
     @Transactional(readOnly = true)
@@ -85,10 +81,19 @@ public class AvaliacaoInscricaoService {
         Map<Long, ResumoAvaliacoes> reputacoes = reputacaoVoluntarios(
                 inscricoes.stream().map(i -> i.getVoluntario().getId()).collect(Collectors.toSet()));
 
+        Map<Long, Long> naoCompareceu = new HashMap<>();
+        Set<Long> voluntarioIds = inscricoes.stream().map(i -> i.getVoluntario().getId()).collect(Collectors.toSet());
+        if (!voluntarioIds.isEmpty()) {
+            for (Object[] linha : inscricaoRepository.contarPorVoluntarioEStatus(voluntarioIds, StatusInscricao.NAO_COMPARECEU)) {
+                naoCompareceu.put((Long) linha[0], (Long) linha[1]);
+            }
+        }
+
         return inscricoes.stream()
                 .map(i -> InscricaoResponse.from(i, avaliacaoLiberada(i),
                         doVoluntario.get(i.getId()), daInstituicao.get(i.getId()),
-                        reputacoes.getOrDefault(i.getVoluntario().getId(), ResumoAvaliacoes.VAZIO)))
+                        reputacoes.getOrDefault(i.getVoluntario().getId(), ResumoAvaliacoes.VAZIO),
+                        naoCompareceu.getOrDefault(i.getVoluntario().getId(), 0L)))
                 .collect(Collectors.toList());
     }
 
@@ -148,9 +153,10 @@ public class AvaliacaoInscricaoService {
         Inscricao inscricao = buscarInscricao(inscricaoId);
         String autorTipo = validarAutor(usuario, inscricao);
         if (!avaliacaoLiberada(inscricao)) {
-            throw new BusinessException("A avaliação fica disponível após o término do voluntariado");
+            throw new BusinessException("A avaliação fica disponível após a instituição concluir sua participação");
         }
 
+        boolean primeiraAvaliacao = avaliacaoRepository.findByInscricaoIdAndAutorTipo(inscricaoId, autorTipo).isEmpty();
         AvaliacaoInscricao avaliacao = avaliacaoRepository.findByInscricaoIdAndAutorTipo(inscricaoId, autorTipo)
                 .orElseGet(() -> AvaliacaoInscricao.builder().inscricao(inscricao).autorTipo(autorTipo).build());
         String comentario = request.comentario() == null ? null : request.comentario().trim();
@@ -161,6 +167,9 @@ public class AvaliacaoInscricaoService {
         avaliacao.setFotoUrl(aceitaFoto ? request.fotoUrl() : null);
         avaliacao.setCriadaEm(LocalDateTime.now());
         avaliacaoRepository.save(avaliacao);
+        if (primeiraAvaliacao && TipoUsuario.DOADOR.equals(autorTipo)) {
+            notificacaoService.avaliacaoRecebida(inscricao);
+        }
         return montar(inscricao);
     }
 

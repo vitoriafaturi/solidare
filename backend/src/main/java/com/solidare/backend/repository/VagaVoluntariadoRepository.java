@@ -11,4 +11,5 @@ public interface VagaVoluntariadoRepository extends JpaRepository<VagaVoluntaria
     List<VagaVoluntariado> findByOngId(Long ongId);
     Optional<VagaVoluntariado> findByCodigo(String codigo);
     List<VagaVoluntariado> findByCodigoIsNull();
+    List<VagaVoluntariado> findByPeriodoFimBetween(java.time.LocalDateTime inicio, java.time.LocalDateTime fim);
 }

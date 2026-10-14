@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import ChatModal from '../components/ChatModal';
 import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
@@ -20,9 +21,15 @@ import { GraficoMensal, GraficoCategorias, GraficoStatusDoacoes, TopCampanhas, G
 
 export default function Dashboard() {
   const { usuario } = useAuth();
-  const [aba, setAba] = useState('painel');
+  const location = useLocation();
+  const [aba, setAba] = useState(location.state?.aba || 'painel');
   const [menuAberto, setMenuAberto] = useState(false);
   const [periodo, setPeriodo] = useState(periodoInicial);
+
+  // Notificacoes do sino navegam para ca indicando a aba (e a vaga) a abrir.
+  useEffect(() => {
+    if (location.state?.aba) setAba(location.state.aba);
+  }, [location.key]);
 
   function selecionarAba(valor) {
     setAba(valor);
@@ -72,7 +79,7 @@ export default function Dashboard() {
           </div>
           {aba === 'painel' && <PainelAba periodo={periodo} />}
           {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} periodo={periodo} />}
-          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} periodo={periodo} />}
+          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} periodo={periodo} abrirVaga={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
           {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} isInstituicao />}
         </div>
@@ -393,7 +400,7 @@ function CampanhaDetalheAba({ campanhaId, campanhaCodigo, periodo, onVoltar }) {
   );
 }
 
-function VagasAba({ ongId, periodo }) {
+function VagasAba({ ongId, periodo, abrirVaga }) {
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
@@ -404,6 +411,12 @@ function VagasAba({ ongId, periodo }) {
   }
 
   useEffect(() => { carregar(); }, [ongId]);
+
+  useEffect(() => {
+    if (!abrirVaga || vagas.length === 0) return;
+    const alvo = vagas.find((v) => v.codigo === abrirVaga.codigo);
+    if (alvo) setVagaSelecionada(alvo);
+  }, [abrirVaga?.codigo, abrirVaga?.chave, vagas]);
 
   // Vagas não têm data de criação: o período é aplicado ao início da atividade.
   const vagasFiltradas = filtrarPorPeriodo(vagas, periodo, 'periodoInicio');
@@ -554,7 +567,7 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
           return (
             <div key={i.id} className="my-item-row">
               <div className="my-item">
-                <span><span style={{ fontSize: 13, fontWeight: 700, marginRight: 8 }}>{i.voluntarioNome}</span><ReputacaoVoluntario reputacao={i.reputacaoVoluntario} tamanho={11} /><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
+                <span><span style={{ fontSize: 13, fontWeight: 700, marginRight: 8 }}>{i.voluntarioNome}</span><ReputacaoVoluntario reputacao={i.reputacaoVoluntario} tamanho={11} naoComparecimentos={i.naoComparecimentosVoluntario} /><br /><span className="muted" style={{ fontSize: 11.5 }}>{formatarDataHora(i.horarioInicio)} até {formatarDataHora(i.horarioFim)}</span></span>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <span className={`status ${rotulo.classe}`}>{rotulo.texto}</span>
                   <button type="button" className="chevron-toggle-btn" aria-label={`Conversar com ${i.voluntarioNome}`} title="Conversar com o voluntário"

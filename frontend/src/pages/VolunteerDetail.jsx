@@ -362,7 +362,7 @@ export default function VolunteerDetail() {
             </div>
 
             <button className="btn btn-blush inscr-submit" type="submit" disabled={enviando}>
-              {enviando ? 'Enviando...' : 'Quero ajudar →'}
+              {enviando ? 'Enviando...' : 'Enviar inscrição →'}
             </button>
           </form>
           )}
