@@ -14,6 +14,7 @@ public interface DoacaoRepository extends JpaRepository<Doacao, Long> {
     List<Doacao> findByDoadorIdOrderByCriadaEmDesc(Long doadorId);
     List<Doacao> findByCampanhaIdOrderByCriadaEmDesc(Long campanhaId);
     List<Doacao> findByCampanhaOngIdOrderByCriadaEmDesc(Long ongId);
+    long countByCampanhaIdAndStatus_Nome(Long campanhaId, String status);
 
     // Trava a linha durante a analise para que dois cliques simultaneos nao aprovem a mesma doacao duas vezes.
     @Lock(LockModeType.PESSIMISTIC_WRITE)

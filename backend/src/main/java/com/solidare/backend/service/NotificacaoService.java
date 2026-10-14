@@ -2,7 +2,10 @@ package com.solidare.backend.service;
 
 import com.solidare.backend.dto.NotificacaoPaginaResponse;
 import com.solidare.backend.dto.NotificacaoResponse;
+import com.solidare.backend.model.Campanha;
+import com.solidare.backend.model.Doacao;
 import com.solidare.backend.model.Inscricao;
+import com.solidare.backend.model.StatusDoacao;
 import com.solidare.backend.model.Notificacao;
 import com.solidare.backend.model.StatusInscricao;
 import com.solidare.backend.model.Usuario;
@@ -18,7 +21,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
 
 @Service
 public class NotificacaoService {
@@ -29,6 +35,13 @@ public class NotificacaoService {
     public static final String INSCRICAO_FIM_ATUALIZAR = "INSCRICAO_FIM_ATUALIZAR";
     public static final String AVALIACAO_RECEBIDA = "AVALIACAO_RECEBIDA";
     public static final String VAGA_ENCERRADA = "VAGA_ENCERRADA";
+    public static final String DOACAO_NOVA = "DOACAO_NOVA";
+    public static final String DOACAO_STATUS = "DOACAO_STATUS";
+    public static final String META_PENDENTES = "META_PENDENTES";
+    public static final String PRAZO_PENDENTES = "PRAZO_PENDENTES";
+    public static final String CAMPANHA_ENCERRADA = "CAMPANHA_ENCERRADA";
+    public static final String CAMPANHA_ATUALIZACAO = "CAMPANHA_ATUALIZACAO";
+    public static final String CAMPANHA_PRESTACAO = "CAMPANHA_PRESTACAO";
 
     // Evita inundar o painel com eventos antigos na primeira execucao das rotinas por prazo.
     private static final int JANELA_DIAS = 7;
@@ -55,13 +68,18 @@ public class NotificacaoService {
     }
 
     @Transactional(readOnly = true)
-    public long naoLidasVoluntariado(Long usuarioId) {
-        return repository.countByUsuarioIdAndCategoriaAndLidaFalse(usuarioId, Notificacao.CAT_VOLUNTARIADO);
+    public long naoLidas(Long usuarioId, String categoria) {
+        return repository.countByUsuarioIdAndCategoriaAndLidaFalse(usuarioId, categoria);
     }
 
     @Transactional
     public void marcarTodasComoLidas(Long usuarioId, String categoria) {
         repository.marcarTodasComoLidas(usuarioId, categoria);
+    }
+
+    @Transactional
+    public void marcarComoLida(Long usuarioId, Long id) {
+        repository.marcarComoLida(id, usuarioId);
     }
 
     @Transactional
@@ -117,23 +135,81 @@ public class NotificacaoService {
         }
     }
 
+    // ---- Eventos de campanhas ----
+
+    public void doacaoNova(Doacao d) {
+        Campanha c = d.getCampanha();
+        criarCampanha(c.getOng().getUsuario(), DOACAO_NOVA, d.getId(), c,
+                d.getDoador().getUsuario().getNome() + " enviou uma doação de " + moeda(d) + " para a campanha \""
+                        + c.getTitulo() + "\". Analise para aprovar ou recusar.", false);
+    }
+
+    public void doacaoStatus(Doacao d) {
+        Campanha c = d.getCampanha();
+        boolean aprovada = StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome());
+        criarCampanha(d.getDoador().getUsuario(), DOACAO_STATUS, d.getId(), c,
+                "Sua doação de " + moeda(d) + " para a campanha \"" + c.getTitulo() + "\" foi "
+                        + (aprovada ? "aprovada." : "recusada."), false);
+    }
+
+    public void metaComPendentes(Campanha c) {
+        criarCampanha(c.getOng().getUsuario(), META_PENDENTES, c.getId(), c,
+                "A campanha \"" + c.getTitulo() + "\" atingiu a meta e possui doações pendentes. "
+                        + "Aprove ou recuse para encerrá-la.", true);
+    }
+
+    public void prazoComPendentes(Campanha c) {
+        criarCampanha(c.getOng().getUsuario(), PRAZO_PENDENTES, c.getId(), c,
+                "O prazo da campanha \"" + c.getTitulo() + "\" terminou e ela possui doações pendentes. "
+                        + "Aprove ou recuse para encerrá-la.", true);
+    }
+
+    public void campanhaEncerrada(Campanha c) {
+        criarCampanha(c.getOng().getUsuario(), CAMPANHA_ENCERRADA, c.getId(), c,
+                "A campanha \"" + c.getTitulo() + "\" foi encerrada. Publique uma atualização e a prestação de contas.", true);
+    }
+
+    /** Avisa os doadores com doacao aprovada que a campanha publicou uma atualizacao ou prestacao de contas. */
+    public void campanhaPublicacao(Campanha c, List<Usuario> doadores, boolean prestacao) {
+        String texto = "A campanha \"" + c.getTitulo() + "\" publicou "
+                + (prestacao ? "a prestação de contas." : "uma nova atualização.");
+        for (Usuario doador : doadores) {
+            criarCampanha(doador, prestacao ? CAMPANHA_PRESTACAO : CAMPANHA_ATUALIZACAO, null, c, texto, false);
+        }
+    }
+
+    private static String moeda(Doacao d) {
+        return NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(d.getValor());
+    }
+
+    private void criarCampanha(Usuario destino, String tipo, Long referenciaId, Campanha campanha,
+                               String mensagem, boolean unica) {
+        salvar(destino, Notificacao.CAT_CAMPANHAS, tipo, referenciaId, null, campanha.getCodigo(), mensagem, unica);
+    }
+
     private void criar(Usuario destino, String tipo, Long referenciaId, VagaVoluntariado vaga,
                        String mensagem, boolean unica) {
+        salvar(destino, Notificacao.CAT_VOLUNTARIADO, tipo, referenciaId, vaga.getCodigo(), null, mensagem, unica);
+    }
+
+    private void salvar(Usuario destino, String categoria, String tipo, Long referenciaId, String vagaCodigo,
+                        String campanhaCodigo, String mensagem, boolean unica) {
         if (unica && repository.existsByUsuarioIdAndTipoAndReferenciaId(destino.getId(), tipo, referenciaId)) {
             return;
         }
         repository.save(Notificacao.builder()
                 .usuario(destino)
-                .categoria(Notificacao.CAT_VOLUNTARIADO)
+                .categoria(categoria)
                 .tipo(tipo)
                 .referenciaId(referenciaId)
                 .mensagem(mensagem.length() > 500 ? mensagem.substring(0, 500) : mensagem)
-                .vagaCodigo(vaga.getCodigo())
+                .vagaCodigo(vagaCodigo)
+                .campanhaCodigo(campanhaCodigo)
                 .build());
     }
 
     private static NotificacaoResponse toResponse(Notificacao n) {
         return new NotificacaoResponse(n.getId(), n.getCategoria(), n.getTipo(), n.getMensagem(),
-                n.getVagaCodigo(), n.isLida(), n.getCriadaEm());
+                n.getVagaCodigo(), n.getCampanhaCodigo(), n.isLida(), n.getCriadaEm());
     }
 }

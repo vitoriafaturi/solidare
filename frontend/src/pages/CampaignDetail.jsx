@@ -122,43 +122,65 @@ export default function CampaignDetail() {
   const valorAtual = valorCustom ? moedaParaNumero(valorCustom) : valorSel;
   const ehPropriaCampanha = usuario?.id === campanha.ongId;
   const prazoVencido = Boolean(campanha.prazo) && campanha.prazo < dataLocalIso();
-  const encerrada = campanha.status === 'ENCERRADA' || prazoVencido;
   const metaAtingida = Number(campanha.valorArrecadado) >= Number(campanha.metaValor);
+  // Com prazo vencido ou meta atingida a campanha não recebe doações, mesmo que ainda aguarde análise de pendentes.
+  const encerrada = campanha.status === 'ENCERRADA' || prazoVencido || metaAtingida;
+  const aguardandoAnalise = encerrada && campanha.status !== 'ENCERRADA';
 
   return (
     <div>
       <Header active="campanhas" />
       <div className="crumb-row">
-        <Link to="/campanhas" className="back-btn">← Voltar</Link>
+        <Link to={location.state?.voltarPara || '/campanhas'} className="back-btn">← Voltar</Link>
         <div className="crumb">Campanhas &nbsp;›&nbsp; {campanha.titulo}</div>
       </div>
       <div className="campaign-layout">
         <div className="gallery campaign-full">
           {campanha.imagemUrl && <img src={campanha.imagemUrl} alt={campanha.titulo} className="gallery-image" />}
         </div>
-        <div className="campaign-main">
+        <div className="campaign-full campaign-main">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1>{campanha.titulo}</h1>
-            {encerrada && <span className="status finalizada">Encerrada</span>}
+            {encerrada && <span className="status finalizada">{aguardandoAnalise ? 'Finalizando' : 'Encerrada'}</span>}
           </div>
-          <div className="org-line">
+          <div className="org-line" style={{ marginBottom: 0 }}>
             por <b>{campanha.ongNome}</b> · {campanha.ongCidade} · criada em {formatarData(campanha.criadaEm)}
           </div>
-          <p>{campanha.descricao}</p>
+        </div>
+        <div className="campaign-main">
+          <div className="vol-details">
+            <div className="vol-info-title"><h3>Informações da campanha</h3></div>
+            <section className="vol-block">
+              <h3>Sobre a campanha</h3>
+              <p className="vol-desc">{campanha.descricao}</p>
+            </section>
+            {campanha.categoria && (
+              <section className="vol-block">
+                <h3>Categoria</h3>
+                <p className="vol-desc">{campanha.categoria}</p>
+              </section>
+            )}
+            <section className="vol-block">
+              <h3>Prazo para encerramento</h3>
+              <p className="vol-desc">
+                {campanha.prazo
+                  ? formatarData(campanha.prazo)
+                  : 'Sem prazo definido: encerra automaticamente ao atingir a meta.'}
+              </p>
+            </section>
+            {usuario?.tipo !== 'ONG' && (
+              <section className="vol-block">
+                <button type="button" className="btn btn-fern btn-sm" onClick={aoTirarDuvida}>
+                  <ChatIcon />
+                  Tirar dúvidas com a instituição
+                </button>
+              </section>
+            )}
+          </div>
 
-          {(campanha.atualizacoes?.length > 0 || ehPropriaCampanha) && (
-            <AtualizacoesCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
-          )}
-          {(campanha.documentos?.length > 0 || ehPropriaCampanha) && (
-            <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
-          )}
+          <AtualizacoesCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
+          <PrestacaoContasCard campanha={campanha} onAtualizado={carregar} podeEditar={ehPropriaCampanha} />
 
-          {usuario?.tipo !== 'ONG' && (
-            <button type="button" className="btn btn-fern btn-sm" onClick={aoTirarDuvida}>
-              <ChatIcon />
-              Tirar dúvidas com a instituição
-            </button>
-          )}
         </div>
 
         <div className="campaign-side">
@@ -181,15 +203,17 @@ export default function CampaignDetail() {
           </button>
         </div>
 
-        <div className="donate-card card">
-          <div className="goal"><span className="muted" style={{ fontSize: 13 }}>Arrecadado</span>
-            <span className="val">{formatarMoeda(campanha.valorArrecadado)}</span></div>
-          <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
-          <div className="figures2">
-            <span>Meta {formatarMoeda(campanha.metaValor)}</span>
-            <span>{percentual}% da meta</span>
+        <div className="donate-card card inscr-card">
+          <div className="inscr-head">
+            <div className="inscr-head-row">
+              <h3>Arrecadado</h3>
+              <span className="inscr-valor">{formatarMoeda(campanha.valorArrecadado)}</span>
+            </div>
+            <div className="inscr-bar"><div style={{ width: `${percentual}%` }} /></div>
+            <div className="inscr-filled">Meta {formatarMoeda(campanha.metaValor)} · {percentual}% da meta</div>
           </div>
 
+          <div className="inscr-body">
           {encerrada && (
             <div className="mini-stats">
               <div>
@@ -214,12 +238,16 @@ export default function CampaignDetail() {
               {metaAtingida ? (
                 <>
                   <strong>Meta atingida</strong><br />
-                  Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!
+                  {aguardandoAnalise
+                    ? 'Esta campanha atingiu a meta e não recebe novas doações. Será encerrada após a análise das doações pendentes.'
+                    : 'Esta campanha já atingiu a meta e está encerrada. Obrigado a todos que contribuíram!'}
                 </>
               ) : (
                 <>
                   <strong>Prazo encerrado</strong><br />
-                  O prazo desta campanha terminou e ela não recebe mais doações. Obrigado a todos que contribuíram!
+                  {aguardandoAnalise
+                    ? 'O prazo desta campanha terminou e ela não recebe novas doações. Será encerrada após a análise das doações pendentes.'
+                    : 'O prazo desta campanha terminou e ela não recebe mais doações. Obrigado a todos que contribuíram!'}
                 </>
               )}
             </div>
@@ -274,6 +302,7 @@ export default function CampaignDetail() {
               </button>
             </>
           )}
+          </div>
         </div>
         </div>
       </div>

@@ -29,13 +29,23 @@ public class NotificacaoController {
 
     @GetMapping("/nao-lidas")
     public Map<String, Long> naoLidas(@AuthenticationPrincipal UsuarioPrincipal principal) {
-        return Map.of("voluntariado", notificacaoService.naoLidasVoluntariado(principal.getUsuario().getId()));
+        Long id = principal.getUsuario().getId();
+        return Map.of(
+                "voluntariado", notificacaoService.naoLidas(id, "VOLUNTARIADO"),
+                "campanhas", notificacaoService.naoLidas(id, "CAMPANHAS"));
     }
 
     @PatchMapping("/lidas")
     public ResponseEntity<Void> marcarLidas(@AuthenticationPrincipal UsuarioPrincipal principal,
                                             @RequestParam(defaultValue = "VOLUNTARIADO") String categoria) {
         notificacaoService.marcarTodasComoLidas(principal.getUsuario().getId(), categoria);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/lida")
+    public ResponseEntity<Void> marcarLida(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                           @PathVariable Long id) {
+        notificacaoService.marcarComoLida(principal.getUsuario().getId(), id);
         return ResponseEntity.noContent().build();
     }
 

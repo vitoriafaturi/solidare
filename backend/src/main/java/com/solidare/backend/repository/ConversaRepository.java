@@ -10,4 +10,6 @@ public interface ConversaRepository extends JpaRepository<Conversa, Long> {
     Optional<Conversa> findByDoadorIdAndOngId(Long doadorId, Long ongId);
     List<Conversa> findByDoadorIdOrderByCriadaEmDesc(Long doadorId);
     List<Conversa> findByOngIdOrderByCriadaEmDesc(Long ongId);
+    List<Conversa> findByDoadorLeuEmIsNullAndOngLeuEmIsNull();
+    boolean existsByDoadorLeuEmIsNotNullOrOngLeuEmIsNotNull();
 }

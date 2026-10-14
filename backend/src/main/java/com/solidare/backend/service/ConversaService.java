@@ -16,9 +16,12 @@ import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.MensagemRepository;
 import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.UsuarioRepository;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,13 +46,59 @@ public class ConversaService {
         this.inscricaoRepository = inscricaoRepository;
     }
 
-    public List<ConversaResponse> listarConversas(Usuario usuario) {
-        List<Conversa> conversas = ongRepository.findById(usuario.getId()).isPresent()
+    // Na primeira subida com o controle de leitura, as mensagens ja existentes contam como lidas.
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void marcarHistoricoComoLido() {
+        if (conversaRepository.existsByDoadorLeuEmIsNotNullOrOngLeuEmIsNotNull()) {
+            return;
+        }
+        LocalDateTime agora = LocalDateTime.now();
+        for (Conversa c : conversaRepository.findByDoadorLeuEmIsNullAndOngLeuEmIsNull()) {
+            c.setDoadorLeuEm(agora);
+            c.setOngLeuEm(agora);
+        }
+    }
+
+    private List<Conversa> conversasDe(Usuario usuario) {
+        return ongRepository.findById(usuario.getId()).isPresent()
                 ? conversaRepository.findByOngIdOrderByCriadaEmDesc(usuario.getId())
                 : conversaRepository.findByDoadorIdOrderByCriadaEmDesc(usuario.getId());
-        return conversas.stream()
-                .map(c -> ConversaResponse.from(c, mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(c.getId()).orElse(null)))
+    }
+
+    private boolean ehOngDaConversa(Usuario usuario, Conversa conversa) {
+        return conversa.getOng().getId().equals(usuario.getId());
+    }
+
+    private long naoLidas(Usuario usuario, Conversa conversa) {
+        LocalDateTime leuEm = ehOngDaConversa(usuario, conversa) ? conversa.getOngLeuEm() : conversa.getDoadorLeuEm();
+        LocalDateTime desde = leuEm != null ? leuEm : conversa.getCriadaEm();
+        return mensagemRepository.countByConversaIdAndAutorIdNotAndEnviadaEmAfter(conversa.getId(), usuario.getId(), desde);
+    }
+
+    private LocalDateTime apagouEm(Usuario usuario, Conversa conversa) {
+        return ehOngDaConversa(usuario, conversa) ? conversa.getOngApagouEm() : conversa.getDoadorApagouEm();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ConversaResponse> listarConversas(Usuario usuario) {
+        return conversasDe(usuario).stream()
+                .filter(c -> {
+                    LocalDateTime apagouEm = apagouEm(usuario, c);
+                    if (apagouEm == null) return true;
+                    // Conversa apagada so reaparece se chegou mensagem depois.
+                    return mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(c.getId())
+                            .map(m -> m.getEnviadaEm().isAfter(apagouEm)).orElse(false);
+                })
+                .map(c -> ConversaResponse.from(c,
+                        mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(c.getId()).orElse(null),
+                        naoLidas(usuario, c)))
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public long totalNaoLidas(Usuario usuario) {
+        return conversasDe(usuario).stream().mapToLong(c -> naoLidas(usuario, c)).sum();
     }
 
     @Transactional
@@ -80,11 +129,34 @@ public class ConversaService {
         return ConversaResponse.from(conversa, mensagemRepository.findFirstByConversaIdOrderByEnviadaEmDesc(conversa.getId()).orElse(null));
     }
 
+    // Abrir a conversa (como no WhatsApp) marca as mensagens da outra parte como lidas.
+    @Transactional
     public List<MensagemResponse> listarMensagens(Usuario usuario, Long conversaId) {
         Conversa conversa = buscarConversaParticipante(usuario, conversaId);
+        if (ehOngDaConversa(usuario, conversa)) {
+            conversa.setOngLeuEm(LocalDateTime.now());
+        } else {
+            conversa.setDoadorLeuEm(LocalDateTime.now());
+        }
+        LocalDateTime apagouEm = apagouEm(usuario, conversa);
         return mensagemRepository.findByConversaIdOrderByEnviadaEmAsc(conversa.getId()).stream()
+                .filter(m -> apagouEm == null || m.getEnviadaEm().isAfter(apagouEm))
                 .map(MensagemResponse::from)
                 .collect(Collectors.toList());
+    }
+
+    // Apaga a conversa apenas para quem pediu; a outra parte continua vendo o historico.
+    @Transactional
+    public void apagarConversa(Usuario usuario, Long conversaId) {
+        Conversa conversa = buscarConversaParticipante(usuario, conversaId);
+        LocalDateTime agora = LocalDateTime.now();
+        if (ehOngDaConversa(usuario, conversa)) {
+            conversa.setOngApagouEm(agora);
+            conversa.setOngLeuEm(agora);
+        } else {
+            conversa.setDoadorApagouEm(agora);
+            conversa.setDoadorLeuEm(agora);
+        }
     }
 
     @Transactional

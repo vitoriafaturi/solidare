@@ -88,7 +88,7 @@ export default function PrestacaoContasCard({ campanha, onAtualizado, podeEditar
         </div>
       )}
       {documentos.length === 0 && !mostrarForm && (
-        <p className="muted" style={{ fontSize: 13 }}>Nenhum comprovante registrado ainda.</p>
+        <p className="muted" style={{ fontSize: 13 }}>Esta campanha ainda não possui prestação de contas.</p>
       )}
 
       {podeEditar && mostrarForm && (

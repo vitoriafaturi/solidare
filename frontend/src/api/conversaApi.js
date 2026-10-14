@@ -19,3 +19,11 @@ export function listarMensagens(conversaId) {
 export function enviarMensagem(conversaId, texto, imagemUrl) {
   return apiClient.post(`/conversas/${conversaId}/mensagens`, { texto, imagemUrl }).then((res) => res.data);
 }
+
+export function contarMensagensNaoLidas() {
+  return apiClient.get('/conversas/nao-lidas').then((res) => res.data.total ?? 0);
+}
+
+export function apagarConversa(conversaId) {
+  return apiClient.delete(`/conversas/${conversaId}`);
+}

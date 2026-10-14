@@ -85,7 +85,7 @@ export default function AtualizacoesCard({ campanha, onAtualizado, podeEditar = 
         </div>
       )}
       {atualizacoes.length === 0 && !mostrarForm && (
-        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Nenhuma atualização registrada ainda.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Esta campanha ainda não possui atualizações.</p>
       )}
 
       {podeEditar && mostrarForm && (

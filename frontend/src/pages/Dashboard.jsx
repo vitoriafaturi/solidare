@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import ChatModal from '../components/ChatModal';
-import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
 import ConversasAba from '../components/ConversasAba';
+import ContadorMensagens from '../components/ContadorMensagens';
+import useMensagensNaoLidas from '../hooks/useMensagensNaoLidas';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import { useAuth } from '../context/AuthContext';
 import { buscarEstatisticas } from '../api/dashboardApi';
@@ -23,8 +24,8 @@ export default function Dashboard() {
   const { usuario } = useAuth();
   const location = useLocation();
   const [aba, setAba] = useState(location.state?.aba || 'painel');
+  const mensagensNaoLidas = useMensagensNaoLidas();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [periodo, setPeriodo] = useState(periodoInicial);
 
   // Notificacoes do sino navegam para ca indicando a aba (e a vaga) a abrir.
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function Dashboard() {
           <a className={aba === 'painel' ? 'active' : ''} onClick={() => selecionarAba('painel')}> Painel</a>
           <a className={aba === 'campanhas' ? 'active' : ''} onClick={() => selecionarAba('campanhas')}> Campanhas</a>
           <a className={aba === 'voluntarios' ? 'active' : ''} onClick={() => selecionarAba('voluntarios')}> Voluntariado</a>
-          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => selecionarAba('mensagens')}> Mensagens</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => selecionarAba('mensagens')}> Mensagens<ContadorMensagens total={mensagensNaoLidas} /></a>
           <a className={aba === 'dados' ? 'active' : ''} onClick={() => selecionarAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
@@ -73,14 +74,11 @@ export default function Dashboard() {
               </button>
               <h2>Olá, {usuario.nome}</h2>
             </div>
-            {aba !== 'dados' && (
-              <PeriodoFiltro valor={periodo} onChange={setPeriodo} />
-            )}
           </div>
-          {aba === 'painel' && <PainelAba periodo={periodo} />}
-          {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} periodo={periodo} />}
-          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} periodo={periodo} abrirVaga={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
-          {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
+          {aba === 'painel' && <PainelAba />}
+          {aba === 'campanhas' && <CampanhasAba ongId={usuario.id} abrirCampanha={location.state?.campanhaCodigo ? { codigo: location.state.campanhaCodigo, chave: location.key } : null} />}
+          {aba === 'voluntarios' && <VagasAba ongId={usuario.id} abrirVaga={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
+          {aba === 'mensagens' && <ConversasAba />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome da instituição" documentoLabel="CNPJ" documentoValor={usuario.cnpj} isInstituicao />}
         </div>
       </div>
@@ -92,7 +90,7 @@ export default function Dashboard() {
 const DOACOES_POR_PAGINA = 5;
 const INSCRICOES_POR_PAGINA = 5;
 
-function PainelAba({ periodo }) {
+function PainelAba() {
   const { usuario } = useAuth();
   const [stats, setStats] = useState(null);
   const [paginaDoacoes, setPaginaDoacoes] = useState(1);
@@ -102,8 +100,8 @@ function PainelAba({ periodo }) {
     setStats(null);
     setPaginaDoacoes(1);
     setPaginaInscricoes(1);
-    buscarEstatisticas(periodo.inicio, periodo.fim).then(setStats).catch(() => setStats(null));
-  }, [periodo.inicio, periodo.fim]);
+    buscarEstatisticas().then(setStats).catch(() => setStats(null));
+  }, []);
 
   if (!stats) return <div className="page-loading">Carregando painel...</div>;
 
@@ -222,7 +220,7 @@ function PainelAba({ periodo }) {
   );
 }
 
-function CampanhasAba({ ongId, periodo }) {
+function CampanhasAba({ ongId, abrirCampanha }) {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [campanhaSelecionada, setCampanhaSelecionada] = useState(null);
@@ -234,14 +232,20 @@ function CampanhasAba({ ongId, periodo }) {
 
   useEffect(() => { carregar(); }, [ongId]);
 
-  const campanhasFiltradas = filtrarPorPeriodo(campanhas, periodo);
+  // Notificacoes do sino abrem direto o detalhe da campanha indicada.
+  useEffect(() => {
+    if (!abrirCampanha || campanhas.length === 0) return;
+    const alvo = campanhas.find((c) => c.codigo === abrirCampanha.codigo);
+    if (alvo) setCampanhaSelecionada(alvo);
+  }, [abrirCampanha?.codigo, abrirCampanha?.chave, campanhas]);
+
+  const campanhasFiltradas = campanhas;
 
   if (campanhaSelecionada) {
     return (
       <CampanhaDetalheAba
         campanhaId={campanhaSelecionada.id}
         campanhaCodigo={campanhaSelecionada.codigo}
-        periodo={periodo}
         onVoltar={() => setCampanhaSelecionada(null)}
       />
     );
@@ -297,7 +301,7 @@ function CampanhasAba({ ongId, periodo }) {
   );
 }
 
-function CampanhaDetalheAba({ campanhaId, campanhaCodigo, periodo, onVoltar }) {
+function CampanhaDetalheAba({ campanhaId, campanhaCodigo, onVoltar }) {
   const [campanha, setCampanha] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -306,12 +310,12 @@ function CampanhaDetalheAba({ campanhaId, campanhaCodigo, periodo, onVoltar }) {
   function carregar() {
     setCarregando(true);
     Promise.all([buscarCampanha(campanhaCodigo), doacoesPorCampanha(campanhaId)])
-      .then(([c, d]) => { setCampanha(c); setDoacoes(filtrarPorPeriodo(d, periodo)); })
+      .then(([c, d]) => { setCampanha(c); setDoacoes(d); })
       .catch(() => { setCampanha(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [campanhaId, periodo.inicio, periodo.fim]);
+  useEffect(() => { carregar(); }, [campanhaId]);
 
   if (carregando) return <div className="page-loading">Carregando campanha...</div>;
   if (!campanha) return <div className="page-empty">Campanha não encontrada.</div>;
@@ -400,7 +404,7 @@ function CampanhaDetalheAba({ campanhaId, campanhaCodigo, periodo, onVoltar }) {
   );
 }
 
-function VagasAba({ ongId, periodo, abrirVaga }) {
+function VagasAba({ ongId, abrirVaga }) {
   const [vagas, setVagas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
@@ -418,15 +422,13 @@ function VagasAba({ ongId, periodo, abrirVaga }) {
     if (alvo) setVagaSelecionada(alvo);
   }, [abrirVaga?.codigo, abrirVaga?.chave, vagas]);
 
-  // Vagas não têm data de criação: o período é aplicado ao início da atividade.
-  const vagasFiltradas = filtrarPorPeriodo(vagas, periodo, 'periodoInicio');
+  const vagasFiltradas = vagas;
 
   if (vagaSelecionada) {
     return (
       <VagaDetalheAba
         vagaId={vagaSelecionada.id}
         vagaCodigo={vagaSelecionada.codigo}
-        periodo={periodo}
         onVoltar={() => setVagaSelecionada(null)}
       />
     );
@@ -480,7 +482,7 @@ function ChatIcon() {
   );
 }
 
-function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
+function VagaDetalheAba({ vagaId, vagaCodigo, onVoltar }) {
   const [vaga, setVaga] = useState(null);
   const [inscricoes, setInscricoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -490,12 +492,12 @@ function VagaDetalheAba({ vagaId, vagaCodigo, periodo, onVoltar }) {
   function carregar() {
     setCarregando(true);
     Promise.all([buscarVaga(vagaCodigo), inscricoesPorVaga(vagaId)])
-      .then(([v, i]) => { setVaga(v); setInscricoes(filtrarPorPeriodo(i, periodo)); })
+      .then(([v, i]) => { setVaga(v); setInscricoes(i); })
       .catch(() => { setVaga(null); setInscricoes([]); })
       .finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [vagaId, periodo.inicio, periodo.fim]);
+  useEffect(() => { carregar(); }, [vagaId]);
 
   if (carregando) return <div className="page-loading">Carregando vaga...</div>;
   if (!vaga) return <div className="page-empty">Vaga não encontrada.</div>;

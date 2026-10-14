@@ -30,12 +30,15 @@ public class DoacaoService {
     private final StatusDoacaoRepository statusDoacaoRepository;
     private final ComprovanteVerificacaoService comprovanteVerificacaoService;
     private final CampanhaRepository campanhaRepository;
+    private final NotificacaoService notificacaoService;
 
     public DoacaoService(DoacaoRepository doacaoRepository, InscricaoRepository inscricaoRepository,
                           CampanhaService campanhaService, DoadorRepository doadorRepository,
                           StatusDoacaoRepository statusDoacaoRepository,
                           ComprovanteVerificacaoService comprovanteVerificacaoService,
-                          CampanhaRepository campanhaRepository) {
+                          CampanhaRepository campanhaRepository,
+                          NotificacaoService notificacaoService) {
+        this.notificacaoService = notificacaoService;
         this.doacaoRepository = doacaoRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.campanhaService = campanhaService;
@@ -51,7 +54,7 @@ public class DoacaoService {
                 .orElseThrow(() -> new BusinessException("Apenas doadores podem realizar doações"));
 
         Campanha campanha = campanhaService.buscarEntidade(request.campanhaId());
-        if (!StatusCampanha.ATIVA.equals(campanha.getStatus().getNome()) || CampanhaService.prazoVencido(campanha)) {
+        if (!StatusCampanha.ATIVA.equals(campanha.getStatus().getNome()) || CampanhaService.encerramentoDevido(campanha)) {
             throw new BusinessException("Esta campanha não está mais aceitando doações");
         }
         if (campanha.getOng().getId().equals(doador.getId())) {
@@ -74,6 +77,7 @@ public class DoacaoService {
                 .verificacaoIaMotivo(verificacao.motivo())
                 .build();
         doacao = doacaoRepository.save(doacao);
+        notificacaoService.doacaoNova(doacao);
 
         return DoacaoResponse.from(doacao);
     }
@@ -97,11 +101,11 @@ public class DoacaoService {
 
             Campanha campanha = campanhaRepository.buscarParaAtualizar(doacao.getCampanha().getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Campanha não encontrada"));
+            // Doacoes pendentes aprovadas depois da meta continuam somando ao total.
             campanha.setValorArrecadado(campanha.getValorArrecadado().add(doacao.getValor()));
-            if (StatusCampanha.ATIVA.equals(campanha.getStatus().getNome())
-                    && campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0) {
-                campanhaService.encerrar(campanha);
-            }
+            doacaoRepository.flush();
+            notificacaoService.doacaoStatus(doacao);
+            campanhaService.encerrarSeSemPendentes(campanha);
         } else {
             if (justificativa == null || justificativa.isBlank()) {
                 throw new BusinessException("Informe a justificativa da recusa");
@@ -111,6 +115,9 @@ public class DoacaoService {
             doacao.setStatus(recusada);
             doacao.setJustificativaRecusa(justificativa);
             doacao.setAnalisadaEm(LocalDateTime.now());
+            doacaoRepository.flush();
+            notificacaoService.doacaoStatus(doacao);
+            campanhaService.encerrarSeSemPendentes(doacao.getCampanha());
         }
 
         return DoacaoResponse.from(doacao);
@@ -139,23 +146,16 @@ public class DoacaoService {
                 .collect(Collectors.toList());
     }
 
-    public ImpactoDoadorResponse impactoDoador(Long doadorId, java.time.LocalDate inicio, java.time.LocalDate fim) {
+    public ImpactoDoadorResponse impactoDoador(Long doadorId) {
         List<Doacao> doacoes = doacaoRepository.findByDoadorIdOrderByCriadaEmDesc(doadorId).stream()
-                .filter(d -> noPeriodo(d.getCriadaEm(), inicio, fim))
                 .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
                 .collect(Collectors.toList());
         BigDecimal total = doacoes.stream().map(Doacao::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
         long campanhasApoiadas = doacoes.stream().map(d -> d.getCampanha().getId()).distinct().count();
         long voluntariadosConcluidos = inscricaoRepository.findByVoluntarioIdOrderByCriadaEmDesc(doadorId).stream()
-                .filter(i -> noPeriodo(i.getCriadaEm(), inicio, fim))
                 .filter(i -> StatusInscricao.CONCLUIDA.equals(i.getStatus().getNome()))
                 .count();
         return new ImpactoDoadorResponse(total, campanhasApoiadas, voluntariadosConcluidos);
     }
 
-    private boolean noPeriodo(java.time.LocalDateTime data, java.time.LocalDate inicio, java.time.LocalDate fim) {
-        if (data == null) return true;
-        java.time.LocalDate dia = data.toLocalDate();
-        return (inicio == null || !dia.isBefore(inicio)) && (fim == null || !dia.isAfter(fim));
-    }
 }

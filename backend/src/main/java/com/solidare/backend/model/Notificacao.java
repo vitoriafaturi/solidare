@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 public class Notificacao {
 
     public static final String CAT_VOLUNTARIADO = "VOLUNTARIADO";
+    public static final String CAT_CAMPANHAS = "CAMPANHAS";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,6 +43,9 @@ public class Notificacao {
 
     @Column(length = 12)
     private String vagaCodigo;
+
+    @Column(length = 12)
+    private String campanhaCodigo;
 
     @Builder.Default
     @Column(nullable = false)

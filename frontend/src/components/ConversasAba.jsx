@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listarConversas } from '../api/conversaApi';
+import { listarConversas, apagarConversa } from '../api/conversaApi';
 import { useAuth } from '../context/AuthContext';
 import ChatThread from './ChatThread';
 import ChatAvatar from './ChatAvatar';
-import { filtrarPorPeriodo } from './PeriodoFiltro';
+import ContadorMensagens from './ContadorMensagens';
 import { formatarHoraOuDia } from '../utils/format';
 
 function mesmoDia(a, b) {
@@ -30,7 +30,7 @@ function agruparPorData(conversas) {
   ].filter((g) => g.itens.length > 0);
 }
 
-export default function ConversasAba({ periodo }) {
+export default function ConversasAba() {
   const { usuario } = useAuth();
   const ehOng = usuario.tipo === 'ONG';
   const [conversas, setConversas] = useState([]);
@@ -47,19 +47,37 @@ export default function ConversasAba({ periodo }) {
       })
       .catch(() => setConversas([]))
       .finally(() => setCarregando(false));
+    // Mantém a lista (prévia e contadores) em dia enquanto a aba está aberta.
+    const timer = setInterval(() => {
+      listarConversas().then(setConversas).catch(() => {});
+    }, 15000);
+    return () => clearInterval(timer);
   }, []);
 
   const conversasFiltradas = useMemo(() => {
-    const doPeriodo = filtrarPorPeriodo(conversas, periodo, 'ultimaMensagemEm');
     const termo = busca.trim().toLowerCase();
-    if (!termo) return doPeriodo;
-    return doPeriodo.filter((c) => (ehOng ? c.doadorNome : c.ongNome)?.toLowerCase().includes(termo));
-  }, [conversas, busca, ehOng, periodo]);
+    if (!termo) return conversas;
+    return conversas.filter((c) => (ehOng ? c.doadorNome : c.ongNome)?.toLowerCase().includes(termo));
+  }, [conversas, busca, ehOng]);
 
   const grupos = useMemo(() => agruparPorData(conversasFiltradas), [conversasFiltradas]);
   const conversaSelecionada = conversas.find((c) => c.id === conversaSelecionadaId);
   const nomeSelecionada = conversaSelecionada && (ehOng ? conversaSelecionada.doadorNome : conversaSelecionada.ongNome);
   const fotoSelecionada = conversaSelecionada && (ehOng ? conversaSelecionada.doadorFotoUrl : conversaSelecionada.ongFotoUrl);
+
+  async function aoApagar() {
+    if (!conversaSelecionada) return;
+    if (!window.confirm(`Apagar a conversa com ${nomeSelecionada}? O histórico some só para você.`)) return;
+    try {
+      await apagarConversa(conversaSelecionada.id);
+      const restantes = conversas.filter((c) => c.id !== conversaSelecionada.id);
+      setConversas(restantes);
+      setConversaSelecionadaId(restantes[0]?.id ?? null);
+      setMostrarConversaMobile(false);
+    } catch (e) {
+      window.alert(e.message || 'Não foi possível apagar a conversa.');
+    }
+  }
 
   if (carregando) return <div className="page-loading">Carregando conversas...</div>;
 
@@ -106,7 +124,10 @@ export default function ConversasAba({ periodo }) {
                         <span className="chat-conversa-nome">{nome}</span>
                         <span className="chat-conversa-hora">{formatarHoraOuDia(c.ultimaMensagemEm)}</span>
                       </div>
-                      <span className="chat-conversa-preview">{c.ultimaMensagem || 'Sem mensagens ainda'}</span>
+                      <div className="chat-conversa-row">
+                        <span className="chat-conversa-preview">{c.ultimaMensagem || 'Sem mensagens ainda'}</span>
+                        {c.id !== conversaSelecionadaId && <ContadorMensagens total={c.naoLidas} />}
+                      </div>
                     </div>
                   </div>
                 );
@@ -134,6 +155,12 @@ export default function ConversasAba({ periodo }) {
               <ChatAvatar nome={nomeSelecionada} fotoUrl={fotoSelecionada} />
               <span className="chat-floating-nome">{nomeSelecionada}</span>
             </div>
+            <button type="button" className="chat-delete-btn" aria-label="Apagar conversa" title="Apagar conversa"
+              onClick={aoApagar}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" />
+              </svg>
+            </button>
           </div>
           <ChatThread conversaId={conversaSelecionada.id} contraparteNome={nomeSelecionada} contraparteFotoUrl={fotoSelecionada} />
         </div>

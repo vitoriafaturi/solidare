@@ -115,6 +115,12 @@ export default function DoacaoDetalheInline({ doacao, ehInstituicao, onAtualizad
               {' '}Ainda assim, confira os dados antes de aprovar.
             </div>
           )}
+          {doacao.verificacaoIaStatus !== 'PARECE_VALIDO' && doacao.verificacaoIaStatus !== 'SUSPEITO' && (
+            <div className="muted" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0, padding: 0 }}>
+              <strong>Análise automática indisponível:</strong> não foi possível verificar este comprovante.
+              Confira os dados com atenção antes de decidir.
+            </div>
+          )}
           {doacao.verificacaoIaStatus === 'SUSPEITO' && (
             <div className="alert alert-error" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>
               <strong>Análise automática:</strong> a imagem não parece um comprovante de pagamento típico, revise com atenção antes de decidir.

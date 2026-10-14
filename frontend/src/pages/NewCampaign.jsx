@@ -10,25 +10,59 @@ import { mascaraMoeda, moedaParaNumero } from '../utils/mascaras';
 
 const CATEGORIAS = ['Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação'];
 
-function CampoImagem({ label, dica, valor, onSelecionar, onErro, required }) {
-  async function aoEscolherArquivo(evento) {
-    const arquivo = evento.target.files?.[0];
+function IconeImagem({ qr }) {
+  return qr ? (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" />
+    </svg>
+  );
+}
+
+function CampoImagem({ titulo, dica, valor, onSelecionar, onErro, obrigatorio, qr }) {
+  const [arrastando, setArrastando] = useState(false);
+
+  async function processar(arquivo) {
     if (!arquivo) return;
     try {
-      const dataUrl = await arquivoParaImagemRedimensionada(arquivo);
-      onSelecionar(dataUrl);
+      onSelecionar(await arquivoParaImagemRedimensionada(arquivo));
     } catch (e) {
       onErro(e.message);
     }
   }
 
   return (
-    <div className="field">
-      <label>{label}</label>
-      {dica && <span className="field-hint" style={{ marginTop: 0, marginBottom: 8, fontWeight: 400 }}>{dica}</span>}
-      <input type="file" accept="image/*" required={required} onChange={aoEscolherArquivo} />
-      {valor && <img src={valor} alt="Pré-visualização" className="image-field-preview" />}
-    </div>
+    <label
+      className={`img-card${arrastando ? ' drag' : ''}`}
+      onDragOver={(e) => { e.preventDefault(); setArrastando(true); }}
+      onDragLeave={() => setArrastando(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setArrastando(false);
+        processar(e.dataTransfer.files?.[0]);
+      }}
+    >
+      <span className={`img-card-tag${obrigatorio ? ' required' : ''}`}>{obrigatorio ? 'Obrigatório' : 'Opcional'}</span>
+      {valor ? (
+        <img src={valor} alt="Pré-visualização" className="img-card-preview" />
+      ) : (
+        <span className="img-card-icon"><IconeImagem qr={qr} /></span>
+      )}
+      <strong>{titulo}</strong>
+      <p>
+        {dica}{' '}
+        <span className="browse">{valor ? 'Trocar imagem' : qr ? 'Enviar imagem' : 'Arraste ou escolha um arquivo'}</span>.
+      </p>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) => { processar(e.target.files?.[0]); e.target.value = ''; }}
+      />
+    </label>
   );
 }
 
@@ -83,7 +117,7 @@ export default function NewCampaign() {
   return (
     <div>
       <Header active="campanhas" />
-      <div className="section" style={{ maxWidth: 820, margin: '0 auto', paddingBottom: 60 }}>
+      <div className="section" style={{ maxWidth: 980, margin: '0 auto', paddingBottom: 60 }}>
         <div className="section-head">
           <h2>Nova campanha</h2>
         </div>
@@ -110,24 +144,33 @@ export default function NewCampaign() {
               </div>
             </div>
             <div className="field">
-              <label>Prazo para encerramento (opcional)</label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                Prazo para encerramento (opcional)
+                <span className="info-tip info-tip-inline" tabIndex={0}>
+                  <span className="info-tip-icon" aria-hidden="true">i</span>
+                  <span className="info-tip-bubble" role="tooltip">
+                    A campanha é encerrada automaticamente ao atingir a meta ou ao chegar na data do prazo, o que ocorrer primeiro. Doações pendentes ainda podem ser analisadas e somam ao total.
+                  </span>
+                </span>
+              </label>
               <input type="date" min={hojeMaisDias(1)} value={form.prazo} onChange={(e) => atualizarCampo('prazo', e.target.value)} />
             </div>
             <div className="field-row">
               <CampoImagem
-                label="Imagem da campanha (opcional)"
+                titulo="Imagem de capa"
                 dica="Aparece no card da campanha."
                 valor={form.imagemUrl}
                 onSelecionar={(dataUrl) => atualizarCampo('imagemUrl', dataUrl)}
                 onErro={aoErroImagem}
               />
               <CampoImagem
-                label="QR Code Pix da instituição"
+                titulo="QR Code Pix da instituição"
                 dica="QR Code fixo usado para receber as doações desta campanha."
                 valor={form.qrCodePixUrl}
                 onSelecionar={(dataUrl) => atualizarCampo('qrCodePixUrl', dataUrl)}
                 onErro={aoErroImagem}
-                required
+                obrigatorio
+                qr
               />
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>

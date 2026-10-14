@@ -33,12 +33,15 @@ public class CampanhaService {
     private final OngRepository ongRepository;
     private final CategoriaCampanhaRepository categoriaCampanhaRepository;
     private final StatusCampanhaRepository statusCampanhaRepository;
+    private final NotificacaoService notificacaoService;
 
     public CampanhaService(CampanhaRepository campanhaRepository, DoacaoRepository doacaoRepository,
                             AtualizacaoCampanhaRepository atualizacaoRepository,
                             DocumentoPrestacaoContasRepository documentoRepository,
                             OngRepository ongRepository, CategoriaCampanhaRepository categoriaCampanhaRepository,
-                            StatusCampanhaRepository statusCampanhaRepository) {
+                            StatusCampanhaRepository statusCampanhaRepository,
+                            NotificacaoService notificacaoService) {
+        this.notificacaoService = notificacaoService;
         this.campanhaRepository = campanhaRepository;
         this.doacaoRepository = doacaoRepository;
         this.atualizacaoRepository = atualizacaoRepository;
@@ -126,7 +129,9 @@ public class CampanhaService {
                 .texto(request.texto())
                 .imagemUrl(request.imagemUrl())
                 .build();
-        return AtualizacaoResponse.from(atualizacaoRepository.save(atualizacao));
+        AtualizacaoCampanha salva = atualizacaoRepository.save(atualizacao);
+        notificacaoService.campanhaPublicacao(campanha, doadoresConfirmados(campanha), false);
+        return AtualizacaoResponse.from(salva);
     }
 
     @Transactional
@@ -143,16 +148,37 @@ public class CampanhaService {
                 .data(request.data())
                 .imagemUrl(request.imagemUrl())
                 .build();
-        return DocumentoResponse.from(documentoRepository.save(documento));
+        DocumentoPrestacaoContas salvo = documentoRepository.save(documento);
+        notificacaoService.campanhaPublicacao(campanha, doadoresConfirmados(campanha), true);
+        return DocumentoResponse.from(salvo);
     }
 
     // Roda ao subir a aplicacao e todo dia logo apos a meia-noite.
+    // Campanhas com prazo vencido so encerram de fato quando nao ha doacoes pendentes de analise.
     @EventListener(ApplicationReadyEvent.class)
     @Scheduled(cron = "0 1 0 * * *")
     @Transactional
     public void encerrarCampanhasVencidas() {
         campanhaRepository.findByStatus_NomeAndPrazoBefore(StatusCampanha.ATIVA, LocalDate.now())
-                .forEach(this::encerrar);
+                .forEach(this::encerrarSeSemPendentes);
+    }
+
+    /**
+     * Encerra a campanha quando o prazo venceu ou a meta foi atingida e nao ha mais doacoes pendentes.
+     * Enquanto houver pendentes ela fica ativa, sem aceitar novas doacoes, aguardando a analise da instituicao.
+     */
+    @Transactional
+    public void encerrarSeSemPendentes(Campanha campanha) {
+        if (!StatusCampanha.ATIVA.equals(campanha.getStatus().getNome()) || !encerramentoDevido(campanha)) {
+            return;
+        }
+        if (doacaoRepository.countByCampanhaIdAndStatus_Nome(campanha.getId(), StatusDoacao.PENDENTE) == 0) {
+            encerrar(campanha);
+        } else if (metaAtingida(campanha)) {
+            notificacaoService.metaComPendentes(campanha);
+        } else {
+            notificacaoService.prazoComPendentes(campanha);
+        }
     }
 
     void encerrar(Campanha campanha) {
@@ -160,10 +186,29 @@ public class CampanhaService {
                 .orElseThrow(() -> new IllegalStateException("Status ENCERRADA não cadastrado"));
         campanha.setStatus(encerrada);
         campanha.setEncerradaEm(LocalDate.now());
+        notificacaoService.campanhaEncerrada(campanha);
     }
 
     static boolean prazoVencido(Campanha campanha) {
         return campanha.getPrazo() != null && campanha.getPrazo().isBefore(LocalDate.now());
+    }
+
+    static boolean metaAtingida(Campanha campanha) {
+        return campanha.getValorArrecadado() != null && campanha.getMetaValor() != null
+                && campanha.getValorArrecadado().compareTo(campanha.getMetaValor()) >= 0;
+    }
+
+    /** Prazo vencido ou meta atingida: a campanha nao aceita mais doacoes, mesmo que ainda tenha pendentes. */
+    static boolean encerramentoDevido(Campanha campanha) {
+        return prazoVencido(campanha) || metaAtingida(campanha);
+    }
+
+    private List<Usuario> doadoresConfirmados(Campanha campanha) {
+        return doacaoRepository.findByCampanhaIdOrderByCriadaEmDesc(campanha.getId()).stream()
+                .filter(d -> StatusDoacao.CONFIRMADA.equals(d.getStatus().getNome()))
+                .map(d -> d.getDoador().getUsuario())
+                .collect(Collectors.toMap(Usuario::getId, u -> u, (a, b) -> a, java.util.LinkedHashMap::new))
+                .values().stream().toList();
     }
 
     private int contarDoadores(Campanha campanha) {

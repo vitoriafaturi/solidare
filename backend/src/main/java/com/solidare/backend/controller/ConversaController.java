@@ -32,6 +32,11 @@ public class ConversaController {
         return conversaService.listarConversas(principal.getUsuario());
     }
 
+    @GetMapping("/nao-lidas")
+    public java.util.Map<String, Long> naoLidas(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return java.util.Map.of("total", conversaService.totalNaoLidas(principal.getUsuario()));
+    }
+
     @GetMapping("/com/{ongId}")
     public ConversaResponse obterOuCriarConversa(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                   @PathVariable Long ongId) {
@@ -42,6 +47,13 @@ public class ConversaController {
     public ConversaResponse obterOuCriarConversaComVoluntario(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                                @PathVariable Long doadorId) {
         return conversaService.obterOuCriarConversaComVoluntario(principal.getUsuario(), doadorId);
+    }
+
+    @DeleteMapping("/{conversaId}")
+    public ResponseEntity<Void> apagarConversa(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                               @PathVariable Long conversaId) {
+        conversaService.apagarConversa(principal.getUsuario(), conversaId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{conversaId}/mensagens")

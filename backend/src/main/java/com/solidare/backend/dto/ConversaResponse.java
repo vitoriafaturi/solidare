@@ -14,9 +14,14 @@ public record ConversaResponse(
         String ongNome,
         String ongFotoUrl,
         String ultimaMensagem,
-        LocalDateTime ultimaMensagemEm
+        LocalDateTime ultimaMensagemEm,
+        long naoLidas
 ) {
     public static ConversaResponse from(Conversa c, Mensagem ultima) {
+        return from(c, ultima, 0);
+    }
+
+    public static ConversaResponse from(Conversa c, Mensagem ultima, long naoLidas) {
         String preview = null;
         if (ultima != null) {
             preview = (ultima.getTexto() != null && !ultima.getTexto().isBlank())
@@ -28,7 +33,8 @@ public record ConversaResponse(
                 c.getDoador().getId(), c.getDoador().getUsuario().getNome(), c.getDoador().getUsuario().getFotoUrl(),
                 c.getOng().getId(), c.getOng().getUsuario().getNome(), c.getOng().getUsuario().getFotoUrl(),
                 preview,
-                ultima != null ? ultima.getEnviadaEm() : null
+                ultima != null ? ultima.getEnviadaEm() : null,
+                naoLidas
         );
     }
 }

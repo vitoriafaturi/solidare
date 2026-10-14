@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import { formatarMoeda } from '../utils/format';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { formatarMoeda, dataLocalIso } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 
 const CORES_THUMB = {
@@ -18,14 +18,20 @@ const CORES_BADGE = {
 
 export default function CampaignCard({ campanha }) {
   const percentual = Math.min(100, Math.round((campanha.valorArrecadado / campanha.metaValor) * 100));
-  const encerrada = campanha.status === 'ENCERRADA';
+  // Meta atingida ou prazo vencido bloqueiam doações mesmo enquanto há pendentes a analisar.
+  const prazoVencido = Boolean(campanha.prazo) && campanha.prazo < dataLocalIso();
+  const metaAtingida = Number(campanha.valorArrecadado) >= Number(campanha.metaValor);
+  const encerrada = campanha.status === 'ENCERRADA' || prazoVencido || metaAtingida;
+  const aguardandoAnalise = encerrada && campanha.status !== 'ENCERRADA';
   const { usuario } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   function aoApoiar() {
     const destino = `/campanhas/${campanha.codigo}`;
     if (usuario) {
-      navigate(destino);
+      // O detalhe usa voltarPara para retornar à mesma página/filtros da listagem de origem.
+      navigate(destino, { state: { voltarPara: location.pathname + location.search } });
     } else {
       navigate('/entrar', { state: { from: destino } });
     }
@@ -45,7 +51,7 @@ export default function CampaignCard({ campanha }) {
         <div className="muted" style={{ fontSize: 11, fontWeight: 600 }}>{campanha.ongNome}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <h3>{campanha.titulo}</h3>
-          {encerrada && <span className="status finalizada">Encerrada</span>}
+          {encerrada && <span className="status finalizada">{aguardandoAnalise ? 'Finalizando' : 'Encerrada'}</span>}
         </div>
         <div className="progress-wrap"><div className="progress-fill" style={{ width: `${percentual}%` }} /></div>
         <div className="figures">

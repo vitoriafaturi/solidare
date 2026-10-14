@@ -18,6 +18,10 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> 
     int marcarTodasComoLidas(@Param("usuarioId") Long usuarioId, @Param("categoria") String categoria);
 
     @Modifying
+    @Query("update Notificacao n set n.lida = true where n.id = :id and n.usuario.id = :usuarioId")
+    int marcarComoLida(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
+
+    @Modifying
     @Query("delete from Notificacao n where n.usuario.id = :usuarioId and n.categoria = :categoria")
     int limpar(@Param("usuarioId") Long usuarioId, @Param("categoria") String categoria);
 }

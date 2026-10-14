@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import CampaignCard from '../components/CampaignCard';
@@ -12,11 +12,21 @@ const POR_PAGINA = 9;
 export default function Campaigns() {
   const { usuario } = useAuth();
   const [campanhas, setCampanhas] = useState([]);
-  const [categoria, setCategoria] = useState('Todas');
-  const [busca, setBusca] = useState('');
-  const [termoBusca, setTermoBusca] = useState('');
-  const [pagina, setPagina] = useState(1);
+  // Filtros e página ficam na URL para que o "Voltar" do detalhe retorne exatamente à mesma listagem.
+  const [params, setParams] = useSearchParams();
+  const categoria = CATEGORIAS.includes(params.get('categoria')) ? params.get('categoria') : 'Todas';
+  const termoBusca = params.get('busca') || '';
+  const pagina = Math.max(1, Number(params.get('pagina')) || 1);
+  const [busca, setBusca] = useState(termoBusca);
   const [carregando, setCarregando] = useState(true);
+
+  function atualizarFiltros({ categoria: novaCategoria = categoria, busca: novaBusca = termoBusca, pagina: novaPagina = 1 }) {
+    const proximo = {};
+    if (novaCategoria !== 'Todas') proximo.categoria = novaCategoria;
+    if (novaBusca) proximo.busca = novaBusca;
+    if (novaPagina > 1) proximo.pagina = String(novaPagina);
+    setParams(proximo, { replace: true });
+  }
 
   useEffect(() => {
     setCarregando(true);
@@ -26,11 +36,9 @@ export default function Campaigns() {
       .finally(() => setCarregando(false));
   }, [categoria]);
 
-  useEffect(() => { setPagina(1); }, [categoria, termoBusca]);
-
   function aoBuscar(evento) {
     evento.preventDefault();
-    setTermoBusca(busca);
+    atualizarFiltros({ busca });
   }
 
   const campanhasFiltradas = campanhas.filter((c) =>
@@ -38,7 +46,8 @@ export default function Campaigns() {
   );
 
   const totalPaginas = Math.max(1, Math.ceil(campanhasFiltradas.length / POR_PAGINA));
-  const campanhasPagina = campanhasFiltradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const campanhasPagina = campanhasFiltradas.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA);
 
   return (
     <div>
@@ -56,7 +65,7 @@ export default function Campaigns() {
         </form>
         <div className="chips2">
           {CATEGORIAS.map((c) => (
-            <button key={c} className={categoria === c ? 'active' : ''} onClick={() => setCategoria(c)}>
+            <button key={c} className={categoria === c ? 'active' : ''} onClick={() => atualizarFiltros({ categoria: c })}>
               {c}
             </button>
           ))}
@@ -73,7 +82,7 @@ export default function Campaigns() {
         {!carregando && totalPaginas > 1 && (
           <div className="pagination">
             {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
-              <button key={p} className={p === pagina ? 'active' : ''} onClick={() => setPagina(p)}>{p}</button>
+              <button key={p} className={p === paginaAtual ? 'active' : ''} onClick={() => atualizarFiltros({ pagina: p })}>{p}</button>
             ))}
           </div>
         )}

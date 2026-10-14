@@ -33,4 +33,14 @@ public class Conversa {
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();
+
+    /** Ultimo momento em que cada lado abriu a conversa; mensagens da outra parte depois disso sao nao lidas. */
+    private LocalDateTime doadorLeuEm;
+
+    private LocalDateTime ongLeuEm;
+
+    /** Quando cada lado apagou a conversa: some da lista dele (ate chegar mensagem nova) e o historico anterior some. */
+    private LocalDateTime doadorApagouEm;
+
+    private LocalDateTime ongApagouEm;
 }

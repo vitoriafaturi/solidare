@@ -230,11 +230,16 @@ function DadosCadastroCard({ nomeLabel, documentoLabel, documentoValor, isInstit
       <div className="field"><label>{nomeLabel}</label><input value={usuario.nome} disabled /></div>
       {!isInstituicao && (
         <>
-          {campoCelular}
-          {campoEmail}
+          <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
+          <div className="field-row">
+            {campoEmail}
+            {campoCelular}
+          </div>
         </>
       )}
-      <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
+      {isInstituicao && (
+        <div className="field"><label>{documentoLabel}</label><input value={documentoValor || ''} disabled /></div>
+      )}
       {isInstituicao && (
         <>
           <div className="field-row field-row-cpf">

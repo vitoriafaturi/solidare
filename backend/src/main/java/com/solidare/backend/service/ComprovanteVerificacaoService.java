@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
@@ -28,6 +30,8 @@ public class ComprovanteVerificacaoService {
     public static final String STATUS_PARECE_VALIDO = "PARECE_VALIDO";
     public static final String STATUS_SUSPEITO = "SUSPEITO";
     public static final String STATUS_INDISPONIVEL = "INDISPONIVEL";
+
+    private static final int MAX_TENTATIVAS = 4;
 
     private static final Pattern DATA_URL = Pattern.compile("^data:(.+?);base64,(.+)$", Pattern.DOTALL);
 
@@ -60,6 +64,26 @@ public class ComprovanteVerificacaoService {
         }
     }
 
+    // O Gemini responde 503/429 em picos de demanda; essas falhas sao temporarias, entao tentamos de novo.
+    private String chamarComTentativas(Map<String, Object> corpo) throws InterruptedException {
+        for (int tentativa = 1; ; tentativa++) {
+            try {
+                return restClient.post()
+                        .uri("/v1beta/models/{modelo}:generateContent?key={apiKey}", modelo, apiKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(corpo)
+                        .retrieve()
+                        .body(String.class);
+            } catch (HttpServerErrorException | HttpClientErrorException.TooManyRequests e) {
+                if (tentativa >= MAX_TENTATIVAS) {
+                    throw e;
+                }
+                log.info("Gemini indisponivel (tentativa {}/{}), tentando novamente", tentativa, MAX_TENTATIVAS);
+                Thread.sleep(1500L * tentativa);
+            }
+        }
+    }
+
     public Resultado verificar(String comprovanteUrl) {
         if (apiKey == null || apiKey.isBlank()) {
             return Resultado.indisponivel();
@@ -82,12 +106,7 @@ public class ComprovanteVerificacaoService {
                     "generationConfig", Map.of("responseMimeType", "application/json")
             );
 
-            String resposta = restClient.post()
-                    .uri("/v1beta/models/{modelo}:generateContent?key={apiKey}", modelo, apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(corpo)
-                    .retrieve()
-                    .body(String.class);
+            String resposta = chamarComTentativas(corpo);
 
             JsonNode texto = objectMapper.readTree(resposta)
                     .path("candidates").path(0).path("content").path("parts").path(0).path("text");

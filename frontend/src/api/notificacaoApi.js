@@ -15,3 +15,7 @@ export function marcarNotificacoesComoLidas(categoria = 'VOLUNTARIADO') {
 export function limparNotificacoes(categoria = 'VOLUNTARIADO') {
   return apiClient.delete('/notificacoes', { params: { categoria } });
 }
+
+export function marcarNotificacaoComoLida(id) {
+  return apiClient.patch(`/notificacoes/${id}/lida`);
+}

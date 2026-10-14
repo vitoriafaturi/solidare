@@ -23,10 +23,8 @@ public class DashboardController {
     }
 
     @GetMapping
-    public DashboardStatsResponse estatisticas(@AuthenticationPrincipal UsuarioPrincipal principal,
-                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
-                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
-        return dashboardService.estatisticas(principal.getUsuario(), inicio, fim);
+    public DashboardStatsResponse estatisticas(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return dashboardService.estatisticas(principal.getUsuario());
     }
 
     @GetMapping("/publico")

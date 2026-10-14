@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
-import PeriodoFiltro, { periodoInicial, filtrarPorPeriodo } from '../components/PeriodoFiltro';
 import SupportButton from '../components/SupportButton';
 import DadosCadastroAba from '../components/DadosCadastroAba';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 import ConversasAba from '../components/ConversasAba';
+import ContadorMensagens from '../components/ContadorMensagens';
+import useMensagensNaoLidas from '../hooks/useMensagensNaoLidas';
 import { useAuth } from '../context/AuthContext';
 import { minhasDoacoes, meuImpacto } from '../api/doacaoApi';
 import { minhasInscricoes, listarAvaliacoesDoVoluntario } from '../api/voluntariadoApi';
@@ -13,11 +14,14 @@ import { formatarMoeda, formatarData, formatarDataHora, formatarDataCompleta, ro
 import DoacaoDetalheInline from '../components/DoacaoDetalheInline';
 import { Estrelas, ResumoNotas } from '../components/AvaliacoesInstituicao';
 
+const DOACOES_POR_PAGINA = 8;
+const INSCRICOES_POR_PAGINA = 8;
+
 export default function Profile() {
   const { usuario } = useAuth();
   const location = useLocation();
   const [aba, setAba] = useState(location.state?.aba || 'painel');
-  const [periodo, setPeriodo] = useState(periodoInicial);
+  const mensagensNaoLidas = useMensagensNaoLidas();
 
   // Notificacoes do sino navegam para ca indicando a aba (e a vaga) a destacar.
   useEffect(() => {
@@ -35,20 +39,17 @@ export default function Profile() {
           <a className={aba === 'painel' ? 'active' : ''} onClick={() => setAba('painel')}> Painel</a>
           <a className={aba === 'doacoes' ? 'active' : ''} onClick={() => setAba('doacoes')}> Doações</a>
           <a className={aba === 'voluntariado' ? 'active' : ''} onClick={() => setAba('voluntariado')}> Voluntariado</a>
-          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens<ContadorMensagens total={mensagensNaoLidas} /></a>
           <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
           <div className="dash-top">
             <h2>Olá, {usuario.nome}</h2>
-            {aba !== 'dados' && (
-              <PeriodoFiltro valor={periodo} onChange={setPeriodo} />
-            )}
           </div>
-          {aba === 'painel' && <PainelDoadorAba periodo={periodo} />}
-          {aba === 'doacoes' && <DoacoesAba periodo={periodo} />}
-          {aba === 'voluntariado' && <VoluntariadoAba periodo={periodo} destaque={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
-          {aba === 'mensagens' && <ConversasAba periodo={periodo} />}
+          {aba === 'painel' && <PainelDoadorAba />}
+          {aba === 'doacoes' && <DoacoesAba />}
+          {aba === 'voluntariado' && <VoluntariadoAba destaque={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
+          {aba === 'mensagens' && <ConversasAba />}
           {aba === 'dados' && <DadosCadastroAba nomeLabel="Nome completo" documentoLabel="CPF" documentoValor={usuario.cpf} />}
         </div>
       </div>
@@ -57,18 +58,18 @@ export default function Profile() {
   );
 }
 
-function PainelDoadorAba({ periodo }) {
+function PainelDoadorAba() {
   const [impacto, setImpacto] = useState(null);
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
     setCarregando(true);
-    Promise.all([meuImpacto(periodo.inicio, periodo.fim), minhasDoacoes()])
-      .then(([i, d]) => { setImpacto(i); setDoacoes(filtrarPorPeriodo(d, periodo)); })
+    Promise.all([meuImpacto(), minhasDoacoes()])
+      .then(([i, d]) => { setImpacto(i); setDoacoes(d); })
       .catch(() => { setImpacto(null); setDoacoes([]); })
       .finally(() => setCarregando(false));
-  }, [periodo.inicio, periodo.fim]);
+  }, []);
 
   if (carregando) return <div className="page-loading">Carregando painel...</div>;
 
@@ -110,24 +111,29 @@ function PainelDoadorAba({ periodo }) {
   );
 }
 
-function DoacoesAba({ periodo }) {
+function DoacoesAba() {
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [expandidaId, setExpandidaId] = useState(null);
+  const [pagina, setPagina] = useState(1);
 
   function carregar() {
     setCarregando(true);
-    minhasDoacoes().then((d) => setDoacoes(filtrarPorPeriodo(d, periodo))).catch(() => setDoacoes([])).finally(() => setCarregando(false));
+    minhasDoacoes().then((d) => setDoacoes(d)).catch(() => setDoacoes([])).finally(() => setCarregando(false));
   }
 
-  useEffect(() => { carregar(); }, [periodo.inicio, periodo.fim]);
+  useEffect(() => { setPagina(1); carregar(); }, []);
+
+  const totalPaginas = Math.max(1, Math.ceil(doacoes.length / DOACOES_POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const doacoesPagina = doacoes.slice((paginaAtual - 1) * DOACOES_POR_PAGINA, paginaAtual * DOACOES_POR_PAGINA);
 
   return (
     <div className="card" style={{ padding: 22 }}>
       <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas doações</h3>
       {carregando && <div className="page-loading">Carregando...</div>}
       {!carregando && doacoes.length === 0 && <p className="muted">Você ainda não fez nenhuma doação.</p>}
-      {!carregando && doacoes.map((d) => {
+      {!carregando && doacoesPagina.map((d) => {
         const rotulo = rotuloStatusDoacao(d.status);
         const expandida = expandidaId === d.id;
         return (
@@ -146,32 +152,54 @@ function DoacoesAba({ periodo }) {
           </div>
         );
       })}
+      {!carregando && totalPaginas > 1 && (
+        <div className="pagination table-pagination">
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
+            <button key={p} type="button" className={p === paginaAtual ? 'active' : ''}
+              aria-label={`Página ${p}`} aria-current={p === paginaAtual ? 'page' : undefined}
+              onClick={() => { setPagina(p); setExpandidaId(null); }}>{p}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function VoluntariadoAba({ periodo, destaque }) {
+function VoluntariadoAba({ destaque }) {
   const { usuario } = useAuth();
   const [inscricoes, setInscricoes] = useState([]);
   const [reputacao, setReputacao] = useState({ media: null, total: 0, avaliacoes: [] });
   const [carregando, setCarregando] = useState(true);
   const [expandidaId, setExpandidaId] = useState(null);
+  const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
+    setPagina(1);
     Promise.all([
-      minhasInscricoes().then((l) => setInscricoes(filtrarPorPeriodo(l, periodo))).catch(() => setInscricoes([])),
+      minhasInscricoes().then((l) => setInscricoes(l)).catch(() => setInscricoes([])),
       listarAvaliacoesDoVoluntario(usuario.id).then((r) => {
-        const avaliacoes = filtrarPorPeriodo(r.avaliacoes, periodo);
+        const avaliacoes = r.avaliacoes;
         const media = avaliacoes.length ? avaliacoes.reduce((t, a) => t + a.nota, 0) / avaliacoes.length : null;
         setReputacao({ media, total: avaliacoes.length, avaliacoes });
       }).catch(() => setReputacao({ media: null, total: 0, avaliacoes: [] })),
     ]).finally(() => setCarregando(false));
-  }, [usuario.id, periodo.inicio, periodo.fim]);
+  }, [usuario.id]);
+
+  const totalPaginas = Math.max(1, Math.ceil(inscricoes.length / INSCRICOES_POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inscricoesPagina = inscricoes.slice((paginaAtual - 1) * INSCRICOES_POR_PAGINA, paginaAtual * INSCRICOES_POR_PAGINA);
+
+  // Vindo de uma notificacao, abre a pagina em que a inscricao destacada esta.
+  useEffect(() => {
+    if (carregando || !destaque) return;
+    const indice = inscricoes.findIndex((i) => i.vagaCodigo === destaque.codigo);
+    if (indice >= 0) setPagina(Math.floor(indice / INSCRICOES_POR_PAGINA) + 1);
+  }, [carregando, destaque?.codigo, destaque?.chave]);
 
   useEffect(() => {
     if (carregando || !destaque) return;
     document.getElementById(`inscricao-${destaque.codigo}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [carregando, destaque?.codigo, destaque?.chave]);
+  }, [carregando, destaque?.codigo, destaque?.chave, paginaAtual]);
 
   const notas = reputacao.avaliacoes.map((a) => ({ nota: a.nota }));
 
@@ -214,7 +242,7 @@ function VoluntariadoAba({ periodo, destaque }) {
         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginBottom: 18 }}>Minhas inscrições</h3>
         {carregando && <div className="page-loading">Carregando...</div>}
         {!carregando && inscricoes.length === 0 && <p className="muted">Você ainda não se inscreveu em nenhuma vaga.</p>}
-        {!carregando && inscricoes.map((i) => {
+        {!carregando && inscricoesPagina.map((i) => {
           const rotulo = rotuloStatusInscricao(i.status);
           return (
             <div
@@ -265,6 +293,15 @@ function VoluntariadoAba({ periodo, destaque }) {
             </div>
           );
         })}
+        {!carregando && totalPaginas > 1 && (
+          <div className="pagination table-pagination">
+            {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
+              <button key={p} type="button" className={p === paginaAtual ? 'active' : ''}
+                aria-label={`Página ${p}`} aria-current={p === paginaAtual ? 'page' : undefined}
+                onClick={() => { setPagina(p); setExpandidaId(null); }}>{p}</button>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
