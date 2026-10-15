@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img src="docs/logo-light.svg" alt="Solidare" width="380">
-</picture>
+<img src="docs/logo.svg" alt="Solidare" width="380">
 
 **Doações e voluntariado com transparência em todas as etapas**
 
