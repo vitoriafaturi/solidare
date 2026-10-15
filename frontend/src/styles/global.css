@@ -1214,3 +1214,21 @@ td{border-top:1px solid var(--line);}
   .chart-scroll-inner{min-width:560px;}
   .bars-valued .bar-col,.bar-axis .bar-lbl{min-width:0;}
 }
+
+/* ============ LISTAGENS (campanhas / voluntariado / instituicoes) no celular ============ */
+@media (max-width:640px){
+  .vol-head{padding:20px 16px 0;}
+  .section{padding:20px 16px 0;}
+  .vol-body{padding:16px 16px 32px;}
+  .campaign-grid,.vol-grid{grid-template-columns:minmax(0,1fr);gap:16px;}
+  .search-row{margin:14px 0 12px;}
+  .search-row input{min-width:0;}
+  /* categorias numa unica linha rolavel em vez de ocupar varias linhas */
+  .chips2{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .chips2::-webkit-scrollbar{display:none;}
+  .chips2 button{flex:0 0 auto;white-space:nowrap;padding:8px 14px;}
+  .campaign-card .body{padding:16px;}
+  .campaign-card .figures{flex-wrap:wrap;gap:4px 12px;}
+  .campaign-card h3{overflow-wrap:anywhere;}
+}
