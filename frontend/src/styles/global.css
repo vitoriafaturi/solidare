@@ -1181,3 +1181,17 @@ td{border-top:1px solid var(--line);}
   display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .chat-delete-btn:hover{background:var(--bg);color:var(--blush-darker);}
 .chat-delete-btn svg{width:18px;height:18px;}
+
+/* ============ MINHA CONTA / PAINEL no celular ============ */
+.dash-top h2{overflow-wrap:anywhere;min-width:0;}
+@media (max-width:640px){
+  .dash-main{padding:18px 14px 28px;}
+  .dash-top{margin-bottom:16px;}
+  .dash-top h2{font-size:18px;}
+  .dash-main .card{max-width:100%;}
+  .my-item{flex-wrap:wrap;align-items:flex-start;gap:8px 10px;}
+  .my-item > span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;}
+  .my-item > div{flex-wrap:wrap;}
+  .doacao-detalhe{padding:14px;}
+  .pagination{flex-wrap:wrap;justify-content:center;}
+}

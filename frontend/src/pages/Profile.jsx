@@ -22,6 +22,12 @@ export default function Profile() {
   const location = useLocation();
   const [aba, setAba] = useState(location.state?.aba || 'doacoes');
   const mensagensNaoLidas = useMensagensNaoLidas();
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  function selecionarAba(valor) {
+    setAba(valor);
+    setMenuAberto(false);
+  }
 
   // Notificacoes do sino navegam para ca indicando a aba (e a vaga) a destacar.
   useEffect(() => {
@@ -32,18 +38,24 @@ export default function Profile() {
     <div>
       <Header active="perfil" />
       <div className="dash">
-        <aside className="dash-side">
+        {menuAberto && <div className="dash-side-backdrop" onClick={() => setMenuAberto(false)} />}
+        <aside className={`dash-side${menuAberto ? ' open' : ''}`}>
+          <button type="button" className="dash-side-close" aria-label="Fechar menu" onClick={() => setMenuAberto(false)}>✕</button>
           <ProfilePhotoUpload />
           <div className="dash-profile-nome">{usuario.nome}</div>
           {usuario.cpf && <div className="dash-profile-doc">{usuario.cpf}</div>}
-          <a className={aba === 'doacoes' ? 'active' : ''} onClick={() => setAba('doacoes')}> Doações</a>
-          <a className={aba === 'voluntariado' ? 'active' : ''} onClick={() => setAba('voluntariado')}> Voluntariado</a>
-          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => setAba('mensagens')}> Mensagens<ContadorMensagens total={mensagensNaoLidas} /></a>
-          <a className={aba === 'dados' ? 'active' : ''} onClick={() => setAba('dados')}> Meus dados</a>
+          <a className={aba === 'doacoes' ? 'active' : ''} onClick={() => selecionarAba('doacoes')}> Doações</a>
+          <a className={aba === 'voluntariado' ? 'active' : ''} onClick={() => selecionarAba('voluntariado')}> Voluntariado</a>
+          <a className={aba === 'mensagens' ? 'active' : ''} onClick={() => selecionarAba('mensagens')}> Mensagens<ContadorMensagens total={mensagensNaoLidas} /></a>
+          <a className={aba === 'dados' ? 'active' : ''} onClick={() => selecionarAba('dados')}> Meus dados</a>
         </aside>
         <div className="dash-main">
           <div className="dash-top">
-            <h2>Olá, {usuario.nome}</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button type="button" className="dash-menu-btn" aria-label="Abrir menu" aria-expanded={menuAberto}
+                onClick={() => setMenuAberto(true)}>☰</button>
+              <h2>Olá, {usuario.nome}</h2>
+            </div>
           </div>
           {aba === 'doacoes' && <DoacoesAba />}
           {aba === 'voluntariado' && <VoluntariadoAba destaque={location.state?.vagaCodigo ? { codigo: location.state.vagaCodigo, chave: location.key } : null} />}
