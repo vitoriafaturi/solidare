@@ -1,4 +1,5 @@
 -- Notificacoes "limpas" ficam ocultas (e nao sao apagadas) para as rotinas por prazo nao as recriarem.
+-- Idempotente: bancos baselinados em V1 podem ja ter a coluna/indice (o V1 reflete o banco local).
 
 SET @existe := (SELECT COUNT(*) FROM information_schema.COLUMNS
                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notificacoes' AND COLUMN_NAME = 'oculta');
