@@ -12,7 +12,6 @@ import Profile from './pages/Profile';
 import About from './pages/About';
 import Institutions from './pages/Institutions';
 import InstitutionDetail from './pages/InstitutionDetail';
-import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -59,7 +58,6 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

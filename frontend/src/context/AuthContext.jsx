@@ -68,7 +68,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const atualizarSenha = useCallback(async (payload) => {
-    const usuarioAtualizado = await authApi.atualizarSenha(payload);
+    // A troca de senha invalida o token anterior: o backend devolve um token novo junto com o usuario.
+    const { token, usuario: usuarioAtualizado } = await authApi.atualizarSenha(payload);
+    localStorage.setItem('solidare_token', token);
+    setUsuario(usuarioAtualizado);
+    return usuarioAtualizado;
+  }, []);
+
+  const atualizarPerguntaSeguranca = useCallback(async (payload) => {
+    const usuarioAtualizado = await authApi.atualizarPerguntaSeguranca(payload);
     setUsuario(usuarioAtualizado);
     return usuarioAtualizado;
   }, []);
@@ -80,8 +88,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarInstituicao }),
-    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarInstituicao]
+    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarPerguntaSeguranca, atualizarInstituicao }),
+    [usuario, carregando, entrar, cadastrar, sair, atualizarFoto, atualizarContato, atualizarEndereco, atualizarSenha, atualizarPerguntaSeguranca, atualizarInstituicao]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

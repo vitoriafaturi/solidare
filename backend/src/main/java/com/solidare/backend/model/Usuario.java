@@ -61,6 +61,11 @@ public class Usuario {
     @Column(columnDefinition = "LONGTEXT")
     private String fotoUrl;
 
+    @Column(length = 200)
+    private String perguntaSeguranca;
+
+    private String respostaSegurancaHash;
+
     @Builder.Default
     private boolean verificado = false;
 

@@ -5,6 +5,17 @@ import { dataLocalIso } from '../utils/format';
 import { mascaraCelular, mascaraCep, mascaraUf } from '../utils/mascaras';
 import ConfirmPopup from './ConfirmPopup';
 
+const PERGUNTAS_SEGURANCA = [
+  'Qual era o nome do seu primeiro animal de estimação?',
+  'Qual é o nome de solteira da sua mãe?',
+  'Em que cidade você nasceu?',
+  'Qual era o nome da sua primeira escola?',
+  'Qual é o nome do seu melhor amigo de infância?',
+  'Qual era o modelo do seu primeiro carro?',
+  'Qual é o seu filme favorito?',
+  'Qual é o nome da rua onde você cresceu?',
+];
+
 function CardTitulo({ children }) {
   return (
     <h3 className="card-titulo">
@@ -14,7 +25,7 @@ function CardTitulo({ children }) {
 }
 
 export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoValor, isInstituicao }) {
-  const { usuario, atualizarEndereco, atualizarSenha } = useAuth();
+  const { usuario, atualizarEndereco, atualizarSenha, atualizarPerguntaSeguranca } = useAuth();
 
   const [endereco, setEndereco] = useState({
     cep: usuario.cep || '', endereco: usuario.endereco || '', bairro: usuario.bairro || '',
@@ -23,12 +34,64 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
   });
   const [salvandoEndereco, setSalvandoEndereco] = useState(false);
   const [popupEndereco, setPopupEndereco] = useState(null);
+  const [buscandoCep, setBuscandoCep] = useState(false);
 
   const [senhaAtual, setSenhaAtual] = useState('');
   const [senha, setSenha] = useState('');
   const [confirmacaoSenha, setConfirmacaoSenha] = useState('');
   const [salvandoSenha, setSalvandoSenha] = useState(false);
   const [popupSenha, setPopupSenha] = useState(null);
+  const [pergunta, setPergunta] = useState(usuario.perguntaSeguranca || '');
+  const [resposta, setResposta] = useState('');
+  const [salvandoPergunta, setSalvandoPergunta] = useState(false);
+
+  // Ao completar o CEP, preenche rua, bairro, cidade e estado pela BrasilAPI (numero e complemento continuam manuais).
+  async function aoAlterarCep(valor) {
+    const cep = mascaraCep(valor);
+    atualizarCampoEndereco('cep', cep);
+    const digitos = cep.replace(/\D/g, '');
+    if (digitos.length !== 8) return;
+
+    setBuscandoCep(true);
+    try {
+      const resposta = await fetch(`https://brasilapi.com.br/api/cep/v1/${digitos}`);
+      if (!resposta.ok) throw new Error('CEP nao encontrado');
+      const dados = await resposta.json();
+      setEndereco((atual) => atual.cep.replace(/\D/g, '') !== digitos ? atual : {
+        ...atual,
+        endereco: dados.street || atual.endereco,
+        bairro: dados.neighborhood || atual.bairro,
+        cidade: dados.city || atual.cidade,
+        estado: dados.state || atual.estado,
+      });
+    } catch {
+      setPopupEndereco({ tipo: 'erro', mensagem: 'CEP não encontrado. Preencha o endereço manualmente.' });
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
+
+  async function aoSalvarPergunta() {
+    if (!senhaAtual) {
+      setPopupSenha({ tipo: 'erro', mensagem: 'Informe a senha atual para salvar a pergunta de segurança.' });
+      return;
+    }
+    if (!pergunta || !resposta.trim()) {
+      setPopupSenha({ tipo: 'erro', mensagem: 'Escolha uma pergunta e preencha a resposta.' });
+      return;
+    }
+    setSalvandoPergunta(true);
+    try {
+      await atualizarPerguntaSeguranca({ senhaAtual, pergunta, resposta });
+      setPopupSenha({ tipo: 'sucesso', mensagem: 'Pergunta de segurança atualizada com sucesso.' });
+      setSenhaAtual('');
+      setResposta('');
+    } catch (e) {
+      setPopupSenha({ tipo: 'erro', mensagem: e.message });
+    } finally {
+      setSalvandoPergunta(false);
+    }
+  }
 
   function atualizarCampoEndereco(campo, valor) {
     setEndereco((atual) => ({ ...atual, [campo]: valor }));
@@ -84,7 +147,8 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
       <div className="field-row">
         <div className="field">
           <label>CEP</label>
-          <input value={endereco.cep} onChange={(e) => atualizarCampoEndereco('cep', mascaraCep(e.target.value))} placeholder="00000-000" inputMode="numeric" />
+          <input value={endereco.cep} onChange={(e) => aoAlterarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
+          {buscandoCep && <span className="field-hint">Buscando endereço...</span>}
         </div>
         <div className="field">
           <label>Endereço</label>
@@ -141,9 +205,27 @@ export default function DadosCadastroAba({ nomeLabel, documentoLabel, documentoV
           <input type="password" value={confirmacaoSenha} onChange={(e) => setConfirmacaoSenha(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" />
         </div>
       </div>
-      <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
-        {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
-      </button>
+      <div className="field-row pergunta-row">
+        <div className="field">
+          <label>Pergunta de segurança (recuperação de senha)</label>
+          <select value={pergunta} onChange={(e) => setPergunta(e.target.value)}>
+            <option value="">Selecione uma pergunta</option>
+            {PERGUNTAS_SEGURANCA.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label>Resposta</label>
+          <input type="text" value={resposta} onChange={(e) => setResposta(e.target.value)} placeholder={usuario.perguntaSeguranca ? 'Informe para redefinir a resposta' : 'Sua resposta'} maxLength={100} autoComplete="off" />
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button className="btn btn-blush btn-sm" type="submit" disabled={salvandoSenha}>
+          {salvandoSenha ? 'Salvando...' : 'Alterar senha'}
+        </button>
+        <button className="btn btn-line btn-sm" type="button" disabled={salvandoPergunta} onClick={aoSalvarPergunta}>
+          {salvandoPergunta ? 'Salvando...' : 'Salvar pergunta de segurança'}
+        </button>
+      </div>
     </form>
   );
 

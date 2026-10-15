@@ -9,8 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> {
-    Page<Notificacao> findByUsuarioIdAndCategoriaOrderByCriadaEmDescIdDesc(Long usuarioId, String categoria, Pageable pageable);
-    long countByUsuarioIdAndCategoriaAndLidaFalse(Long usuarioId, String categoria);
+    Page<Notificacao> findByUsuarioIdAndCategoriaAndOcultaFalseOrderByCriadaEmDescIdDesc(Long usuarioId, String categoria, Pageable pageable);
+    long countByUsuarioIdAndCategoriaAndLidaFalseAndOcultaFalse(Long usuarioId, String categoria);
     boolean existsByUsuarioIdAndTipoAndReferenciaId(Long usuarioId, String tipo, Long referenciaId);
 
     @Modifying
@@ -22,6 +22,6 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> 
     int marcarComoLida(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
 
     @Modifying
-    @Query("delete from Notificacao n where n.usuario.id = :usuarioId and n.categoria = :categoria")
+    @Query("update Notificacao n set n.oculta = true, n.lida = true where n.usuario.id = :usuarioId and n.categoria = :categoria and n.oculta = false")
     int limpar(@Param("usuarioId") Long usuarioId, @Param("categoria") String categoria);
 }

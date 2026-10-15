@@ -59,17 +59,17 @@ public class NotificacaoService {
 
     @Transactional(readOnly = true)
     public NotificacaoPaginaResponse listar(Long usuarioId, String categoria, int pagina, int tamanho) {
-        Page<Notificacao> page = repository.findByUsuarioIdAndCategoriaOrderByCriadaEmDescIdDesc(
+        Page<Notificacao> page = repository.findByUsuarioIdAndCategoriaAndOcultaFalseOrderByCriadaEmDescIdDesc(
                 usuarioId, categoria, PageRequest.of(Math.max(pagina, 0), Math.min(Math.max(tamanho, 1), 50)));
         return new NotificacaoPaginaResponse(
                 page.getContent().stream().map(NotificacaoService::toResponse).toList(),
                 page.getNumber(), page.getTotalPages(), page.getTotalElements(),
-                repository.countByUsuarioIdAndCategoriaAndLidaFalse(usuarioId, Notificacao.CAT_VOLUNTARIADO));
+                repository.countByUsuarioIdAndCategoriaAndLidaFalseAndOcultaFalse(usuarioId, Notificacao.CAT_VOLUNTARIADO));
     }
 
     @Transactional(readOnly = true)
     public long naoLidas(Long usuarioId, String categoria) {
-        return repository.countByUsuarioIdAndCategoriaAndLidaFalse(usuarioId, categoria);
+        return repository.countByUsuarioIdAndCategoriaAndLidaFalseAndOcultaFalse(usuarioId, categoria);
     }
 
     @Transactional

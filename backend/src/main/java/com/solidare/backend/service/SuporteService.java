@@ -54,7 +54,7 @@ public class SuporteService {
             throw new BusinessException("O suporte por e-mail está indisponível no momento. Tente novamente mais tarde.");
         }
         limitador.registrar("suporte:" + ip, MAX_ENVIOS_POR_JANELA, JANELA,
-                "Voce enviou muitas solicitacoes seguidas. Aguarde alguns minutos e tente novamente.");
+                "Você enviou muitas solicitações seguidas. Aguarde alguns minutos e tente novamente.");
         // Teto geral, para que um ataque vindo de muitos IPs nao esgote a cota de envio da conta do Gmail.
         limitador.registrar("suporte:geral", 100, Duration.ofHours(1),
                 "O suporte recebeu muitas solicitacoes agora. Tente novamente mais tarde.");
@@ -70,7 +70,7 @@ public class SuporteService {
             mailSender.send(mensagem);
         } catch (MailException e) {
             log.error("Falha ao enviar e-mail de suporte", e);
-            throw new BusinessException("Nao foi possivel enviar sua solicitacao agora. Tente novamente em instantes.");
+            throw new BusinessException("Não foi possível enviar sua solicitação agora. Tente novamente em instantes.");
         }
     }
 

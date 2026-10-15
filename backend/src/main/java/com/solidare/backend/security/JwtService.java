@@ -19,6 +19,8 @@ public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
     private static final int TAMANHO_MINIMO_CHAVE = 32;
+    // Impressao digital do hash da senha: trocar a senha invalida todos os tokens emitidos antes.
+    private static final String CLAIM_SENHA = "pv";
 
     private final SecretKey key;
     private final long expirationMs;
@@ -50,6 +52,7 @@ public class JwtService {
         Date expiracao = new Date(agora.getTime() + expirationMs);
         return Jwts.builder()
                 .subject(userDetails.getUsername())
+                .claim(CLAIM_SENHA, impressaoSenha(userDetails))
                 .issuedAt(agora)
                 .expiration(expiracao)
                 .signWith(key)
@@ -62,11 +65,20 @@ public class JwtService {
 
     public boolean tokenValido(String token, UserDetails userDetails) {
         String email = extrairEmail(token);
-        return email.equals(userDetails.getUsername()) && !tokenExpirado(token);
+        Claims claims = parseClaims(token);
+        return email.equals(userDetails.getUsername())
+                && !claims.getExpiration().before(new Date())
+                && impressaoSenha(userDetails).equals(claims.get(CLAIM_SENHA, String.class));
     }
 
-    private boolean tokenExpirado(String token) {
-        return parseClaims(token).getExpiration().before(new Date());
+    private static String impressaoSenha(UserDetails userDetails) {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(String.valueOf(userDetails.getPassword()).getBytes(StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash, 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private Claims parseClaims(String token) {

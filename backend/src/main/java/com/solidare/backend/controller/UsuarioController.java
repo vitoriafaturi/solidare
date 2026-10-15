@@ -5,6 +5,7 @@ import com.solidare.backend.dto.ContatoUpdateRequest;
 import com.solidare.backend.dto.EnderecoUpdateRequest;
 import com.solidare.backend.dto.FotoUpdateRequest;
 import com.solidare.backend.dto.InstituicaoInfoUpdateRequest;
+import com.solidare.backend.dto.PerguntaSegurancaRequest;
 import com.solidare.backend.dto.SenhaUpdateRequest;
 import com.solidare.backend.dto.UsuarioResponse;
 import com.solidare.backend.exception.BusinessException;
@@ -125,7 +126,7 @@ public class UsuarioController {
 
     @PatchMapping("/me/senha")
     @Transactional
-    public UsuarioResponse atualizarSenha(@AuthenticationPrincipal UsuarioPrincipal principal,
+    public AuthResponse atualizarSenha(@AuthenticationPrincipal UsuarioPrincipal principal,
                                            @Valid @RequestBody SenhaUpdateRequest request) {
         if (!request.senha().equals(request.confirmacaoSenha())) {
             throw new BusinessException("As senhas não coincidem");
@@ -138,6 +139,24 @@ public class UsuarioController {
             throw new BusinessException("A senha atual está incorreta");
         }
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
+        usuario = usuarioRepository.save(usuario);
+        // O token antigo deixa de valer com a senha nova: devolve um token novo para esta sessao continuar.
+        return new AuthResponse(jwtService.gerarToken(new UsuarioPrincipal(usuario)), toResponse(usuario));
+    }
+
+    @PatchMapping("/me/pergunta-seguranca")
+    @Transactional
+    public UsuarioResponse atualizarPerguntaSeguranca(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                       @Valid @RequestBody PerguntaSegurancaRequest request) {
+        Usuario usuario = usuarioAtual(principal);
+        limitador.registrar("senha:" + usuario.getId(), 5, Duration.ofMinutes(15),
+                "Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+        if (!passwordEncoder.matches(request.senhaAtual(), usuario.getSenhaHash())) {
+            throw new BusinessException("A senha atual está incorreta");
+        }
+        usuario.setPerguntaSeguranca(request.pergunta().trim());
+        // A resposta e normalizada (sem caixa/espacos extras) e guardada apenas como hash.
+        usuario.setRespostaSegurancaHash(passwordEncoder.encode(request.resposta().trim().toLowerCase()));
         return toResponse(usuarioRepository.save(usuario));
     }
 

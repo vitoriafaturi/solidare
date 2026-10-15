@@ -34,7 +34,7 @@ public class Ong {
     @Column(unique = true, length = 12)
     private String codigo;
 
-    @Column(nullable = false, length = 18)
+    @Column(nullable = false, unique = true, length = 18)
     private String cnpj;
 
     @Column(nullable = false, length = 150)

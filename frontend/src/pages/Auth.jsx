@@ -4,6 +4,112 @@ import LogoMark from '../components/Logo';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { mascaraCelular, mascaraCep, mascaraCnpj, mascaraCpf, mascaraUf } from '../utils/mascaras';
+import { buscarPerguntaRecuperacao, redefinirSenha } from '../api/authApi';
+
+// Recuperacao de senha em duas etapas: 1) e-mail -> mostra a pergunta de seguranca; 2) resposta + nova senha.
+function RecuperarSenha({ emailInicial, onVoltar }) {
+  const [etapa, setEtapa] = useState(1);
+  const [email, setEmail] = useState(emailInicial || '');
+  const [pergunta, setPergunta] = useState('');
+  const [resposta, setResposta] = useState('');
+  const [senha, setSenha] = useState('');
+  const [confirmacao, setConfirmacao] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [concluido, setConcluido] = useState(false);
+
+  async function buscarPergunta(evento) {
+    evento.preventDefault();
+    setErro('');
+    setEnviando(true);
+    try {
+      setPergunta(await buscarPerguntaRecuperacao(email));
+      setEtapa(2);
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function redefinir(evento) {
+    evento.preventDefault();
+    setErro('');
+    if (senha.length < 8) {
+      setErro('A senha deve ter ao menos 8 caracteres.');
+      return;
+    }
+    if (senha !== confirmacao) {
+      setErro('As senhas não coincidem.');
+      return;
+    }
+    setEnviando(true);
+    try {
+      await redefinirSenha({ email, resposta, senha, confirmacaoSenha: confirmacao });
+      setConcluido(true);
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  if (concluido) {
+    return (
+      <div className="auth-card">
+        <h3 style={{ marginBottom: 10 }}>Senha redefinida</h3>
+        <div className="alert alert-success">Sua senha foi alterada com sucesso.</div>
+        <button className="btn btn-fill" type="button" onClick={onVoltar}>Ir para o login</button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="auth-card" onSubmit={etapa === 1 ? buscarPergunta : redefinir}>
+      <h3 style={{ marginBottom: 6 }}>Recuperar senha</h3>
+      <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>
+        {etapa === 1
+          ? 'Informe o e-mail da sua conta para responder à pergunta de segurança.'
+          : 'Responda à pergunta de segurança cadastrada e defina uma nova senha.'}
+      </p>
+      {erro && <div className="alert alert-error">{erro}</div>}
+
+      <div className="field">
+        <label>E-mail</label>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com"
+          required readOnly={etapa === 2} />
+      </div>
+
+      {etapa === 2 && (
+        <>
+          <div className="field">
+            <label>Pergunta de segurança</label>
+            <input value={pergunta} readOnly />
+          </div>
+          <div className="field">
+            <label>Resposta</label>
+            <input value={resposta} onChange={(e) => setResposta(e.target.value)} placeholder="Sua resposta" maxLength={100} required autoComplete="off" />
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label>Nova senha</label>
+              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres" required autoComplete="new-password" />
+            </div>
+            <div className="field">
+              <label>Confirmação de senha</label>
+              <input type="password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} placeholder="Repita a senha" required autoComplete="new-password" />
+            </div>
+          </div>
+        </>
+      )}
+
+      <button className="btn btn-fill" type="submit" disabled={enviando}>
+        {enviando ? 'Enviando...' : etapa === 1 ? 'Continuar' : 'Redefinir senha'}
+      </button>
+      <p className="fine"><b onClick={onVoltar}>Voltar para o login</b></p>
+    </form>
+  );
+}
 
 export default function Auth() {
   const [modo, setModo] = useState('entrar');
@@ -166,6 +272,9 @@ export default function Auth() {
         </div>
 
         <div className="auth-form-side">
+          {modo === 'recuperar' ? (
+            <RecuperarSenha emailInicial={form.email} onVoltar={() => setModo('entrar')} />
+          ) : (
           <form className="auth-card" onSubmit={aoSubmeter}>
             <div className="auth-toggle">
               <button type="button" className={modo === 'entrar' ? 'active' : ''} onClick={() => setModo('entrar')}>Entrar</button>
@@ -305,7 +414,7 @@ export default function Auth() {
                   <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
                   Lembrar de mim
                 </label>
-                <button type="button" className="link-forgot">Esqueci minha senha</button>
+                <button type="button" className="link-forgot" onClick={() => { setErro(''); setModo('recuperar'); }}>Esqueci minha senha</button>
               </div>
             )}
 
@@ -320,6 +429,7 @@ export default function Auth() {
               )}
             </p>
           </form>
+          )}
         </div>
       </div>
       </div>

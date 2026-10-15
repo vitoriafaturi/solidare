@@ -32,7 +32,8 @@ public record UsuarioResponse(
         String colaboradores,
         List<String> fotosComplementares,
         String instagram,
-        String facebook
+        String facebook,
+        String perguntaSeguranca
 ) {
     public static UsuarioResponse from(Usuario u, Ong ong, Doador doador) {
         return new UsuarioResponse(
@@ -49,7 +50,8 @@ public record UsuarioResponse(
                 ong != null ? ong.getColaboradores() : null,
                 ong != null ? ong.getFotosComplementaresList() : List.of(),
                 ong != null ? ong.getInstagram() : null,
-                ong != null ? ong.getFacebook() : null
+                ong != null ? ong.getFacebook() : null,
+                u.getPerguntaSeguranca()
         );
     }
 }

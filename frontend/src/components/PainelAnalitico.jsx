@@ -1,3 +1,4 @@
+import LogoMark from './Logo';
 import { formatarMoeda, formatarMoedaCompacta, formatarData, rotuloStatusDoacao, rotuloStatusInscricao } from '../utils/format';
 
 export const CORES = ['var(--fern)', 'var(--gold)', 'var(--blush-mid)', 'var(--tea)', 'var(--blush-dark)'];
@@ -107,10 +108,16 @@ export function GraficoVoluntariado({ stats }) {
 export function Relatorio({ stats, nomeOng }) {
   const emitido = new Date();
   const categorias = Object.entries(stats.doacoesPorCategoria);
+  const vagasAtivas = stats.vagasAtivas ?? Math.max(0, (stats.vagasPublicadas ?? 0) - (stats.vagasEncerradas ?? 0));
   return (
     <div className="relatorio">
-      <h1>Relatório de desempenho — {nomeOng}</h1>
-      <p>Emitido em {emitido.toLocaleDateString('pt-BR')} às {emitido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · Solidare</p>
+      <div className="relatorio-cab">
+        <span className="relatorio-logo"><LogoMark /></span>
+        <div>
+          <h1>Relatório de desempenho — {nomeOng}</h1>
+          <p>Emitido em {emitido.toLocaleDateString('pt-BR')} às {emitido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · Solidare</p>
+        </div>
+      </div>
 
       <h2>Indicadores gerais</h2>
       <table>
@@ -118,7 +125,8 @@ export function Relatorio({ stats, nomeOng }) {
           <tr><td>Total arrecadado</td><td>{formatarMoeda(stats.totalArrecadado)}</td></tr>
           <tr><td>Doadores ativos</td><td>{stats.doadoresAtivos} ({stats.doadoresRecorrentes} recorrentes)</td></tr>
           <tr><td>Campanhas ativas / encerradas</td><td>{stats.campanhasAtivas} / {stats.campanhasEncerradas}</td></tr>
-          <tr><td>Vagas de voluntariado (publicadas / encerradas)</td><td>{stats.vagasPublicadas} / {stats.vagasEncerradas}</td></tr>
+          <tr><td>Vagas de voluntariado ativas / encerradas</td><td>{vagasAtivas} / {stats.vagasEncerradas}</td></tr>
+          <tr><td>Vagas de voluntariado publicadas (total)</td><td>{stats.vagasPublicadas}</td></tr>
           <tr><td>Inscrições de voluntários</td><td>{stats.totalInscricoes}</td></tr>
         </tbody>
       </table>
@@ -159,14 +167,6 @@ export function Relatorio({ stats, nomeOng }) {
         </tbody>
       </table>
 
-      <h2>Voluntariado</h2>
-      <table>
-        <tbody>
-          {Object.entries(stats.inscricoesPorStatus).map(([s, n]) => <tr key={s}><td>{rotuloStatusInscricao(s).texto}</td><td>{n}</td></tr>)}
-          {Object.keys(stats.inscricoesPorStatus).length === 0 && <tr><td>Sem inscrições.</td><td>0</td></tr>}
-        </tbody>
-      </table>
-
       <h2>Últimas doações</h2>
       <table>
         <thead><tr><th>Doador</th><th>Campanha</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
@@ -176,13 +176,24 @@ export function Relatorio({ stats, nomeOng }) {
           ))}
         </tbody>
       </table>
+
+      <h2>Voluntariado</h2>
+      <table>
+        <tbody>
+          {['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'NAO_COMPARECEU', 'CANCELADA'].map((s) => (
+            <tr key={s}><td>{rotuloStatusInscricao(s).texto}</td><td>{stats.inscricoesPorStatus[s] ?? 0}</td></tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 export function exportarCsv(stats, nomeOng) {
+  const emitido = new Date();
   const linhas = [
-    ['Relatório', nomeOng],
+    ['Relatório de desempenho', nomeOng],
+    ['Emitido em', `${emitido.toLocaleDateString('pt-BR')} ${emitido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`],
     [],
     ['Indicador', 'Valor'],
     ['Total arrecadado', stats.totalArrecadado],
@@ -190,8 +201,9 @@ export function exportarCsv(stats, nomeOng) {
     ['Doadores recorrentes', stats.doadoresRecorrentes],
     ['Campanhas ativas', stats.campanhasAtivas],
     ['Campanhas encerradas', stats.campanhasEncerradas],
-    ['Vagas publicadas', stats.vagasPublicadas],
+    ['Vagas ativas', stats.vagasAtivas ?? Math.max(0, (stats.vagasPublicadas ?? 0) - (stats.vagasEncerradas ?? 0))],
     ['Vagas encerradas', stats.vagasEncerradas],
+    ['Vagas publicadas (total)', stats.vagasPublicadas],
     ['Inscrições', stats.totalInscricoes],
     [],
     ['Mês', 'Valor arrecadado', 'Doações'],
@@ -200,11 +212,17 @@ export function exportarCsv(stats, nomeOng) {
     ['Categoria', 'Participação (%)'],
     ...Object.entries(stats.doacoesPorCategoria).map(([n, p]) => [n, p.toFixed(1)]),
     [],
+    ['Situação das doações', 'Quantidade'],
+    ...Object.entries(stats.doacoesPorStatus).map(([s, n]) => [rotuloStatusDoacao(s).texto, n]),
+    [],
     ['Campanha', 'Arrecadado', 'Meta', '% da meta', 'Doações'],
     ...stats.topCampanhas.map((c) => [c.titulo, c.arrecadado, c.meta, c.percentualMeta.toFixed(1), c.doacoes]),
     [],
     ['Doador', 'Campanha', 'Valor', 'Data', 'Status'],
     ...stats.doacoesRecentes.map((d) => [d.doadorNome, d.campanhaTitulo, d.valor, formatarData(d.criadaEm), rotuloStatusDoacao(d.status).texto]),
+    [],
+    ['Voluntariado', 'Inscrições'],
+    ...['PENDENTE', 'CONFIRMADA', 'CONCLUIDA', 'NAO_COMPARECEU', 'CANCELADA'].map((s) => [rotuloStatusInscricao(s).texto, stats.inscricoesPorStatus[s] ?? 0]),
   ];
   const escapar = (c) => {
     let t = String(c ?? '');

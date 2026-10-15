@@ -3,6 +3,7 @@ package com.solidare.backend.service;
 import com.solidare.backend.dto.AuthResponse;
 import com.solidare.backend.dto.CadastroRequest;
 import com.solidare.backend.dto.LoginRequest;
+import com.solidare.backend.dto.RecuperacaoSenhaRequest;
 import com.solidare.backend.dto.UsuarioResponse;
 import com.solidare.backend.exception.BusinessException;
 import com.solidare.backend.model.Doador;
@@ -16,6 +17,7 @@ import com.solidare.backend.repository.OngRepository;
 import com.solidare.backend.repository.TipoUsuarioRepository;
 import com.solidare.backend.repository.UsuarioRepository;
 import com.solidare.backend.security.JwtService;
+import com.solidare.backend.util.Documento;
 import com.solidare.backend.security.UsuarioPrincipal;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -59,11 +61,22 @@ public class AuthService {
         if (ehOng && (vazio(request.cnpj()) || vazio(request.responsavelNome()) || vazio(request.responsavelCpf()))) {
             throw new BusinessException("Informe o CNPJ, o nome e o CPF do responsável pela instituição");
         }
-        if (!ehOng) {
+        // Documentos validados (digito verificador) e guardados sempre na forma formatada, para a unicidade valer.
+        String cnpj = null;
+        String responsavelCpf = null;
+        String cpf = null;
+        if (ehOng) {
+            cnpj = Documento.cnpj(request.cnpj());
+            responsavelCpf = Documento.cpf(request.responsavelCpf());
+            if (ongRepository.existsByCnpj(cnpj)) {
+                throw new BusinessException("Já existe uma conta com este CNPJ");
+            }
+        } else {
             if (vazio(request.cpf())) {
                 throw new BusinessException("Informe o CPF");
             }
-            if (doadorRepository.existsByCpf(request.cpf())) {
+            cpf = Documento.cpf(request.cpf());
+            if (doadorRepository.existsByCpf(cpf)) {
                 throw new BusinessException("Já existe uma conta com este CPF");
             }
         }
@@ -95,14 +108,14 @@ public class AuthService {
         if (TipoUsuario.ONG.equals(tipo.getNome())) {
             ong = ongRepository.save(Ong.builder()
                     .usuario(usuario)
-                    .cnpj(request.cnpj())
+                    .cnpj(cnpj)
                     .responsavelNome(request.responsavelNome())
-                    .responsavelCpf(request.responsavelCpf())
+                    .responsavelCpf(responsavelCpf)
                     .build());
         } else {
             doador = doadorRepository.save(Doador.builder()
                     .usuario(usuario)
-                    .cpf(request.cpf())
+                    .cpf(cpf)
                     .build());
         }
 
@@ -124,6 +137,38 @@ public class AuthService {
 
         String token = jwtService.gerarToken(new UsuarioPrincipal(usuario));
         return new AuthResponse(token, UsuarioResponse.from(usuario, ong, doador));
+    }
+
+    private static final String MSG_RECUPERACAO = "Não foi possível redefinir a senha. Confira o e-mail e a resposta.";
+    // Perguntas exibidas para e-mails sem conta/pergunta, para nao revelar quais e-mails existem.
+    private static final String[] PERGUNTAS_FALSAS = {
+            "Qual era o nome do seu primeiro animal de estimação?",
+            "Em que cidade você nasceu?",
+            "Qual era o nome da sua primeira escola?",
+    };
+
+    public String perguntaRecuperacao(String emailInformado) {
+        String email = normalizarEmail(emailInformado);
+        return usuarioRepository.findByEmail(email)
+                .map(Usuario::getPerguntaSeguranca)
+                .filter(p -> p != null && !p.isBlank())
+                .orElseGet(() -> PERGUNTAS_FALSAS[Math.floorMod(email.hashCode(), PERGUNTAS_FALSAS.length)]);
+    }
+
+    @Transactional
+    public void redefinirSenha(RecuperacaoSenhaRequest request) {
+        if (!request.senha().equals(request.confirmacaoSenha())) {
+            throw new BusinessException("As senhas não coincidem");
+        }
+        Usuario usuario = usuarioRepository.findByEmail(normalizarEmail(request.email())).orElse(null);
+        String hash = usuario == null ? null : usuario.getRespostaSegurancaHash();
+        String resposta = request.resposta().trim().toLowerCase(java.util.Locale.ROOT);
+        // Sem conta ou sem pergunta cadastrada: mesma mensagem generica de resposta errada.
+        if (hash == null || !passwordEncoder.matches(resposta, hash)) {
+            throw new BusinessException(MSG_RECUPERACAO);
+        }
+        usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
+        usuarioRepository.save(usuario);
     }
 
     public static String normalizarEmail(String email) {

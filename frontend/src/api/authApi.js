@@ -8,6 +8,14 @@ export function login(payload) {
   return apiClient.post('/auth/login', payload).then((res) => res.data);
 }
 
+export function buscarPerguntaRecuperacao(email) {
+  return apiClient.post('/auth/recuperar/pergunta', { email }).then((res) => res.data.pergunta);
+}
+
+export function redefinirSenha(payload) {
+  return apiClient.post('/auth/recuperar/redefinir', payload).then((res) => res.data);
+}
+
 export function buscarUsuarioLogado() {
   return apiClient.get('/usuarios/me').then((res) => res.data);
 }
@@ -26,6 +34,10 @@ export function atualizarEndereco(payload) {
 
 export function atualizarSenha(payload) {
   return apiClient.patch('/usuarios/me/senha', payload).then((res) => res.data);
+}
+
+export function atualizarPerguntaSeguranca(payload) {
+  return apiClient.patch('/usuarios/me/pergunta-seguranca', payload).then((res) => res.data);
 }
 
 export function atualizarInstituicao(payload) {

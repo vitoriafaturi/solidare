@@ -51,6 +51,11 @@ public class Notificacao {
     @Column(nullable = false)
     private boolean lida = false;
 
+    // "Limpar" so oculta a notificacao: apagar a linha faria as rotinas por prazo recriarem o evento como nao lido.
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean oculta = false;
+
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadaEm = LocalDateTime.now();

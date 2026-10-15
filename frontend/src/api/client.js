@@ -22,7 +22,7 @@ apiClient.interceptors.response.use(
     }
     const dados = error.response?.data;
     const campos = dados?.campos && Object.values(dados.campos).filter(Boolean);
-    const message = (campos?.length ? campos.join(' ') : dados?.message) || 'Nao foi possivel completar a acao. Tente novamente.';
+    const message = (campos?.length ? campos.join(' ') : dados?.message) || 'Não foi possível completar a ação. Tente novamente.';
     return Promise.reject(new Error(message));
   }
 );
