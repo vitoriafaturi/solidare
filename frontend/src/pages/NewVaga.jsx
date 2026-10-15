@@ -8,7 +8,7 @@ import { arquivoParaImagemRedimensionada } from '../utils/image';
 import { dataHoraLocalIso } from '../utils/format';
 import { mascaraCep, mascaraInteiro, mascaraUf } from '../utils/mascaras';
 
-const CATEGORIAS = ['Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
+const CATEGORIAS = ['Educação', 'Saúde', 'Meio ambiente', 'Eventos', 'Assistência social', 'Arrecadação', 'Tecnologia e comunicação', 'Administração e apoio operacional'];
 
 function ImageIcon() {
   return (

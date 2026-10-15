@@ -63,12 +63,15 @@ public class DataSeeder implements CommandLineRunner {
                 statusInscricaoRepository.save(StatusInscricao.builder().nome(nome).build());
             }
         }
-        for (String nome : new String[]{"Educação", "Alimentação", "Bem-estar animal", "Capacitação"}) {
+        for (String nome : new String[]{"Educação", "Alimentação", "Bem-estar animal", "Capacitação",
+                "Vestuário", "Saúde", "Higiene", "Assistência social", "Meio ambiente", "Emergências",
+                "Arrecadação financeira"}) {
             if (categoriaCampanhaRepository.findByNomeIgnoreCase(nome).isEmpty()) {
                 categoriaCampanhaRepository.save(CategoriaCampanha.builder().nome(nome).build());
             }
         }
-        for (String nome : new String[]{"Educação", "Saúde", "Meio ambiente"}) {
+        for (String nome : new String[]{"Educação", "Saúde", "Meio ambiente", "Assistência social", "Arrecadação",
+                "Tecnologia e comunicação", "Administração e apoio operacional"}) {
             if (categoriaVagaRepository.findByNomeIgnoreCase(nome).isEmpty()) {
                 categoriaVagaRepository.save(CategoriaVaga.builder().nome(nome).build());
             }

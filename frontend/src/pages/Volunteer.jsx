@@ -6,7 +6,7 @@ import VolunteerCard from '../components/VolunteerCard';
 import { listarVagas } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
 
-const CATEGORIAS = ['Todas', 'Educação', 'Saúde', 'Meio ambiente', 'Eventos'];
+const CATEGORIAS = ['Todas', 'Educação', 'Saúde', 'Meio ambiente', 'Eventos', 'Assistência social', 'Arrecadação', 'Tecnologia e comunicação', 'Administração e apoio operacional'];
 const POR_PAGINA = 9;
 
 export default function Volunteer() {

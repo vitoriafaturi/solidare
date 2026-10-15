@@ -8,7 +8,7 @@ import { arquivoParaImagemRedimensionada } from '../utils/image';
 import { hojeMaisDias } from '../utils/format';
 import { mascaraMoeda, moedaParaNumero } from '../utils/mascaras';
 
-const CATEGORIAS = ['Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação'];
+const CATEGORIAS = ['Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação', 'Vestuário', 'Saúde', 'Higiene', 'Assistência social', 'Meio ambiente', 'Emergências', 'Arrecadação financeira'];
 
 function IconeImagem({ qr }) {
   return qr ? (

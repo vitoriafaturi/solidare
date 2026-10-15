@@ -6,7 +6,7 @@ import CampaignCard from '../components/CampaignCard';
 import { listarCampanhas } from '../api/campanhaApi';
 import { useAuth } from '../context/AuthContext';
 
-const CATEGORIAS = ['Todas', 'Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação'];
+const CATEGORIAS = ['Todas', 'Educação', 'Bem-estar animal', 'Capacitação', 'Alimentação', 'Vestuário', 'Saúde', 'Higiene', 'Assistência social', 'Meio ambiente', 'Emergências', 'Arrecadação financeira'];
 const POR_PAGINA = 9;
 
 export default function Campaigns() {
