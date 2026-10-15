@@ -162,7 +162,7 @@ export default function Header({ active }) {
           <Link to="/sobre" className={active === 'sobre' ? 'on' : ''}>Sobre</Link>
         </nav>
         {usuario ? (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', position: 'relative' }} ref={notifRef}>
+          <div className="header-actions" ref={notifRef}>
             <button
               className="header-bell-btn"
               aria-label="Notificações"
