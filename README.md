@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="Solidare" width="380">
+<img src="docs/logo.svg" alt="Solidare" width="540">
 
 **Doações e voluntariado com transparência em todas as etapas**
 
