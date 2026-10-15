@@ -17,10 +17,10 @@ const INSTITUICOES_MIN_PARA_GIRAR = 8;
 const SLIDE_MS = 7000;
 
 const FEATURES = [
-  { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar ONGs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
+  { title: 'Sobre a Plataforma', text: ' Plataforma desenvolvida com o propósito de conectar OSCs a doadores e voluntários, promovendo maior facilidade no processo de contribuição e assegurando transparência em todas as etapas.', Icon: LogoMark },
   { title: 'Doe', text: 'Escolha campanhas de doação em diversas áreas, como saúde, educação, proteção animal e muito mais. Contribua de forma prática e segura via PIX e acompanhe o impacto da sua doação com total transparência. ', Icon: DonationIcon },
   { title: 'Participe', text: 'Acompanhe as oportunidades de voluntariado disponíveis e escolha aquela que melhor se adequa às suas preferências e disponibilidade. Após sua participação, deixe uma avaliação para contribuir com a experiência de outros interessados.', Icon: HandshakeIcon },
-  { title: 'Transforme', text: 'Acompanhe o impacto real gerado pelas suas doações e horas de voluntariado na vida de pessoas e comunidades. Veja relatórios de resultados das ONGs parceiras e inspire outras pessoas a também fazerem parte dessa transformação.', Icon: TransformIcon },
+  { title: 'Transforme', text: 'Acompanhe o impacto real gerado pelas suas doações e horas de voluntariado na vida de pessoas e comunidades. Veja relatórios de resultados das OSCs parceiras e inspire outras pessoas a também fazerem parte dessa transformação.', Icon: TransformIcon },
 ];
 
 // Conta de 0 até o valor final quando os dados chegam.
@@ -109,7 +109,7 @@ export default function Home() {
           <div className="eyebrow eyebrow-line">Confiança · Transparência · Solidariedade</div>
           <h1>Pequenas ações movem <span>grandes transformações</span></h1>
           <p className="lead">
-            Projeto que conecta doadores e voluntários a ONGs. Acompanhe o impacto e faça parte de causas reais.
+            Projeto que conecta doadores e voluntários a OSCs. Acompanhe o impacto e faça parte de causas reais.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-blush" to="/campanhas">Fazer uma doação</Link>
@@ -163,7 +163,7 @@ export default function Home() {
           <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.campanhasAtivas} /></div><div className="lbl">Campanhas ativas</div></div>
           <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalArrecadado} formatar={formatarMoedaCompacta} /></div><div className="lbl">Quantidade captada</div></div>
           <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalVagasVoluntariado} /></div><div className="lbl">Vagas de voluntariado</div></div>
-          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalOngs} /></div><div className="lbl">ONGs cadastradas na plataforma</div></div>
+          <div className="stats-bar-item"><div className="num"><NumeroAnimado valor={estatisticas?.totalOngs} /></div><div className="lbl">OSCs cadastradas na plataforma</div></div>
         </div>
 
         <div className="section-head">

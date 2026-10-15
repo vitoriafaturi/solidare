@@ -60,7 +60,7 @@ export default function Campaigns() {
           )}
         </div>
         <form className="search-row" onSubmit={aoBuscar}>
-          <input placeholder="Buscar por campanha ou ONG..." value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <input placeholder="Buscar por campanha ou OSC..." value={busca} onChange={(e) => setBusca(e.target.value)} />
           <button className="btn btn-blush" type="submit">Buscar</button>
         </form>
         <div className="chips2">

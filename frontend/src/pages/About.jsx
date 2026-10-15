@@ -29,7 +29,7 @@ const PERFIS = [
     titulo: 'Instituições',
     resumo: 'Ganhe visibilidade, receba apoio e mostre o resultado do seu trabalho.',
     passos: [
-      { titulo: 'Apresente-se', texto: 'Cadastre sua ONG com CNPJ e conte sua história e equipe.' },
+      { titulo: 'Apresente-se', texto: 'Cadastre sua OSC com CNPJ e conte sua história e equipe.' },
       { titulo: 'Publique', texto: 'Crie campanhas de arrecadação e vagas de voluntariado.' },
       { titulo: 'Preste contas', texto: 'Confirme doações, gerencie inscrições e publique notas de gastos.' },
     ],
@@ -108,7 +108,7 @@ export default function About() {
           <h1>Conheça mais sobre o <span>projeto</span></h1>
           <p className="lead">
             O Solidare nasceu para aproximar quem quer ajudar de quem precisa de ajuda. Reunimos doadores,
-            voluntários e ONGs em um só lugar, com transparência em cada etapa.
+            voluntários e OSCs em um só lugar, com transparência em cada etapa.
           </p>
           <div className="about-hero-palavras">
             <span>Doe</span>

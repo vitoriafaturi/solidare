@@ -50,7 +50,7 @@ export default function Volunteer() {
           )}
         </div>
         <form className="search-row" onSubmit={aoBuscar}>
-          <input placeholder="Buscar por causa, ONG ou cidade..." value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <input placeholder="Buscar por causa, OSC ou cidade..." value={busca} onChange={(e) => setBusca(e.target.value)} />
           <button className="btn btn-blush" type="submit">Buscar</button>
         </form>
         <div className="chips2">

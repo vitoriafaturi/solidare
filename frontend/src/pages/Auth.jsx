@@ -263,7 +263,7 @@ export default function Auth() {
 
           <div className="auth-brand-copy">
             <h2>Sua plataforma de doações e voluntariado</h2>
-            <p>Para ONGs: Crie campanhas de doação e voluntariado, acompanhe doadores e publique resultados com transparência total.</p>
+            <p>Para OSCs: Crie campanhas de doação e voluntariado, acompanhe doadores e publique resultados com transparência total.</p>
             <div className="auth-brand-divider" />
             <p>Para Contribuidores: Apoie campanhas, increva-se em projetos de voluntariado e veja o resultado em causas reais.</p>
           </div>
