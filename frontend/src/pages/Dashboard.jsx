@@ -437,7 +437,7 @@ function VagaDetalheAba({ vagaId, vagaCodigo, onVoltar }) {
           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#fff' }}>Detalhes</h3>
         </div>
         <div style={{ padding: 22 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: vaga.imagens?.length > 0 ? '1.6fr 1fr' : '1fr', gap: 24, alignItems: 'start' }}>
+        <div className="vaga-detalhe-grid" style={{ display: 'grid', gridTemplateColumns: vaga.imagens?.length > 0 ? '1.6fr 1fr' : '1fr', gap: 24, alignItems: 'start' }}>
           <div>
             <span className="badge badge-fern" style={{ marginBottom: 10, display: 'inline-block' }}>{vaga.categoria}</span>
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19 }}>{vaga.titulo}</h3>
