@@ -41,18 +41,22 @@ export function GraficoMensal({ stats }) {
         <h3>Arrecadação nos últimos 12 meses</h3>
         <Variacao valor={stats.variacaoMensal} />
       </div>
-      <div className="bars bars-valued">
-        {valores.map((valor, i) => (
-          <div key={i} className="bar-col" title={`${stats.mesesLabel[i]}: ${formatarMoeda(valor)} em ${stats.doacoesPorMes[i]} doação(ões)`}>
-            <span className="bar-val">{valor > 0 ? formatarMoedaCompacta(valor).replace('R$ ', '') : '–'}</span>
-            <div className="bar" style={{ height: `${Math.max(4, (valor / max) * 100)}%` }} />
+      <div className="chart-scroll">
+        <div className="chart-scroll-inner">
+          <div className="bars bars-valued">
+            {valores.map((valor, i) => (
+              <div key={i} className="bar-col" title={`${stats.mesesLabel[i]}: ${formatarMoeda(valor)} em ${stats.doacoesPorMes[i]} doação(ões)`}>
+                <span className="bar-val">{valor > 0 ? formatarMoedaCompacta(valor).replace('R$ ', '') : '–'}</span>
+                <div className="bar" style={{ height: `${Math.max(4, (valor / max) * 100)}%` }} />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className="bar-axis">
-        {stats.mesesLabel.map((mes, i) => (
-          <div key={i} className="bar-lbl">{mes}<small>{stats.doacoesPorMes[i]} doaç.</small></div>
-        ))}
+          <div className="bar-axis">
+            {stats.mesesLabel.map((mes, i) => (
+              <div key={i} className="bar-lbl">{mes}<small>{stats.doacoesPorMes[i]} doaç.</small></div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
