@@ -112,7 +112,7 @@ export default function Home() {
             Projeto que conecta doadores e voluntários a OSCs. Acompanhe o impacto e faça parte de causas reais.
           </p>
           <div className="hero-actions">
-            <Link className="btn btn-blush" to="/campanhas">Fazer uma doação</Link>
+            <Link className="btn btn-fill" to="/campanhas">Fazer uma doação</Link>
             <Link className="btn btn-line" to="/voluntariado">Quero ser voluntário</Link>
           </div>
         </div>

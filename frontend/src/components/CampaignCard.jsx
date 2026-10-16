@@ -1,6 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { formatarMoeda, dataLocalIso } from '../utils/format';
-import { useAuth } from '../context/AuthContext';
 
 const CORES_THUMB = {
   'Educação': 'var(--tea-light)',
@@ -23,18 +22,13 @@ export default function CampaignCard({ campanha }) {
   const metaAtingida = Number(campanha.valorArrecadado) >= Number(campanha.metaValor);
   const encerrada = campanha.status === 'ENCERRADA' || prazoVencido || metaAtingida;
   const aguardandoAnalise = encerrada && campanha.status !== 'ENCERRADA';
-  const { usuario } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   function aoApoiar() {
     const destino = `/campanhas/${campanha.codigo}`;
-    if (usuario) {
-      // O detalhe usa voltarPara para retornar à mesma página/filtros da listagem de origem.
-      navigate(destino, { state: { voltarPara: location.pathname + location.search } });
-    } else {
-      navigate('/entrar', { state: { from: destino } });
-    }
+    // O detalhe é público (login só é exigido ao doar); voltarPara retorna à mesma página/filtros da listagem.
+    navigate(destino, { state: { voltarPara: location.pathname + location.search } });
   }
 
   return (

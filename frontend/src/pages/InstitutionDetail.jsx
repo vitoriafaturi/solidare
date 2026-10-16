@@ -1,3 +1,4 @@
+import BackLink from '../components/BackLink';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Header';
@@ -115,7 +116,7 @@ export default function InstitutionDetail() {
     <div>
       <Header active="instituicoes" />
       <div className="crumb-row institution-detail-crumb">
-        <Link to="/instituicoes" className="back-btn">← Voltar</Link>
+        <BackLink fallback="/instituicoes" />
         <div className="crumb">Instituições &nbsp;›&nbsp; {instituicao.nome}</div>
       </div>
       <div className="section institution-detail" style={{ paddingBottom: 36 }}>

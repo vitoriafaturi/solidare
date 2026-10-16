@@ -1,5 +1,6 @@
+import BackLink from '../components/BackLink';
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever, minhasInscricoes } from '../api/voluntariadoApi';
@@ -137,7 +138,7 @@ export default function VolunteerDetail() {
   async function aoInscrever(evento) {
     evento.preventDefault();
     if (!usuario) {
-      navigate('/entrar', { state: { from: location.pathname } });
+      navigate('/entrar', { state: { from: location.pathname, aviso: 'Para se inscrever na vaga, entre na sua conta ou crie uma gratuitamente.' } });
       return;
     }
     if (!horarioInicio || !horarioFim) {
@@ -166,7 +167,7 @@ export default function VolunteerDetail() {
 
   function aoTirarDuvida() {
     if (!usuario) {
-      navigate('/entrar', { state: { from: location.pathname } });
+      navigate('/entrar', { state: { from: location.pathname, aviso: 'Para conversar com a instituição, entre na sua conta ou crie uma gratuitamente.' } });
       return;
     }
     setChatAberto(true);
@@ -186,7 +187,7 @@ export default function VolunteerDetail() {
     <div>
       <Header active="voluntariado" />
       <div className="crumb-row">
-        <Link to="/voluntariado" className="back-btn">← Voltar</Link>
+        <BackLink fallback="/voluntariado" />
         <div className="crumb">Voluntariado &nbsp;›&nbsp; {vaga.titulo}</div>
       </div>
       <div className="campaign-layout vol-layout">
@@ -301,7 +302,7 @@ export default function VolunteerDetail() {
           ) : motivoBloqueio ? (
             <p className="muted" style={{ fontSize: 13, margin: 0 }}>{motivoBloqueio}</p>
           ) : (
-          <form onSubmit={aoInscrever}>
+          <form onSubmit={aoInscrever} noValidate={!usuario}>
             <h4 className="inscr-title">Quando você pode ajudar?</h4>
             <p className="inscr-hint">
               {mesmoDia

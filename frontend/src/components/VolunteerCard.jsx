@@ -36,11 +36,8 @@ export default function VolunteerCard({ vaga }) {
 
   function aoQuererAjudar() {
     const destino = `/voluntariado/${vaga.codigo}`;
-    if (usuario) {
-      navigate(destino);
-    } else {
-      navigate('/entrar', { state: { from: destino } });
-    }
+    // O detalhe é público (login só é exigido ao se inscrever).
+    navigate(destino);
   }
 
   return (

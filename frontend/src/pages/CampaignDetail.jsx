@@ -1,5 +1,6 @@
+import BackLink from '../components/BackLink';
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarCampanha } from '../api/campanhaApi';
@@ -78,7 +79,7 @@ export default function CampaignDetail() {
 
   async function aoDoar() {
     if (!usuario) {
-      navigate('/entrar', { state: { from: location.pathname } });
+      navigate('/entrar', { state: { from: location.pathname, aviso: 'Para enviar uma doação, entre na sua conta ou crie uma gratuitamente.' } });
       return;
     }
     if (usuario.id === campanha.ongId) {
@@ -109,7 +110,7 @@ export default function CampaignDetail() {
 
   function aoTirarDuvida() {
     if (!usuario) {
-      navigate('/entrar', { state: { from: location.pathname } });
+      navigate('/entrar', { state: { from: location.pathname, aviso: 'Para conversar com a instituição, entre na sua conta ou crie uma gratuitamente.' } });
       return;
     }
     setChatAberto(true);
@@ -131,7 +132,7 @@ export default function CampaignDetail() {
     <div>
       <Header active="campanhas" />
       <div className="crumb-row">
-        <Link to={location.state?.voltarPara || '/campanhas'} className="back-btn">← Voltar</Link>
+        <BackLink fallback={location.state?.voltarPara || '/campanhas'} />
         <div className="crumb">Campanhas &nbsp;›&nbsp; {campanha.titulo}</div>
       </div>
       <div className="campaign-layout">

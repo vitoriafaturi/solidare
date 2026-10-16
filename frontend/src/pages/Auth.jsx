@@ -1,5 +1,6 @@
+import BackLink from '../components/BackLink';
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import LogoMark from '../components/Logo';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
@@ -240,7 +241,9 @@ export default function Auth() {
         const { confirmacaoSenha, ...dadosCadastro } = form;
         await cadastrar({ ...dadosCadastro, tipo });
       }
-      navigate(destinoOrigem || '/');
+      // Veio de uma tela de detalhes (aviso): volta no histórico para não deixar o login como "página anterior".
+      if (location.state?.aviso && window.history.state?.idx > 0) navigate(-1);
+      else navigate(destinoOrigem || '/', { replace: true });
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -252,7 +255,7 @@ export default function Auth() {
     <div className="auth-page">
       <div className="auth-page-body">
       <div className="auth-wrap">
-        <Link to="/" className="back-btn auth-back-btn">← Voltar</Link>
+        <BackLink fallback="/" className="back-btn auth-back-btn" />
         <div className="auth-brand">
           <div className="auth-logo">
             <span className="auth-logo-mark"><LogoMark colorA="#E4D5C3" colorB="#FFFFFF" /></span>
@@ -281,6 +284,7 @@ export default function Auth() {
               <button type="button" className={modo === 'cadastro' ? 'active' : ''} onClick={() => setModo('cadastro')}>Criar conta</button>
             </div>
 
+            {location.state?.aviso && !erro && <div className="alert alert-success">{location.state.aviso}</div>}
             {erro && <div className="alert alert-error">{erro}</div>}
 
             {modo === 'cadastro' && (
