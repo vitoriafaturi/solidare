@@ -339,21 +339,21 @@ export default function Auth() {
                 <div className="field-row">
                   <div className="field">
                     <label>CEP {buscandoCep && <span className="muted">(buscando...)</span>}</label>
-                    <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" />
+                    <input value={form.cep} onChange={(e) => atualizarCep(e.target.value)} placeholder="00000-000" inputMode="numeric" required />
                   </div>
                   <div className="field">
                     <label>Endereço</label>
-                    <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." />
+                    <input value={form.endereco} onChange={(e) => atualizarCampo('endereco', e.target.value)} placeholder="Rua, avenida..." required />
                   </div>
                 </div>
                 <div className="field-row field-row-3">
                   <div className="field">
                     <label>Bairro</label>
-                    <input value={form.bairro} onChange={(e) => atualizarCampo('bairro', e.target.value)} placeholder="Seu bairro" />
+                    <input value={form.bairro} onChange={(e) => atualizarCampo('bairro', e.target.value)} placeholder="Seu bairro" required />
                   </div>
                   <div className="field">
                     <label>Número</label>
-                    <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" />
+                    <input value={form.numero} onChange={(e) => atualizarCampo('numero', e.target.value)} placeholder="Nº" required />
                   </div>
                   <div className="field">
                     <label>Complemento</label>
@@ -363,11 +363,11 @@ export default function Auth() {
                 <div className="field-row field-row-city">
                   <div className="field">
                     <label>Cidade</label>
-                    <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Sua cidade" />
+                    <input value={form.cidade} onChange={(e) => atualizarCampo('cidade', e.target.value)} placeholder="Sua cidade" required />
                   </div>
                   <div className="field">
                     <label>Estado</label>
-                    <input value={form.estado} onChange={(e) => atualizarCampo('estado', mascaraUf(e.target.value))} placeholder="UF" maxLength={2} />
+                    <input value={form.estado} onChange={(e) => atualizarCampo('estado', mascaraUf(e.target.value))} placeholder="UF" maxLength={2} required />
                   </div>
                 </div>
               </>

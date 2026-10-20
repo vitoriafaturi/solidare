@@ -21,6 +21,7 @@ public interface CampanhaRepository extends JpaRepository<Campanha, Long> {
     List<Campanha> findByCategoria_NomeIgnoreCase(String categoria);
     List<Campanha> findTop6ByOrderByCriadaEmDesc();
     long countByStatus_Nome(String nome);
+    List<Campanha> findByStatus_Nome(String nome);
     List<Campanha> findByStatus_NomeAndPrazoBefore(String status, LocalDate data);
 
     @Query("select coalesce(sum(c.valorArrecadado), 0) from Campanha c")

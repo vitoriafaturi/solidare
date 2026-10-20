@@ -8,10 +8,13 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
+
 public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> {
     Page<Notificacao> findByUsuarioIdAndCategoriaAndOcultaFalseOrderByCriadaEmDescIdDesc(Long usuarioId, String categoria, Pageable pageable);
     long countByUsuarioIdAndCategoriaAndLidaFalseAndOcultaFalse(Long usuarioId, String categoria);
     boolean existsByUsuarioIdAndTipoAndReferenciaId(Long usuarioId, String tipo, Long referenciaId);
+    boolean existsByUsuarioIdAndTipoAndReferenciaIdAndCriadaEmAfter(Long usuarioId, String tipo, Long referenciaId, LocalDateTime desde);
 
     @Modifying
     @Query("update Notificacao n set n.lida = true where n.usuario.id = :usuarioId and n.categoria = :categoria and n.lida = false")

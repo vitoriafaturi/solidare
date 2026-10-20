@@ -5,11 +5,13 @@ import com.solidare.backend.dto.NotificacaoResponse;
 import com.solidare.backend.model.Campanha;
 import com.solidare.backend.model.Doacao;
 import com.solidare.backend.model.Inscricao;
+import com.solidare.backend.model.StatusCampanha;
 import com.solidare.backend.model.StatusDoacao;
 import com.solidare.backend.model.Notificacao;
 import com.solidare.backend.model.StatusInscricao;
 import com.solidare.backend.model.Usuario;
 import com.solidare.backend.model.VagaVoluntariado;
+import com.solidare.backend.repository.CampanhaRepository;
 import com.solidare.backend.repository.InscricaoRepository;
 import com.solidare.backend.repository.NotificacaoRepository;
 import com.solidare.backend.repository.VagaVoluntariadoRepository;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -42,19 +45,26 @@ public class NotificacaoService {
     public static final String CAMPANHA_ENCERRADA = "CAMPANHA_ENCERRADA";
     public static final String CAMPANHA_ATUALIZACAO = "CAMPANHA_ATUALIZACAO";
     public static final String CAMPANHA_PRESTACAO = "CAMPANHA_PRESTACAO";
+    public static final String CAMPANHA_PENDENCIA = "CAMPANHA_PENDENCIA";
 
     // Evita inundar o painel com eventos antigos na primeira execucao das rotinas por prazo.
     private static final int JANELA_DIAS = 7;
 
+    // Campanha encerrada sem atualizacao ou prestacao de contas: lembra a instituicao apos alguns dias e repete por semana.
+    private static final int DIAS_ATE_PRIMEIRO_LEMBRETE = 3;
+    private static final int DIAS_ENTRE_LEMBRETES = 7;
+
     private final NotificacaoRepository repository;
     private final InscricaoRepository inscricaoRepository;
     private final VagaVoluntariadoRepository vagaRepository;
+    private final CampanhaRepository campanhaRepository;
 
     public NotificacaoService(NotificacaoRepository repository, InscricaoRepository inscricaoRepository,
-                              VagaVoluntariadoRepository vagaRepository) {
+                              VagaVoluntariadoRepository vagaRepository, CampanhaRepository campanhaRepository) {
         this.repository = repository;
         this.inscricaoRepository = inscricaoRepository;
         this.vagaRepository = vagaRepository;
+        this.campanhaRepository = campanhaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -167,6 +177,37 @@ public class NotificacaoService {
     public void campanhaEncerrada(Campanha c) {
         criarCampanha(c.getOng().getUsuario(), CAMPANHA_ENCERRADA, c.getId(), c,
                 "A campanha \"" + c.getTitulo() + "\" foi encerrada. Publique uma atualização e a prestação de contas.", true);
+    }
+
+    /**
+     * Lembra a instituicao de publicar a atualizacao e/ou a prestacao de contas de campanhas encerradas.
+     * Comeca apos alguns dias do encerramento e se repete semanalmente ate a pendencia ser resolvida.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(cron = "0 0 9 * * *")
+    @Transactional
+    public void lembrarPrestacaoDeContas() {
+        LocalDate limite = LocalDate.now().minusDays(DIAS_ATE_PRIMEIRO_LEMBRETE);
+        LocalDateTime recente = LocalDateTime.now().minusDays(DIAS_ENTRE_LEMBRETES);
+        for (Campanha c : campanhaRepository.findByStatus_Nome(StatusCampanha.ENCERRADA)) {
+            if (c.getEncerradaEm() == null || c.getEncerradaEm().isAfter(limite)) {
+                continue;
+            }
+            boolean semAtualizacao = c.getAtualizacoes().isEmpty();
+            boolean semPrestacao = c.getDocumentos().isEmpty();
+            if (!semAtualizacao && !semPrestacao) {
+                continue;
+            }
+            Usuario ong = c.getOng().getUsuario();
+            if (repository.existsByUsuarioIdAndTipoAndReferenciaIdAndCriadaEmAfter(ong.getId(), CAMPANHA_PENDENCIA, c.getId(), recente)) {
+                continue;
+            }
+            String faltando = semAtualizacao && semPrestacao ? "uma atualização e a prestação de contas"
+                    : semPrestacao ? "a prestação de contas" : "uma atualização";
+            criarCampanha(ong, CAMPANHA_PENDENCIA, c.getId(), c,
+                    "A campanha \"" + c.getTitulo() + "\" foi encerrada e ainda falta publicar " + faltando
+                            + ". Mostre aos doadores como as doações foram usadas.", false);
+        }
     }
 
     /** Avisa os doadores com doacao aprovada que a campanha publicou uma atualizacao ou prestacao de contas. */
