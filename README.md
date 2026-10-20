@@ -25,6 +25,7 @@
   - [Para instituições (OSCs)](#para-instituições-oscs)
   - [Segurança](#segurança)
 - 🧱 [Tecnologias](#tecnologias)
+- 📐 [Diagramas](#diagramas)
 - 🗂️ [Estrutura do projeto](#estrutura-do-projeto)
 - 🚀 Como rodar o projeto localmente
   - [Requisitos](#requisitos)
@@ -106,6 +107,20 @@ As instituições publicam campanhas e vagas, analisam doações e inscrições 
 - Backend: Render (Docker)
 - Banco: Aiven (MySQL)
 - Frontend: Vercel
+
+## Diagramas
+
+### Arquitetura
+
+Visão em camadas do sistema: frontend (Vercel), backend (Render) e banco de dados (Aiven), com as integrações externas.
+
+![Diagrama de arquitetura do Solidare](docs/diagrama-arquitetura.png)
+
+### Casos de uso
+
+Funcionalidades disponíveis para cada perfil: visitante, doador/voluntário e instituição.
+
+![Diagrama de casos de uso do Solidare](docs/diagrama-casos-de-uso.png)
 
 ## Estrutura do projeto
 
