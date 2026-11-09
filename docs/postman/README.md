@@ -20,8 +20,8 @@ Não é preciso configurar token nem Environment: a collection já traz a variá
 | **Segurança** | Rota protegida sem token, com token válido e com token inválido; doação sem login; doador tentando criar campanha | 401, 200, 401, 401 e 403 |
 | **Validações** | Doação com valor 0; doação sem comprovante; campanha sem QR Code Pix; campanha com meta 0; imagem em formato inválido | 400 com mensagem explicativa |
 
-| **Desempenho - RNF03** | Tempo de resposta das rotas públicas (campanhas, vagas, instituições, dashboard), com aquecimento inicial e resumo com média, p95 e maior tempo | 200 e média, p95 e maior tempo abaixo de 3 s |
-| **Disponibilidade - RNF07** | Consulta repetida às rotas públicas e à rota protegida (401 sem token), calculando a taxa de requisições atendidas | disponibilidade ≥ 99% e nenhuma resposta 5xx |
+| **Desempenho - RNF03** | Tempo de resposta de 5 rotas públicas por iteração (campanhas, vagas, instituições, dashboard e destaques de campanhas), com um aquecimento no início de cada iteração (não medido) e resumo com média, p95 e maior tempo | 200 e média, p95 e maior tempo abaixo de 3 s |
+| **Disponibilidade - RNF07** | 6 requisições por iteração: 4 rotas públicas (dashboard, campanhas, vagas, instituições), 1 rota protegida sem token (401) e uma nova consulta ao dashboard no resumo; calcula a taxa de requisições atendidas | disponibilidade ≥ 99% e nenhuma resposta 5xx |
 
 Cada requisição também verifica se a resposta veio em menos de 3 segundos.
 
