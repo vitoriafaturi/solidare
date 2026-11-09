@@ -221,7 +221,7 @@ public class CampanhaService {
 
     private Ong exigirOng(Usuario usuario) {
         return ongRepository.findById(usuario.getId())
-                .orElseThrow(() -> new BusinessException("Apenas contas de instituição podem realizar esta ação"));
+                .orElseThrow(() -> new AcessoNegadoException("Apenas contas de instituição podem realizar esta ação"));
     }
 
     private void exigirDonaDaCampanha(Usuario usuario, Campanha campanha) {

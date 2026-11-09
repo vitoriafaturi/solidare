@@ -19,6 +19,18 @@
     {
       "key": "cpfTeste",
       "value": ""
+    },
+    {
+      "key": "rnf03_tempos",
+      "value": "[]"
+    },
+    {
+      "key": "rnf07_total",
+      "value": "0"
+    },
+    {
+      "key": "rnf07_ok",
+      "value": "0"
     }
   ],
   "item": [
@@ -238,7 +250,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
                   "pm.test(\"Responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
                   "pm.test(\"Mensagem contém: Apenas contas de instituição\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"Apenas contas de instituição\"));"
                 ]
@@ -514,6 +526,419 @@
                 "exec": [
                   "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desempenho - RNF03 (tempo de resposta)",
+      "description": "Rode esta pasta no Collection Runner com 10 iterações. A primeira requisição é um aquecimento (o Render gratuito hiberna e a primeira chamada pode demorar) e não entra na estatística.",
+      "item": [
+        {
+          "name": "11. Aquecimento (não entra na estatística)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/publico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "publico"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.info.iteration === 0) pm.collectionVariables.set('rnf03_tempos', '[]');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API respondeu\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. GET /campanhas (listagem pública)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campanhas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campanhas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RNF03: responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const tempos = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]');",
+                  "tempos.push(pm.response.responseTime);",
+                  "pm.collectionVariables.set('rnf03_tempos', JSON.stringify(tempos));",
+                  "console.log('GET /campanhas: ' + pm.response.responseTime + ' ms');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. GET /vagas (listagem pública)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vagas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vagas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RNF03: responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const tempos = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]');",
+                  "tempos.push(pm.response.responseTime);",
+                  "pm.collectionVariables.set('rnf03_tempos', JSON.stringify(tempos));",
+                  "console.log('GET /vagas: ' + pm.response.responseTime + ' ms');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. GET /instituicoes (listagem pública)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instituicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instituicoes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RNF03: responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const tempos = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]');",
+                  "tempos.push(pm.response.responseTime);",
+                  "pm.collectionVariables.set('rnf03_tempos', JSON.stringify(tempos));",
+                  "console.log('GET /instituicoes: ' + pm.response.responseTime + ' ms');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. GET /dashboard/publico (estatísticas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/publico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "publico"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RNF03: responde em menos de 3s\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const tempos = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]');",
+                  "tempos.push(pm.response.responseTime);",
+                  "pm.collectionVariables.set('rnf03_tempos', JSON.stringify(tempos));",
+                  "console.log('GET /dashboard/publico: ' + pm.response.responseTime + ' ms');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Resumo RNF03 (média, p95 e maior tempo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campanhas/destaques",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campanhas",
+                "destaques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const atual = pm.response.responseTime;",
+                  "const tempos = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]'); tempos.push(atual);",
+                  "pm.collectionVariables.set('rnf03_tempos', JSON.stringify(tempos));",
+                  "const t = JSON.parse(pm.collectionVariables.get('rnf03_tempos') || '[]').sort((a, b) => a - b);",
+                  "const media = Math.round(t.reduce((s, v) => s + v, 0) / t.length);",
+                  "const p95 = t[Math.min(t.length - 1, Math.ceil(t.length * 0.95) - 1)];",
+                  "const maior = t[t.length - 1];",
+                  "console.log('RNF03 -> amostras: ' + t.length + ' | media: ' + media + ' ms | p95: ' + p95 + ' ms | maior: ' + maior + ' ms | menor: ' + t[0] + ' ms');",
+                  "pm.test('RNF03: tempo médio de resposta < 3s (média ' + media + ' ms em ' + t.length + ' amostras)', () => pm.expect(media).to.be.below(3000));",
+                  "pm.test('RNF03: 95% das respostas < 3s (p95 ' + p95 + ' ms)', () => pm.expect(p95).to.be.below(3000));",
+                  "pm.test('RNF03: nenhuma resposta acima de 3s (maior ' + maior + ' ms)', () => pm.expect(maior).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disponibilidade - RNF07 (disponibilidade contínua)",
+      "description": "Rode esta pasta no Collection Runner com 20 iterações e 1000 ms de delay (cerca de 3 minutos de monitoramento). Cada iteração consulta as rotas públicas e registra se a API respondeu com sucesso.",
+      "item": [
+        {
+          "name": "17. Disponibilidade: dashboard público",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/publico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "publico"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.info.iteration === 0) { pm.collectionVariables.set('rnf07_total', '0'); pm.collectionVariables.set('rnf07_ok', '0'); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ok = pm.response.code >= 200 && pm.response.code < 300;",
+                  "pm.test(\"RNF07: dashboard público disponível (2xx, sem erro 5xx)\", () => pm.expect(ok, \"HTTP \" + pm.response.code).to.be.true);",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (ok) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. Disponibilidade: campanhas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campanhas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campanhas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ok = pm.response.code >= 200 && pm.response.code < 300;",
+                  "pm.test(\"RNF07: campanhas disponível (2xx, sem erro 5xx)\", () => pm.expect(ok, \"HTTP \" + pm.response.code).to.be.true);",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (ok) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19. Disponibilidade: vagas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vagas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vagas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ok = pm.response.code >= 200 && pm.response.code < 300;",
+                  "pm.test(\"RNF07: vagas disponível (2xx, sem erro 5xx)\", () => pm.expect(ok, \"HTTP \" + pm.response.code).to.be.true);",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (ok) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. Disponibilidade: instituições",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instituicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instituicoes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ok = pm.response.code >= 200 && pm.response.code < 300;",
+                  "pm.test(\"RNF07: instituições disponível (2xx, sem erro 5xx)\", () => pm.expect(ok, \"HTTP \" + pm.response.code).to.be.true);",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (ok) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21. Rota protegida segue protegida (API no ar e segurança ativa)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sem token responde 401 (e não 5xx)\", () => pm.response.to.have.status(401));",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (pm.response.code === 401) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22. Resumo RNF07 (taxa de disponibilidade)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/publico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "publico"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rnf07_total', String(Number(pm.collectionVariables.get('rnf07_total') || 0) + 1));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('rnf07_ok', String(Number(pm.collectionVariables.get('rnf07_ok') || 0) + 1));",
+                  "const total = Number(pm.collectionVariables.get('rnf07_total') || 0);",
+                  "const ok = Number(pm.collectionVariables.get('rnf07_ok') || 0);",
+                  "const disp = total ? (ok / total) * 100 : 0;",
+                  "console.log('RNF07 -> ' + ok + '/' + total + ' requisições atendidas | disponibilidade: ' + disp.toFixed(2) + '%');",
+                  "pm.test('RNF07: disponibilidade >= 99% (' + disp.toFixed(2) + '%, ' + ok + ' de ' + total + ' requisições)', () => pm.expect(disp).to.be.at.least(99));",
+                  "pm.test('RNF07: nenhuma resposta 5xx no período', () => pm.expect(ok).to.eql(total));"
                 ]
               }
             }

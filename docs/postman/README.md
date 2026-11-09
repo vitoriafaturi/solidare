@@ -17,10 +17,24 @@ Não é preciso configurar token nem Environment: a collection já traz a variá
 | Pasta | Casos | Esperado |
 |---|---|---|
 | **0. Preparação** | Cadastro de um doador de teste (e-mail e CPF gerados na hora) | 201 e token |
-| **Segurança** | Rota protegida sem token, com token válido e com token inválido; doação sem login; doador tentando criar campanha | 401, 200, 401, 401 e 422 |
+| **Segurança** | Rota protegida sem token, com token válido e com token inválido; doação sem login; doador tentando criar campanha | 401, 200, 401, 401 e 403 |
 | **Validações** | Doação com valor 0; doação sem comprovante; campanha sem QR Code Pix; campanha com meta 0; imagem em formato inválido | 400 com mensagem explicativa |
 
+| **Desempenho - RNF03** | Tempo de resposta das rotas públicas (campanhas, vagas, instituições, dashboard), com aquecimento inicial e resumo com média, p95 e maior tempo | 200 e média, p95 e maior tempo abaixo de 3 s |
+| **Disponibilidade - RNF07** | Consulta repetida às rotas públicas e à rota protegida (401 sem token), calculando a taxa de requisições atendidas | disponibilidade ≥ 99% e nenhuma resposta 5xx |
+
 Cada requisição também verifica se a resposta veio em menos de 3 segundos.
+
+### Como rodar os testes de RNF03 e RNF07
+
+Esses dois testes são estatísticos e dependem de várias repetições:
+
+1. No Collection Runner, marque **somente** as pastas *Desempenho - RNF03* e *Disponibilidade - RNF07* (não é preciso rodar o cadastro).
+2. **RNF03:** 10 iterações, sem delay. A primeira requisição é um aquecimento, pois o Render gratuito hiberna.
+3. **RNF07:** 20 iterações com 1000 ms de delay (o delay do Postman é entre requisições, o que dá cerca de 3 minutos de monitoramento).
+4. Os números (média, p95, maior tempo, disponibilidade) aparecem no nome dos testes de resumo e no **Console** do Postman.
+
+Por rodar em intervalo curto, o RNF07 mede a disponibilidade durante a execução, não a disponibilidade mensal do serviço.
 
 ## Variáveis
 
@@ -29,6 +43,7 @@ Cada requisição também verifica se a resposta veio em menos de 3 segundos.
 | `baseUrl` | Endereço da API. Padrão: `https://solidare-zmlj.onrender.com/api`. Para testar localmente, troque por `http://localhost:8080/api`. |
 | `tokenDoador` | Preenchida automaticamente após o cadastro de teste. |
 | `emailTeste`, `cpfTeste` | Gerados automaticamente a cada execução. |
+| `rnf03_tempos`, `rnf07_total`, `rnf07_ok` | Acumuladores dos testes de RNF03 e RNF07, zerados na 1ª iteração. |
 
 ## Observações importantes
 
