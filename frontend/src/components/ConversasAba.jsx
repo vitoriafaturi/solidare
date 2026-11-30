@@ -4,11 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import ChatThread from './ChatThread';
 import ChatAvatar from './ChatAvatar';
 import ContadorMensagens from './ContadorMensagens';
-import { formatarHoraOuDia } from '../utils/format';
-
-function mesmoDia(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
+import { formatarHoraOuDia, mesmoDia } from '../utils/format';
 
 function agruparPorData(conversas) {
   const agora = new Date();

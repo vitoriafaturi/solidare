@@ -38,7 +38,7 @@ export function formatarEndereco({ rua, numero, complemento, bairro, cidade, est
 
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-function mesmoDia(a, b) {
+export function mesmoDia(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 

@@ -36,11 +36,14 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final CnpjConsultaService cnpjConsultaService;
 
     public AuthService(UsuarioRepository usuarioRepository, OngRepository ongRepository,
                         DoadorRepository doadorRepository, TipoUsuarioRepository tipoUsuarioRepository,
                         EstadoRepository estadoRepository, PasswordEncoder passwordEncoder,
-                        JwtService jwtService, AuthenticationManager authenticationManager) {
+                        JwtService jwtService, AuthenticationManager authenticationManager,
+                        CnpjConsultaService cnpjConsultaService) {
+        this.cnpjConsultaService = cnpjConsultaService;
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.doadorRepository = doadorRepository;
@@ -71,6 +74,7 @@ public class AuthService {
             if (ongRepository.existsByCnpj(cnpj)) {
                 throw new BusinessException("Já existe uma conta com este CNPJ");
             }
+            cnpjConsultaService.exigirExistente(cnpj.replaceAll("\\D", ""));
         } else {
             if (vazio(request.cpf())) {
                 throw new BusinessException("Informe o CPF");

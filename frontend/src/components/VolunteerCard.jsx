@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { formatarPeriodo } from '../utils/format';
+import { ClockIcon } from './Icons';
 
 const CORES_BADGE = {
   'Educação': 'badge-fern',
@@ -10,15 +11,6 @@ const CORES_BADGE = {
 };
 
 const CORES_AVATAR = ['var(--tea)', 'var(--gold)', 'var(--fern-dark)', 'var(--blush-mid)'];
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  );
-}
 
 export default function VolunteerCard({ vaga }) {
   const { usuario } = useAuth();

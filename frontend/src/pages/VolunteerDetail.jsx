@@ -5,19 +5,11 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { buscarVaga, inscrever, minhasInscricoes } from '../api/voluntariadoApi';
 import { useAuth } from '../context/AuthContext';
-import { formatarDataHora, formatarEndereco, formatarPeriodo, iniciais, dataHoraLocalIso } from '../utils/format';
+import { formatarDataHora, formatarEndereco, iniciais, dataHoraLocalIso } from '../utils/format';
 import ChatModal from '../components/ChatModal';
 import ConfirmPopup from '../components/ConfirmPopup';
 import AvaliacoesVaga from '../components/AvaliacoesVaga';
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  );
-}
+import { ClockIcon, ChatIcon } from '../components/Icons';
 
 function CheckIcon() {
   return (
@@ -32,14 +24,6 @@ function PinIcon() {
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
       <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
-}
-
-function ChatIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
     </svg>
   );
 }

@@ -4,12 +4,9 @@ import com.solidare.backend.dto.DashboardStatsResponse;
 import com.solidare.backend.dto.EstatisticasPublicasResponse;
 import com.solidare.backend.security.UsuarioPrincipal;
 import com.solidare.backend.service.DashboardService;
-import java.time.LocalDate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController

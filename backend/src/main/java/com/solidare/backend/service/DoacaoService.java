@@ -135,10 +135,4 @@ public class DoacaoService {
                 .collect(Collectors.toList());
     }
 
-    public List<DoacaoResponse> historicoPorOng(Long ongId) {
-        return doacaoRepository.findByCampanhaOngIdOrderByCriadaEmDesc(ongId).stream()
-                .map(DoacaoResponse::from)
-                .collect(Collectors.toList());
-    }
-
 }

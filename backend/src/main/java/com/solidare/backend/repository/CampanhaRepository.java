@@ -1,7 +1,6 @@
 package com.solidare.backend.repository;
 
 import com.solidare.backend.model.Campanha;
-import com.solidare.backend.model.Ong;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CampanhaRepository extends JpaRepository<Campanha, Long> {
-    List<Campanha> findByOng(Ong ong);
     Optional<Campanha> findByCodigo(String codigo);
     List<Campanha> findByCodigoIsNull();
     List<Campanha> findByOngId(Long ongId);
