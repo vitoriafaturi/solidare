@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/authApi';
+import { lerToken, salvarToken, renovarToken, removerToken } from '../utils/sessao';
 
 const AuthContext = createContext(null);
 
@@ -8,7 +9,7 @@ export function AuthProvider({ children }) {
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('solidare_token');
+    const token = lerToken();
     if (!token) {
       setCarregando(false);
       return;
@@ -17,7 +18,7 @@ export function AuthProvider({ children }) {
       .buscarUsuarioLogado()
       .then(setUsuario)
       .catch(() => {
-        localStorage.removeItem('solidare_token');
+        removerToken();
       })
       .finally(() => setCarregando(false));
   }, []);
@@ -28,22 +29,22 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('solidare:sessao-expirada', aoExpirar);
   }, []);
 
-  const entrar = useCallback(async (credenciais) => {
+  const entrar = useCallback(async (credenciais, lembrar = true) => {
     const { token, usuario: usuarioLogado } = await authApi.login(credenciais);
-    localStorage.setItem('solidare_token', token);
+    salvarToken(token, lembrar);
     setUsuario(usuarioLogado);
     return usuarioLogado;
   }, []);
 
   const cadastrar = useCallback(async (dados) => {
     const { token, usuario: usuarioCriado } = await authApi.cadastrar(dados);
-    localStorage.setItem('solidare_token', token);
+    salvarToken(token);
     setUsuario(usuarioCriado);
     return usuarioCriado;
   }, []);
 
   const sair = useCallback(() => {
-    localStorage.removeItem('solidare_token');
+    removerToken();
     setUsuario(null);
   }, []);
 
@@ -56,7 +57,7 @@ export function AuthProvider({ children }) {
   // Trocar o e-mail muda o "assunto" do token: o backend devolve um token novo junto com o usuario.
   const atualizarContato = useCallback(async (payload) => {
     const { token, usuario: usuarioAtualizado } = await authApi.atualizarContato(payload);
-    localStorage.setItem('solidare_token', token);
+    renovarToken(token);
     setUsuario(usuarioAtualizado);
     return usuarioAtualizado;
   }, []);
@@ -70,7 +71,7 @@ export function AuthProvider({ children }) {
   const atualizarSenha = useCallback(async (payload) => {
     // A troca de senha invalida o token anterior: o backend devolve um token novo junto com o usuario.
     const { token, usuario: usuarioAtualizado } = await authApi.atualizarSenha(payload);
-    localStorage.setItem('solidare_token', token);
+    renovarToken(token);
     setUsuario(usuarioAtualizado);
     return usuarioAtualizado;
   }, []);

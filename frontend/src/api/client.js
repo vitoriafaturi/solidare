@@ -1,11 +1,12 @@
 import axios from 'axios';
+import { lerToken, removerToken } from '../utils/sessao';
 
 const apiClient = axios.create({
   baseURL: '/api',
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('solidare_token');
+  const token = lerToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -17,7 +18,7 @@ apiClient.interceptors.response.use(
   (error) => {
     // Token expirado ou invalido: encerra a sessao local para o usuario entrar de novo.
     if (error.response?.status === 401 && error.config?.headers?.Authorization) {
-      localStorage.removeItem('solidare_token');
+      removerToken();
       window.dispatchEvent(new Event('solidare:sessao-expirada'));
     }
     const dados = error.response?.data;

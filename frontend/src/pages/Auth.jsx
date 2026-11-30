@@ -236,7 +236,7 @@ export default function Auth() {
     setEnviando(true);
     try {
       if (modo === 'entrar') {
-        await entrar({ email: form.email, senha: form.senha });
+        await entrar({ email: form.email, senha: form.senha }, lembrar);
       } else {
         const { confirmacaoSenha, ...dadosCadastro } = form;
         await cadastrar({ ...dadosCadastro, tipo });
