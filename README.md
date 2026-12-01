@@ -48,7 +48,8 @@ As instituições publicam campanhas e vagas, analisam doações e inscrições 
 
 ### Para doadores e voluntários
 
-- Cadastro e login com autenticação JWT.
+- Cadastro e login com autenticação JWT e opção "Lembrar de mim" (sessão mantida ao reabrir o navegador).
+- Campanhas, vagas e instituições podem ser consultadas sem login; doar, se inscrever e conversar exigem conta.
 - Recuperação de senha por pergunta de segurança.
 - Listagem de campanhas, destaques e filtros por categoria, com detalhes, atualizações e prestação de contas.
 - Doação com envio de comprovante, verificação automática do comprovante por IA (triagem informativa) e acompanhamento do status.
@@ -61,7 +62,7 @@ As instituições publicam campanhas e vagas, analisam doações e inscrições 
 
 ### Para instituições (OSCs)
 
-- Cadastro com validação de CNPJ e do CPF do responsável.
+- Cadastro com validação de CNPJ (dígito verificador e existência na Receita Federal, via BrasilAPI) e do CPF do responsável.
 - Criação e gestão de campanhas e de vagas de voluntariado.
 - Análise de doações (aprovar ou recusar com justificativa) e de inscrições de voluntários.
 - Publicação de atualizações e documentos de prestação de contas.
@@ -73,6 +74,7 @@ As instituições publicam campanhas e vagas, analisam doações e inscrições 
 ### Segurança
 
 - Senhas com BCrypt e tokens JWT que deixam de valer quando a senha é trocada.
+- Perfis separados: ações restritas a instituições ou a doadores/voluntários retornam 403 para quem não tem permissão.
 - Limite de tentativas em login, cadastro, recuperação de senha, doações e mensagens.
 - Validação de CPF e CNPJ (dígito verificador) no backend, com unicidade garantida no banco.
 - Limite de tamanho das requisições e validação das imagens enviadas.
@@ -96,10 +98,15 @@ As instituições publicam campanhas e vagas, analisam doações e inscrições 
 - Flyway (migrações do banco)
 - Lombok
 
+### Testes
+
+- Coleção Postman/Newman em `docs/postman`, com testes funcionais, de segurança e dos requisitos RNF03 (tempo de resposta) e RNF07 (disponibilidade contínua). Veja o [README da coleção](docs/postman/README.md).
+
 ### Banco de dados e serviços
 
 - MySQL 8
 - Google Gemini (verificação do comprovante de doação)
+- BrasilAPI (consulta de CNPJ e CEP)
 - SMTP do Gmail (formulário de suporte)
 
 ### Hospedagem
@@ -126,6 +133,7 @@ Funcionalidades disponíveis para cada perfil: visitante, doador/voluntário e i
 
 ```text
 solidare/
+├── docs/          Diagramas, logo e coleção de testes (postman/)
 ├── backend/       API REST em Spring Boot
 │   ├── Dockerfile
 │   └── src/main/
@@ -220,6 +228,8 @@ npm run preview
 | `JWT_SECRET` | Chave de assinatura dos tokens (32+ caracteres aleatórios) |
 | `CORS_ALLOWED_ORIGINS` | Origens do frontend, separadas por vírgula, sem barra no final |
 | `GEMINI_API_KEY` | Chave da API do Gemini (opcional; sem ela a verificação do comprovante fica desativada) |
+| `GEMINI_MODEL` | Modelo do Gemini usado na verificação (opcional; padrão `gemini-3.6-flash`) |
+| `CNPJ_CONSULTA_EXTERNA` | `true` (padrão) consulta a existência do CNPJ na BrasilAPI no cadastro; `false` desativa. Se a BrasilAPI estiver fora do ar, o cadastro segue |
 | `MAIL_PASSWORD` | Senha de app do Gmail do suporte |
 | `PORT` | Porta HTTP (definida pela hospedagem) |
 
@@ -273,7 +283,8 @@ Todos os endpoints usam o prefixo `/api`.
 
 ## Próximos passos
 
-- Testes automatizados do backend e do frontend.
+- Testes unitários e de integração do backend e testes do frontend (hoje há a coleção Postman).
+- Armazenamento das imagens em um serviço de objetos com CDN, no lugar de base64 no banco.
 - Integração com um gateway de pagamento para doações reais.
 - Pipeline de integração contínua.
 - Melhorias de acessibilidade e estados de carregamento.
