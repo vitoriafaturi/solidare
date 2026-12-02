@@ -100,9 +100,9 @@ export default function DoacaoDetalheInline({ doacao, ehInstituicao, onAtualizad
 
           {doacao.verificacaoIaStatus === 'PARECE_VALIDO' && (
             <div className="alert alert-success" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>
-              <strong>Análise automática:</strong> a imagem parece um comprovante de pagamento.
+              <strong>Análise automática:</strong> o comprovante atende aos critérios.
               {doacao.verificacaoIaMotivo && ` ${doacao.verificacaoIaMotivo}`}
-              {' '}Ainda assim, confira os dados antes de aprovar.
+              {' '}Ainda assim, confirme o recebimento no extrato antes de aprovar.
             </div>
           )}
           {doacao.verificacaoIaStatus !== 'PARECE_VALIDO' && doacao.verificacaoIaStatus !== 'SUSPEITO' && (
@@ -113,7 +113,7 @@ export default function DoacaoDetalheInline({ doacao, ehInstituicao, onAtualizad
           )}
           {doacao.verificacaoIaStatus === 'SUSPEITO' && (
             <div className="alert alert-error" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>
-              <strong>Análise automática:</strong> a imagem não parece um comprovante de pagamento típico, revise com atenção antes de decidir.
+              <strong>Análise automática:</strong> o comprovante precisa de revisão antes de decidir.
               {doacao.verificacaoIaMotivo && ` ${doacao.verificacaoIaMotivo}`}
             </div>
           )}

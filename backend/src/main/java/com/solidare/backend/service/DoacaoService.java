@@ -60,7 +60,9 @@ public class DoacaoService {
                 .orElseThrow(() -> new IllegalStateException("Status PENDENTE não cadastrado"));
 
         ComprovanteVerificacaoService.Resultado verificacao =
-                comprovanteVerificacaoService.verificar(request.comprovanteUrl());
+                comprovanteVerificacaoService.verificar(request.comprovanteUrl(), request.valor(),
+                        // Um dia de folga: criadaEm usa o relogio do servidor, que pode estar em outro fuso.
+                        campanha.getCriadaEm().toLocalDate().minusDays(1));
 
         Doacao doacao = Doacao.builder()
                 .doador(doador)
